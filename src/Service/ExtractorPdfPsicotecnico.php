@@ -16,12 +16,12 @@ final class ExtractorPdfPsicotecnico
     }
 
     /**
-     * @return array{ejercicios: list<array<string, string>>, errores: list<string>}
+     * @return array{ejercicios: list<array<string, string>>, errores: list<string>, memoria_omitida: int}
      */
     public function extraer(string $pdf, string $directorioDestino, string $prefijoUrl): array
     {
         if (!is_dir($directorioDestino) && !@mkdir($directorioDestino, 0755, true) && !is_dir($directorioDestino)) {
-            return ['ejercicios' => [], 'errores' => ['No se pudo crear la carpeta de las figuras.']];
+            return ['ejercicios' => [], 'errores' => ['No se pudo crear la carpeta de las figuras.'], 'memoria_omitida' => 0];
         }
 
         $python = getenv('PSICO_PYTHON') ?: 'python';
@@ -39,12 +39,12 @@ final class ExtractorPdfPsicotecnico
         if (!is_file($json)) {
             $detalle = trim($proceso->getErrorOutput()."\n".$proceso->getOutput());
 
-            return ['ejercicios' => [], 'errores' => [$detalle !== '' ? $detalle : 'No se ha podido leer el PDF.']];
+            return ['ejercicios' => [], 'errores' => [$detalle !== '' ? $detalle : 'No se ha podido leer el PDF.'], 'memoria_omitida' => 0];
         }
 
         $datos = json_decode((string) file_get_contents($json), true);
         if (!is_array($datos)) {
-            return ['ejercicios' => [], 'errores' => ['La lectura del PDF no ha devuelto ejercicios.']];
+            return ['ejercicios' => [], 'errores' => ['La lectura del PDF no ha devuelto ejercicios.'], 'memoria_omitida' => 0];
         }
 
         $ejercicios = [];
@@ -72,7 +72,11 @@ final class ExtractorPdfPsicotecnico
             }
         }
 
-        return ['ejercicios' => $ejercicios, 'errores' => $errores];
+        return [
+            'ejercicios' => $ejercicios,
+            'errores' => $errores,
+            'memoria_omitida' => (int) ($datos['memoria_omitida'] ?? 0),
+        ];
     }
 
     /**

@@ -228,7 +228,9 @@ class EjercicioPsicotecnicoController extends AbstractController
 
                 return $this->redirectToRoute('app_ejercicio_psicotecnico_pdf');
             }
-            $this->addFlash('info', 'Las preguntas de memoria visual no entran en el test. Esas se suben como PDF en Archivos.');
+            if (($lectura['memoria_omitida'] ?? 0) > 0) {
+                $this->addFlash('info', 'Las preguntas de memoria visual no entran en el test. Esas se suben como PDF en Archivos.');
+            }
 
             $bloque = $extractor->bloque($lectura['ejercicios']);
             $comprobacion = $parser->parsear($bloque);

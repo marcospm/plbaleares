@@ -9,18 +9,48 @@ from pathlib import Path
 import fitz
 
 
-def tipo_de(numero):
-    if numero <= 14:
-        return "memoria"
-    if numero <= 28:
-        return "verbal"
-    if numero <= 42:
-        return "numerico"
-    if numero <= 56:
-        return "abstracto"
-    if numero <= 70:
-        return "espacial"
-    return "atencion"
+def sin_acentos(texto):
+    return texto.translate(str.maketrans("áéíóúüñÁÉÍÓÚÜÑ", "aeiouunAEIOUUN"))
+
+
+def leer_categorias(texto_portada):
+    """Lee el cuadro de la portada: «Razonamiento verbal / Preguntas 1–14»."""
+    plano = re.sub(r"\s+", " ", sin_acentos(texto_portada))
+    claves = {
+        "memoria visual": "memoria",
+        "razonamiento verbal": "verbal",
+        "razonamiento numerico": "numerico",
+        "razonamiento abstracto": "abstracto",
+        "razonamiento espacial": "espacial",
+        "atencion": "atencion",
+    }
+    patron = re.compile(
+        r"(memoria visual|razonamiento verbal|razonamiento numerico|razonamiento abstracto|razonamiento espacial|atencion)\s+preguntas\s+(\d+)\s*[-–—]\s*(\d+)",
+        re.I,
+    )
+    tramos = []
+    for coincidencia in patron.finditer(plano):
+        inicio = int(coincidencia.group(2))
+        fin = int(coincidencia.group(3))
+        if 1 <= inicio <= fin <= 200:
+            tramos.append((claves[coincidencia.group(1).lower()], inicio, fin))
+    return tramos
+
+
+def tipo_de(numero, tramos):
+    for clave, inicio, fin in tramos:
+        if inicio <= numero <= fin:
+            return clave
+    return None
+
+
+def numeros_de(tramos, memoria=False):
+    numeros = []
+    for clave, inicio, fin in tramos:
+        if clave == "memoria" and not memoria:
+            continue
+        numeros.extend(range(inicio, fin + 1))
+    return numeros
 
 
 def resto_de_inicio(linea, esperado):
@@ -331,10 +361,16 @@ def main():
         print(json.dumps({"error": "El PDF no trae la hoja de soluciones."}))
         return 1
 
+    tramos = leer_categorias(documento[0].get_text("text"))
+    if not tramos:
+        print(json.dumps({"error": "El PDF no trae el resumen de categorías de la portada."}))
+        return 1
+
     preguntas = leer_preguntas(texto[:marca])
     soluciones = leer_soluciones(texto[marca:])
     sitios = posiciones(documento)
-    for numero in range(15, 85):
+    incluidos = numeros_de(tramos)
+    for numero in incluidos:
         if numero not in sitios:
             continue
         recortar(documento, sitios, destino, numero)
@@ -342,10 +378,7 @@ def main():
     ejercicios = []
     errores = []
     anterior = ""
-    for numero in range(1, 85):
-        # La lámina de memoria no sirve para el test online: se sube como PDF aparte.
-        if tipo_de(numero) == "memoria":
-            continue
+    for numero in incluidos:
         pregunta = preguntas.get(numero)
         solucion = soluciones.get(numero)
         if not pregunta or not solucion:
@@ -378,7 +411,7 @@ def main():
             errores.append(f"La pregunta {numero} no se ha podido recortar.")
         ejercicios.append({
             "numero": numero,
-            "tipo": tipo_de(numero),
+            "tipo": tipo_de(numero, tramos),
             "enunciado": enunciado,
             "opcionA": opciones["A"] or "Figura A",
             "opcionB": opciones["B"] or "Figura B",
@@ -394,10 +427,11 @@ def main():
             if png.is_file():
                 anterior = f'<img src="{prefijo}/{numero}.png" alt="Ejercicio {numero}">'
 
-    if len(ejercicios) != 70:
-        errores.append(f"Se esperaban 70 ejercicios, sin la memoria visual, y se han leído {len(ejercicios)}.")
+    if len(ejercicios) != len(incluidos):
+        errores.append(f"Se esperaban {len(incluidos)} ejercicios según la portada, y se han leído {len(ejercicios)}.")
 
-    salida = {"ejercicios": ejercicios, "errores": errores}
+    memoria = len(numeros_de(tramos, memoria=True)) - len(incluidos)
+    salida = {"ejercicios": ejercicios, "errores": errores, "memoria_omitida": memoria}
     (destino / "ejercicios.json").write_text(json.dumps(salida, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({"ok": True, "ejercicios": len(ejercicios), "errores": errores}, ensure_ascii=False))
     return 0 if ejercicios else 1
