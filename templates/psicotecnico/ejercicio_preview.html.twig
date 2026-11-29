@@ -73,10 +73,10 @@
                                 </div>
                             </header>
                             <div class="pregunta-preview-cuerpo">
+                                <p class="pregunta-preview-texto">{{ ejercicio.enunciado }}</p>
                                 {% if ejercicio.figura %}
                                     <div class="psico-figura">{{ ejercicio.figura|raw }}</div>
                                 {% endif %}
-                                <p class="pregunta-preview-texto">{{ ejercicio.enunciado }}</p>
                                 <ul class="pregunta-preview-opciones">
                                     {% for letra, texto in {'A': ejercicio.opcionA, 'B': ejercicio.opcionB, 'C': ejercicio.opcionC, 'D': ejercicio.opcionD} %}
                                         <li class="pregunta-preview-opcion{{ ejercicio.respuestaCorrecta == letra ? ' es-correcta' : '' }}">

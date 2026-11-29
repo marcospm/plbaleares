@@ -48,10 +48,10 @@
                     <span class="badge bg-secondary">{{ tipos[ejercicio.tipo]|default(ejercicio.tipo) }}</span>
                     <span class="text-muted">{{ dificultad }}</span>
                 </div>
+                <h3 style="font-size: 1.15rem; line-height: 1.5; white-space: pre-wrap; margin-bottom: 1rem;">{{ ejercicio.enunciado }}</h3>
                 {% if ejercicio.figura %}
                     <div class="psico-figura">{{ ejercicio.figura|raw }}</div>
                 {% endif %}
-                <h3 style="font-size: 1.15rem; line-height: 1.5;">{{ ejercicio.enunciado|nl2br }}</h3>
 
                 {% set mostrar = modoEstudio and preguntaBloqueada and respuestaCorrecta %}
                 {% set correcta = mostrar ? (respuestaCorrecta|trim|upper) : '' %}

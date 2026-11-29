@@ -62,6 +62,33 @@ def es_inicio(lineas, indice, esperado):
     return True
 
 
+def texto_de_opcion(linea):
+    """Devuelve (letra, texto) si la línea es una opción.
+
+    «A» sola es la marca. «A 2948 HKZ» lleva la marca y el texto juntos.
+    «B C D» es una fila de un dibujo, no una opción.
+    """
+    coincidencia = re.fullmatch(r"([A-D])(?:\s+(\S.*))?", linea)
+    if not coincidencia:
+        return None
+    resto = (coincidencia.group(2) or "").strip()
+    if resto and all(re.fullmatch(r"[A-Z]", parte) for parte in resto.split()):
+        return None
+    return coincidencia.group(1), resto
+
+
+def es_marca_de_opcion(letra, opcion, texto):
+    if opcion is None:
+        return True
+    if texto != "":
+        return True
+    # La misma letra otra vez, u otra que no sigue el orden, es el texto de la opción
+    # (en un cubo la respuesta puede ser «A» o «D»). A, B, C y D seguidas siguen siendo marcas.
+    if letra == opcion:
+        return False
+    return letra == chr(ord(opcion) + 1)
+
+
 def leer_preguntas(texto):
     lineas = lineas_utiles(texto)
     preguntas = {}
@@ -82,9 +109,10 @@ def leer_preguntas(texto):
             continue
         s = lineas[indice]
         if actual is not None:
-            if s in ("A", "B", "C", "D"):
-                opcion = s
-                preguntas[actual]["opciones"][s] = ""
+            leida = texto_de_opcion(s)
+            if leida and es_marca_de_opcion(leida[0], opcion, preguntas[actual]["opciones"].get(opcion, "") if opcion else ""):
+                opcion = leida[0]
+                preguntas[actual]["opciones"][opcion] = leida[1]
             elif opcion:
                 previa = preguntas[actual]["opciones"][opcion]
                 preguntas[actual]["opciones"][opcion] = (previa + " " + s).strip()
@@ -103,9 +131,73 @@ def leer_soluciones(texto):
     ):
         soluciones[int(coincidencia.group(1))] = (
             coincidencia.group(2),
-            re.sub(r"\s+", " ", coincidencia.group(3)).strip(),
+            limpiar_solucion(coincidencia.group(3)),
         )
     return soluciones
+
+
+def limpiar_solucion(texto):
+    lineas = []
+    for linea in texto.splitlines():
+        s = linea.strip()
+        if not s or s.startswith(("S I M U L", "★")) or "bispol.es" in s.lower():
+            continue
+        if re.fullmatch(r"\d+\s*/\s*\d+", s):
+            continue
+        if re.fullmatch(r"(?:[A-ZÁÉÍÓÚÜÑ]\s+){4,}[A-ZÁÉÍÓÚÜÑ]", s):
+            continue
+        lineas.append(s)
+    return re.sub(r"\s+", " ", " ".join(lineas)).strip()
+
+
+def filas_entre(pagina, y0, y1):
+    sueltas = []
+    for bloque in pagina.get_text("dict")["blocks"]:
+        if bloque.get("type") != 0:
+            continue
+        for linea in bloque["lines"]:
+            texto = "".join(span["text"] for span in linea["spans"]).strip()
+            if not texto:
+                continue
+            x0, y, _, _ = linea["bbox"]
+            if y < y0 - 1 or y >= y1 - 1:
+                continue
+            if texto.startswith(("S I M U L", "★")) or "bispol.es" in texto.lower():
+                continue
+            if re.fullmatch(r"\d+\s*/\s*\d+", texto):
+                continue
+            sueltas.append((y, x0, texto))
+    sueltas.sort()
+    filas = []
+    for y, x, texto in sueltas:
+        if filas and abs(y - filas[-1][0]) <= 2:
+            filas[-1][1].append((x, texto))
+        else:
+            filas.append((y, [(x, texto)]))
+    return filas
+
+
+def y_de_opciones(pagina, y0, y1):
+    y_opcion = None
+    for recta, texto in lineas_pagina(pagina):
+        if recta.y0 < y0 + 8 or recta.y0 >= y1 - 2 or recta.x0 >= 160:
+            continue
+        if texto in ("A", "B", "C", "D") or texto_de_opcion(texto):
+            y_opcion = recta.y0 if y_opcion is None else min(y_opcion, recta.y0)
+    # El número de la opción puede quedar unos píxeles por encima de la letra.
+    return y1 if y_opcion is None else y_opcion - 6
+
+
+def componer_enunciado(pagina, numero, y0, y1):
+    """Solo el enunciado. Horas, figuras y opciones se quedan en la imagen."""
+    prosa = []
+    for _, partes in filas_entre(pagina, y0, y_de_opciones(pagina, y0, y1)):
+        partes.sort(key=lambda item: item[0])
+        if min(x for x, _ in partes) >= 73:
+            continue
+        prosa.append(" ".join(texto for _, texto in partes))
+    enunciado = re.sub(r"\s+", " ", " ".join(prosa)).strip()
+    return re.sub(rf"^{numero}\s+", "", enunciado).strip()
 
 
 def numero_de_linea(texto):
@@ -135,24 +227,6 @@ def posiciones(doc):
                 if linea["bbox"][0] < 55 and numero is not None and numero not in encontradas:
                     encontradas[numero] = (indice, linea["bbox"][1])
     return encontradas
-
-
-def lleva_dibujo(pagina, y0, y1, opciones_vacias):
-    if opciones_vacias:
-        return True
-    for dibujo in pagina.get_drawings():
-        recta = fitz.Rect(dibujo["rect"])
-        if recta.width > 220 or recta.height < 16 or recta.width < 16:
-            continue
-        if y0 - 4 <= recta.y0 and recta.y1 <= y1 + 4:
-            return True
-    for info in pagina.get_image_info():
-        recta = fitz.Rect(info["bbox"])
-        if recta.height < 20 or recta.y0 < 85:
-            continue
-        if y0 - 4 <= recta.y0 and recta.y1 <= y1 + 4:
-            return True
-    return False
 
 
 def limite_de_pregunta(pagina, encontradas, numero, y):
@@ -189,7 +263,8 @@ def recortar(doc, encontradas, destino, numero):
     for recta, texto in lineas_pagina(pagina):
         if recta.y0 < y - 2 or recta.y0 >= y_siguiente - 2:
             continue
-        if texto.startswith("★"):
+        # «★ATENCIÓN» corta la pregunta. «★ = L» es un símbolo de la clave, no un título.
+        if re.match(r"^★\s*[A-ZÁÉÍÓÚÑ]", texto) and "=" not in texto:
             y_corte = min(y_corte, recta.y0 - 4)
             continue
         propias.append((recta, texto))
@@ -200,7 +275,8 @@ def recortar(doc, encontradas, destino, numero):
     for recta, texto in propias:
         if texto in ("A", "B", "C", "D"):
             continue
-        if recta.x0 < 120 and recta.y1 < tope_enunciado:
+        # El enunciado va pegado a la izquierda. Horas, fechas y figuras empiezan más a la derecha.
+        if recta.x0 < 73 and recta.y1 < tope_enunciado:
             enunciado_bottom = max(enunciado_bottom, recta.y1)
     y_inicio = enunciado_bottom + 6
     # El enunciado ya se muestra como texto. La imagen llega hasta las opciones
@@ -211,7 +287,7 @@ def recortar(doc, encontradas, destino, numero):
             y_contenido = max(y_contenido, recta.y1)
     for dibujo in pagina.get_drawings():
         recta = fitz.Rect(dibujo["rect"])
-        if recta.width > 220 or recta.height < 2:
+        if recta.height < 2 or (recta.width > 220 and recta.height < 8):
             continue
         if recta.y1 > y_inicio and recta.y0 < y_corte:
             y_contenido = max(y_contenido, min(recta.y1, y_corte))
@@ -258,15 +334,10 @@ def main():
     preguntas = leer_preguntas(texto[:marca])
     soluciones = leer_soluciones(texto[marca:])
     sitios = posiciones(documento)
-    for numero in range(1, 85):
-        pregunta = preguntas.get(numero)
-        if not pregunta or numero not in sitios:
+    for numero in range(15, 85):
+        if numero not in sitios:
             continue
-        indice, y = sitios[numero]
-        pagina = documento[indice]
-        vacias = any(not pregunta["opciones"][letra] for letra in "ABCD")
-        if lleva_dibujo(pagina, y, limite_de_pregunta(pagina, sitios, numero, y), vacias):
-            recortar(documento, sitios, destino, numero)
+        recortar(documento, sitios, destino, numero)
 
     ejercicios = []
     errores = []
@@ -281,15 +352,30 @@ def main():
             errores.append(f"No se ha podido leer la pregunta {numero}.")
             continue
         enunciado = re.sub(r"\s+", " ", " ".join(pregunta["enunciado"])).strip()
+        if numero in sitios:
+            indice, y = sitios[numero]
+            compuesto = componer_enunciado(
+                documento[indice],
+                numero,
+                y,
+                limite_de_pregunta(documento[indice], sitios, numero, y),
+            )
+            if compuesto:
+                enunciado = compuesto
         opciones = pregunta["opciones"]
         figura = ""
         png = destino / f"{numero}.png"
         if png.is_file():
             figura = f'<img src="{prefijo}/{numero}.png" alt="Ejercicio {numero}">'
-        if re.search(r"mism[oa]", enunciado, re.I) and anterior:
-            figura = anterior + (" " + figura if figura else "")
-        if not figura and any(not opciones[letra] for letra in "ABCD"):
-            errores.append(f"La pregunta {numero} tiene un dibujo que no se ha podido recortar.")
+        # «La misma figura» reutiliza el dibujo anterior. «El mismo grupo» o «la misma clave» no.
+        if (
+            not figura
+            and anterior
+            and re.search(r"mism[oa]\s+(?:figura|dibujo|imagen|gr[aá]fico)", enunciado, re.I)
+        ):
+            figura = anterior
+        if not figura:
+            errores.append(f"La pregunta {numero} no se ha podido recortar.")
         ejercicios.append({
             "numero": numero,
             "tipo": tipo_de(numero),

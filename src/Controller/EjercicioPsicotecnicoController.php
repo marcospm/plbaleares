@@ -185,6 +185,7 @@ class EjercicioPsicotecnicoController extends AbstractController
     ): Response {
         $activas = $dificultades->findActivas();
         if ($request->isMethod('POST')) {
+            set_time_limit(120);
             if (!$this->isCsrfTokenValid('ejercicios_psico_pdf', $request->getPayload()->getString('_token'))) {
                 $this->addFlash('error', 'La sesión del formulario ha caducado. Vuelve a intentarlo.');
 

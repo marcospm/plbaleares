@@ -84,7 +84,7 @@ final class ExtractorPdfPsicotecnico
         foreach ($ejercicios as $ejercicio) {
             $lineas = [
                 'TIPO: '.$ejercicio['tipo'],
-                'PREGUNTA: '.$this->linea($ejercicio['enunciado']),
+                'PREGUNTA: '.$this->multilinea($ejercicio['enunciado']),
             ];
             $figura = trim($ejercicio['figura']);
             if ($figura !== '') {
@@ -103,8 +103,20 @@ final class ExtractorPdfPsicotecnico
 
     private function linea(string $texto): string
     {
-        $texto = str_replace(["\r\n", "\r", "\n"], ' ', $texto);
+        return $this->multilinea(str_replace(["\r\n", "\r", "\n"], ' ', $texto));
+    }
 
-        return trim(str_replace('---', '—', preg_replace('/\s+/u', ' ', $texto) ?? ''));
+    private function multilinea(string $texto): string
+    {
+        $lineas = preg_split('/\R/u', str_replace(["\r\n", "\r"], "\n", $texto)) ?: [];
+        $limpias = [];
+        foreach ($lineas as $linea) {
+            $linea = trim(preg_replace('/[ \t]+/u', ' ', $linea) ?? '');
+            if ($linea !== '') {
+                $limpias[] = str_replace('---', '—', $linea);
+            }
+        }
+
+        return implode("\n", $limpias);
     }
 }

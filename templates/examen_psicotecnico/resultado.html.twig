@@ -98,10 +98,10 @@
 
                     {% if item.ejercicio %}
                         <div class="mb-2"><span class="badge bg-secondary">{{ tipos[item.ejercicio.tipo]|default(item.ejercicio.tipo) }}</span></div>
+                        <p style="white-space: pre-wrap; margin-bottom: 1rem;">{{ item.ejercicio.enunciado }}</p>
                         {% if item.ejercicio.figura %}
                             <div class="psico-figura">{{ item.ejercicio.figura|raw }}</div>
                         {% endif %}
-                        <p>{{ item.ejercicio.enunciado|nl2br }}</p>
                         {% for letra, texto in {'A': item.ejercicio.opcionA, 'B': item.ejercicio.opcionB, 'C': item.ejercicio.opcionC, 'D': item.ejercicio.opcionD} %}
                             {% set esCorrecta = item.ejercicio.respuestaCorrecta == letra %}
                             {% set esElegida = item.respuestaAlumno == letra %}

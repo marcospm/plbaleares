@@ -1378,6 +1378,7 @@ input[type="radio"] {
     font-weight: 600;
     line-height: 1.55;
     overflow-wrap: break-word;
+    white-space: pre-wrap;
 }
 
 .pregunta-preview-opciones {
@@ -1472,6 +1473,7 @@ input[type="radio"] {
 .pregunta-preview-nota {
     color: #5c4636;
     line-height: 1.5;
+    white-space: pre-wrap;
 }
 
 .pregunta-preview-nota {

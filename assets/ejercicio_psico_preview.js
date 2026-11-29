@@ -338,12 +338,12 @@
 
             var cuerpo = el('div', 'pregunta-preview-cuerpo');
             pintarAvisos(cuerpo, avisos, editadas.has(String(pieza.numero)));
+            cuerpo.appendChild(el('p', 'pregunta-preview-texto' + (campos.PREGUNTA ? '' : ' es-vacio'), campos.PREGUNTA || 'Sin enunciado'));
             if (String(campos.FIGURA || '').trim() && !figuraPeligrosa(campos.FIGURA)) {
                 var figura = el('div', 'psico-figura');
                 figura.innerHTML = campos.FIGURA;
                 cuerpo.appendChild(figura);
             }
-            cuerpo.appendChild(el('p', 'pregunta-preview-texto' + (campos.PREGUNTA ? '' : ' es-vacio'), campos.PREGUNTA || 'Sin enunciado'));
             var opcionesVista = el('ul', 'pregunta-preview-opciones');
             var letraCorrecta = normalizarCorrecta(campos.CORRECTA);
             ['A', 'B', 'C', 'D'].forEach(function (letra) {
