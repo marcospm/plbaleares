@@ -177,7 +177,7 @@ def lineas_pagina(pagina):
     return lineas
 
 
-def recortar(doc, encontradas, destino, numero, opciones_vacias):
+def recortar(doc, encontradas, destino, numero):
     if numero not in encontradas:
         return False
     indice, y = encontradas[numero]
@@ -202,9 +202,26 @@ def recortar(doc, encontradas, destino, numero, opciones_vacias):
             continue
         if recta.x0 < 120 and recta.y1 < tope_enunciado:
             enunciado_bottom = max(enunciado_bottom, recta.y1)
-    if not opciones_vacias and y_opcion is not None:
-        y_corte = min(y_corte, y_opcion - 4)
     y_inicio = enunciado_bottom + 6
+    # El enunciado ya se muestra como texto. La imagen llega hasta las opciones
+    # (letras o dibujos) y no hasta el final de la página.
+    y_contenido = y_inicio
+    for recta, _texto in propias:
+        if recta.y0 >= y_inicio - 2:
+            y_contenido = max(y_contenido, recta.y1)
+    for dibujo in pagina.get_drawings():
+        recta = fitz.Rect(dibujo["rect"])
+        if recta.width > 220 or recta.height < 2:
+            continue
+        if recta.y1 > y_inicio and recta.y0 < y_corte:
+            y_contenido = max(y_contenido, min(recta.y1, y_corte))
+    for info in pagina.get_image_info():
+        recta = fitz.Rect(info["bbox"])
+        if recta.y0 < 85 or recta.height < 8 or recta.width > 220:
+            continue
+        if recta.y1 > y_inicio and recta.y0 < y_corte:
+            y_contenido = max(y_contenido, min(recta.y1, y_corte))
+    y_corte = min(y_corte, y_contenido + 10)
     if y_corte - y_inicio < 20:
         return False
     recorte = fitz.Rect(28, y_inicio, pagina.rect.width - 24, y_corte)
@@ -249,7 +266,7 @@ def main():
         pagina = documento[indice]
         vacias = any(not pregunta["opciones"][letra] for letra in "ABCD")
         if lleva_dibujo(pagina, y, limite_de_pregunta(pagina, sitios, numero, y), vacias):
-            recortar(documento, sitios, destino, numero, vacias)
+            recortar(documento, sitios, destino, numero)
 
     ejercicios = []
     errores = []
