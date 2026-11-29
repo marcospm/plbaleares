@@ -23,8 +23,16 @@ def tipo_de(numero):
     return "atencion"
 
 
-def necesita_dibujo(numero):
-    return numero in (29, 30, 31, 35) or 43 <= numero <= 84
+def resto_de_inicio(linea, esperado):
+    exacto = str(esperado)
+    if linea == exacto:
+        return ""
+    prefijo = exacto + " "
+    if linea.startswith(prefijo):
+        resto = linea[len(prefijo):].strip()
+        if resto:
+            return resto
+    return None
 
 
 def lineas_utiles(texto):
@@ -40,8 +48,12 @@ def lineas_utiles(texto):
 
 
 def es_inicio(lineas, indice, esperado):
-    if lineas[indice] != str(esperado):
+    resto = resto_de_inicio(lineas[indice], esperado)
+    if resto is None:
         return False
+    # «20 ¿Qué palabra…» es el arranque. Un «20» suelto puede ser una opción.
+    if resto != "":
+        return True
     if indice + 1 >= len(lineas):
         return True
     siguiente = lineas[indice + 1]
@@ -61,7 +73,10 @@ def leer_preguntas(texto):
         if esperado <= 84 and es_inicio(lineas, indice, esperado):
             actual = esperado
             esperado += 1
+            resto = resto_de_inicio(lineas[indice], actual) or ""
             preguntas[actual] = {"enunciado": [], "opciones": {"A": "", "B": "", "C": "", "D": ""}}
+            if resto:
+                preguntas[actual]["enunciado"].append(resto)
             opcion = None
             indice += 1
             continue
@@ -93,19 +108,60 @@ def leer_soluciones(texto):
     return soluciones
 
 
+def numero_de_linea(texto):
+    if re.fullmatch(r"\d+\s*/\s*\d+", texto):
+        return None
+    coincidencia = re.match(r"^(\d{1,2})(?:\s+\S.*)?$", texto)
+    if not coincidencia:
+        return None
+    numero = int(coincidencia.group(1))
+    if 1 <= numero <= 84:
+        return numero
+    return None
+
+
 def posiciones(doc):
     encontradas = {}
     for indice, pagina in enumerate(doc):
+        texto_pagina = pagina.get_text("text")
+        if "LÁMINA DE MEMORIA" in texto_pagina or "SOLUCIONES" in texto_pagina:
+            continue
         for bloque in pagina.get_text("dict")["blocks"]:
             if bloque.get("type") != 0:
                 continue
             for linea in bloque["lines"]:
                 texto = "".join(span["text"] for span in linea["spans"]).strip()
-                if linea["bbox"][0] < 55 and texto.isdigit():
-                    numero = int(texto)
-                    if 1 <= numero <= 84 and numero not in encontradas:
-                        encontradas[numero] = (indice, linea["bbox"][1])
+                numero = numero_de_linea(texto)
+                if linea["bbox"][0] < 55 and numero is not None and numero not in encontradas:
+                    encontradas[numero] = (indice, linea["bbox"][1])
     return encontradas
+
+
+def lleva_dibujo(pagina, y0, y1, opciones_vacias):
+    if opciones_vacias:
+        return True
+    for dibujo in pagina.get_drawings():
+        recta = fitz.Rect(dibujo["rect"])
+        if recta.width > 220 or recta.height < 16 or recta.width < 16:
+            continue
+        if y0 - 4 <= recta.y0 and recta.y1 <= y1 + 4:
+            return True
+    for info in pagina.get_image_info():
+        recta = fitz.Rect(info["bbox"])
+        if recta.height < 20 or recta.y0 < 85:
+            continue
+        if y0 - 4 <= recta.y0 and recta.y1 <= y1 + 4:
+            return True
+    return False
+
+
+def limite_de_pregunta(pagina, encontradas, numero, y):
+    y1 = pagina.rect.height - 36
+    for otro in range(numero + 1, 85):
+        if otro in encontradas and encontradas[otro][0] == pagina.number:
+            y1 = encontradas[otro][1] - 6
+            break
+    return y1
 
 
 def recortar(doc, encontradas, destino, numero):
@@ -155,7 +211,13 @@ def main():
     soluciones = leer_soluciones(texto[marca:])
     sitios = posiciones(documento)
     for numero in range(1, 85):
-        if necesita_dibujo(numero):
+        pregunta = preguntas.get(numero)
+        if not pregunta or numero not in sitios:
+            continue
+        indice, y = sitios[numero]
+        pagina = documento[indice]
+        vacias = any(not pregunta["opciones"][letra] for letra in "ABCD")
+        if lleva_dibujo(pagina, y, limite_de_pregunta(pagina, sitios, numero, y), vacias):
             recortar(documento, sitios, destino, numero)
 
     ejercicios = []
