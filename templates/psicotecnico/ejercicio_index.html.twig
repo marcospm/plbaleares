@@ -53,10 +53,24 @@
         {% if ejercicios is empty %}
             <p>No hay ejercicios con este filtro.</p>
         {% else %}
+            <form id="form-eliminar-ejercicios" method="post" action="{{ path('app_ejercicio_psicotecnico_eliminar') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('ejercicios_psico_eliminar') }}">
+                <input type="hidden" name="pagina" value="{{ pagina }}">
+                <input type="hidden" name="q" value="{{ q }}">
+                <input type="hidden" name="tipo" value="{{ tipo }}">
+                <input type="hidden" name="dificultad" value="{{ dificultadId }}">
+                <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                    <button type="submit" class="btn btn-danger btn-sm" id="eliminar-seleccionados">Eliminar seleccionados</button>
+                    <span id="seleccion-contador" style="color: #666;">Ninguno seleccionado</span>
+                </div>
+            </form>
             <div class="table-responsive">
                 <table class="table">
                     <thead>
                         <tr>
+                            <th style="width: 2.5rem;">
+                                <input type="checkbox" id="seleccionar-todos" form="form-eliminar-ejercicios" aria-label="Seleccionar los ejercicios de esta página">
+                            </th>
                             <th>Tipo</th>
                             <th>Dificultad</th>
                             <th>Enunciado</th>
@@ -67,6 +81,9 @@
                     <tbody>
                         {% for ejercicio in ejercicios %}
                             <tr>
+                                <td>
+                                    <input class="seleccion-ejercicio" type="checkbox" name="ids[]" value="{{ ejercicio.id }}" form="form-eliminar-ejercicios" aria-label="Seleccionar ejercicio {{ ejercicio.id }}">
+                                </td>
                                 <td>{{ tipos[ejercicio.tipo]|default(ejercicio.tipo) }}</td>
                                 <td>{{ ejercicio.dificultad.nombre }}</td>
                                 <td>{{ ejercicio.enunciado|striptags|slice(0, 140) }}{% if ejercicio.enunciado|length > 140 %}…{% endif %}</td>
@@ -98,6 +115,46 @@
                     {% endfor %}
                 </div>
             {% endif %}
+            <script>
+                (function () {
+                    const formulario = document.getElementById('form-eliminar-ejercicios');
+                    const todos = document.getElementById('seleccionar-todos');
+                    const contador = document.getElementById('seleccion-contador');
+                    const casillas = function () {
+                        return Array.from(document.querySelectorAll('.seleccion-ejercicio'));
+                    };
+                    const actualizar = function () {
+                        const marcadas = casillas().filter(function (casilla) { return casilla.checked; }).length;
+                        const total = casillas().length;
+                        contador.textContent = marcadas === 0
+                            ? 'Ninguno seleccionado'
+                            : (marcadas === 1 ? '1 seleccionado' : marcadas + ' seleccionados');
+                        todos.checked = total > 0 && marcadas === total;
+                        todos.indeterminate = marcadas > 0 && marcadas < total;
+                    };
+                    todos.addEventListener('change', function () {
+                        casillas().forEach(function (casilla) { casilla.checked = todos.checked; });
+                        actualizar();
+                    });
+                    casillas().forEach(function (casilla) {
+                        casilla.addEventListener('change', actualizar);
+                    });
+                    formulario.addEventListener('submit', function (evento) {
+                        const marcadas = casillas().filter(function (casilla) { return casilla.checked; }).length;
+                        if (marcadas === 0) {
+                            evento.preventDefault();
+                            alert('Selecciona al menos un ejercicio.');
+                            return;
+                        }
+                        const mensaje = marcadas === 1
+                            ? '¿Eliminar el ejercicio seleccionado?'
+                            : '¿Eliminar los ' + marcadas + ' ejercicios seleccionados?';
+                        if (!confirm(mensaje)) {
+                            evento.preventDefault();
+                        }
+                    });
+                })();
+            </script>
         {% endif %}
     </div>
 </div>

@@ -104,6 +104,63 @@ class EjercicioPsicotecnicoController extends AbstractController
         ]);
     }
 
+    #[Route('/eliminar', name: 'app_ejercicio_psicotecnico_eliminar', methods: ['POST'])]
+    public function eliminarSeleccion(Request $request, EntityManagerInterface $entityManager, EjercicioPsicotecnicoRepository $ejercicios): Response
+    {
+        $volver = $this->redirectToRoute('app_ejercicio_psicotecnico_index', $this->filtrosDelListado($request));
+        if (!$this->isCsrfTokenValid('ejercicios_psico_eliminar', $request->getPayload()->getString('_token'))) {
+            $this->addFlash('error', 'No se ha podido eliminar. Vuelve a intentarlo.');
+
+            return $volver;
+        }
+
+        $ids = array_values(array_unique(array_filter(
+            array_map(static fn (mixed $id): int => (int) $id, $request->getPayload()->all('ids')),
+            static fn (int $id): bool => $id > 0,
+        )));
+        if ($ids === []) {
+            $this->addFlash('error', 'Selecciona al menos un ejercicio.');
+
+            return $volver;
+        }
+
+        $seleccionados = $ejercicios->findBy(['id' => $ids]);
+        foreach ($seleccionados as $ejercicio) {
+            $entityManager->remove($ejercicio);
+        }
+        $entityManager->flush();
+        $cantidad = count($seleccionados);
+        $this->addFlash('success', $cantidad === 1 ? 'Ejercicio eliminado.' : $cantidad.' ejercicios eliminados.');
+
+        return $volver;
+    }
+
+    /**
+     * @return array<string, int|string>
+     */
+    private function filtrosDelListado(Request $request): array
+    {
+        $filtros = [];
+        $pagina = $request->request->getInt('pagina');
+        if ($pagina > 1) {
+            $filtros['pagina'] = $pagina;
+        }
+        $texto = trim($request->request->getString('q'));
+        if ($texto !== '') {
+            $filtros['q'] = $texto;
+        }
+        $tipo = $request->request->getString('tipo');
+        if ($tipo !== '') {
+            $filtros['tipo'] = $tipo;
+        }
+        $dificultad = $request->request->getInt('dificultad');
+        if ($dificultad > 0) {
+            $filtros['dificultad'] = $dificultad;
+        }
+
+        return $filtros;
+    }
+
     #[Route('/{id}', name: 'app_ejercicio_psicotecnico_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function delete(Request $request, EjercicioPsicotecnico $ejercicio, EntityManagerInterface $entityManager): Response
     {
