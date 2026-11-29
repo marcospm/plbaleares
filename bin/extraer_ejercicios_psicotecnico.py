@@ -189,21 +189,22 @@ def filas_entre(pagina, y0, y1):
             texto = "".join(span["text"] for span in linea["spans"]).strip()
             if not texto:
                 continue
-            x0, y, _, _ = linea["bbox"]
+            x0, y, _, y_fin = linea["bbox"]
             if y < y0 - 1 or y >= y1 - 1:
                 continue
             if texto.startswith(("S I M U L", "★")) or "bispol.es" in texto.lower():
                 continue
             if re.fullmatch(r"\d+\s*/\s*\d+", texto):
                 continue
-            sueltas.append((y, x0, texto))
+            sueltas.append((y, y_fin, x0, texto))
     sueltas.sort()
     filas = []
-    for y, x, texto in sueltas:
+    for y, y_fin, x, texto in sueltas:
         if filas and abs(y - filas[-1][0]) <= 2:
-            filas[-1][1].append((x, texto))
+            filas[-1][1] = max(filas[-1][1], y_fin)
+            filas[-1][2].append((x, texto))
         else:
-            filas.append((y, [(x, texto)]))
+            filas.append([y, y_fin, [(x, texto)]])
     return filas
 
 
@@ -218,16 +219,38 @@ def y_de_opciones(pagina, y0, y1):
     return y1 if y_opcion is None else y_opcion - 6
 
 
-def componer_enunciado(pagina, numero, y0, y1):
-    """Solo el enunciado. Horas, figuras y opciones se quedan en la imagen."""
-    prosa = []
-    for _, partes in filas_entre(pagina, y0, y_de_opciones(pagina, y0, y1)):
+def parrafo_enunciado(pagina, numero, y0, y1):
+    """El enunciado es el párrafo pegado al número.
+
+    El plano, las tablas y las opciones empiezan más abajo, tras un hueco.
+    Un número suelto del dibujo (el punto 4 del mapa) no alarga el enunciado
+    aunque quede más a la izquierda que el texto.
+    """
+    textos = []
+    anterior = None
+    fondo = y0
+    for y, y_fin, partes in filas_entre(pagina, y0, y_de_opciones(pagina, y0, y1)):
         partes.sort(key=lambda item: item[0])
-        if min(x for x, _ in partes) >= 73:
+        texto = " ".join(parte for _, parte in partes).strip()
+        if not texto:
             continue
-        prosa.append(" ".join(texto for _, texto in partes))
-    enunciado = re.sub(r"\s+", " ", " ".join(prosa)).strip()
-    return re.sub(rf"^{numero}\s+", "", enunciado).strip()
+        if re.match(r"^★\s*[A-ZÁÉÍÓÚÑ]", texto) and "=" not in texto:
+            break
+        if anterior is not None and y - anterior > 22:
+            break
+        anterior = y
+        fondo = max(fondo, y_fin)
+        if re.fullmatch(str(numero), texto):
+            continue
+        textos.append(texto)
+    enunciado = re.sub(r"\s+", " ", " ".join(textos)).strip()
+    enunciado = re.sub(rf"^{numero}\s+", "", enunciado).strip()
+    return enunciado, fondo
+
+
+def componer_enunciado(pagina, numero, y0, y1):
+    enunciado, _ = parrafo_enunciado(pagina, numero, y0, y1)
+    return enunciado
 
 
 def numero_de_linea(texto):
@@ -281,6 +304,36 @@ def lineas_pagina(pagina):
     return lineas
 
 
+def es_pie(texto):
+    if texto.startswith("★") and "=" not in texto:
+        return True
+    return (
+        texto.startswith("S I M U L")
+        or "bispol.es" in texto.lower()
+        or re.fullmatch(r"\d+\s*/\s*\d+", texto) is not None
+    )
+
+
+def fondo_visible(pagina, y_inicio, y_corte):
+    """Último punto con texto o dibujo entre el enunciado y la pregunta siguiente."""
+    fondo = y_inicio
+    for recta, texto in lineas_pagina(pagina):
+        if es_pie(texto) or recta.y1 <= y_inicio or recta.y0 >= y_corte:
+            continue
+        fondo = max(fondo, min(recta.y1, y_corte))
+    for dibujo in pagina.get_drawings():
+        recta = fitz.Rect(dibujo["rect"])
+        if recta.y1 <= y_inicio or recta.y0 >= y_corte:
+            continue
+        fondo = max(fondo, min(recta.y1, y_corte))
+    for info in pagina.get_image_info():
+        recta = fitz.Rect(info["bbox"])
+        if recta.y1 <= y_inicio or recta.y0 >= y_corte or recta.height < 2:
+            continue
+        fondo = max(fondo, min(recta.y1, y_corte))
+    return fondo
+
+
 def recortar(doc, encontradas, destino, numero):
     if numero not in encontradas:
         return False
@@ -288,46 +341,16 @@ def recortar(doc, encontradas, destino, numero):
     pagina = doc[indice]
     y_siguiente = limite_de_pregunta(pagina, encontradas, numero, y)
     y_corte = y_siguiente
-    y_opcion = None
-    propias = []
     for recta, texto in lineas_pagina(pagina):
         if recta.y0 < y - 2 or recta.y0 >= y_siguiente - 2:
             continue
         # «★ATENCIÓN» corta la pregunta. «★ = L» es un símbolo de la clave, no un título.
         if re.match(r"^★\s*[A-ZÁÉÍÓÚÑ]", texto) and "=" not in texto:
             y_corte = min(y_corte, recta.y0 - 4)
-            continue
-        propias.append((recta, texto))
-        if texto == "A" and recta.x0 < 160:
-            y_opcion = recta.y0 if y_opcion is None else min(y_opcion, recta.y0)
-    enunciado_bottom = y
-    tope_enunciado = (y_opcion - 8) if y_opcion is not None else y_corte
-    for recta, texto in propias:
-        if texto in ("A", "B", "C", "D"):
-            continue
-        # El enunciado va pegado a la izquierda. Horas, fechas y figuras empiezan más a la derecha.
-        if recta.x0 < 73 and recta.y1 < tope_enunciado:
-            enunciado_bottom = max(enunciado_bottom, recta.y1)
-    y_inicio = enunciado_bottom + 6
-    # El enunciado ya se muestra como texto. La imagen llega hasta las opciones
-    # (letras o dibujos) y no hasta el final de la página.
-    y_contenido = y_inicio
-    for recta, _texto in propias:
-        if recta.y0 >= y_inicio - 2:
-            y_contenido = max(y_contenido, recta.y1)
-    for dibujo in pagina.get_drawings():
-        recta = fitz.Rect(dibujo["rect"])
-        if recta.height < 2 or (recta.width > 220 and recta.height < 8):
-            continue
-        if recta.y1 > y_inicio and recta.y0 < y_corte:
-            y_contenido = max(y_contenido, min(recta.y1, y_corte))
-    for info in pagina.get_image_info():
-        recta = fitz.Rect(info["bbox"])
-        if recta.y0 < 85 or recta.height < 8 or recta.width > 220:
-            continue
-        if recta.y1 > y_inicio and recta.y0 < y_corte:
-            y_contenido = max(y_contenido, min(recta.y1, y_corte))
-    y_corte = min(y_corte, y_contenido + 10)
+    _, enunciado_bottom = parrafo_enunciado(pagina, numero, y, y_siguiente)
+    # Justo debajo del enunciado. A partir de ahí entra el plano, la tabla y las opciones.
+    y_inicio = enunciado_bottom + 2
+    y_corte = min(y_corte, fondo_visible(pagina, y_inicio, y_corte) + 8)
     if y_corte - y_inicio < 20:
         return False
     recorte = fitz.Rect(28, y_inicio, pagina.rect.width - 24, y_corte)
