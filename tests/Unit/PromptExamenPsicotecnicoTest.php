@@ -23,6 +23,9 @@ class PromptExamenPsicotecnicoTest extends TestCase
         self::assertStringContainsString('Simulacro_psicotecnico_Bispol', $prompt);
         self::assertStringContainsString('No copies sus preguntas ni el tipo de ejercicio', $prompt);
         self::assertStringContainsString('No uses el tipo de lámina del PDF de ejemplo', $prompt);
+        self::assertStringContainsString('Cada pregunta se resuelve sola.', $prompt);
+        self::assertStringContainsString('«la misma figura»', $prompt);
+        self::assertStringContainsString('cada pregunta es independiente', $prompt);
         self::assertStringNotContainsString('cuadrícula 3×3', $prompt);
     }
 

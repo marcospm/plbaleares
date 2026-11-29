@@ -204,6 +204,7 @@ ARCHIVO DE REFERENCIA
 - No copies sus preguntas ni el tipo de ejercicio de ninguna aptitud. El archivo no es un modelo de tareas. Si una indicación de estilo de este texto no coincide con el archivo, manda el archivo en la maqueta y este mensaje en los ejercicios.
 {$this->alcance($claves)}
 {$this->ejerciciosDistintos($claves)}
+{$this->preguntasIndependientes()}
 FORMATO DEL EXAMEN
 - {$total} preguntas, 4 opciones (A–D), una sola correcta. Reparte la letra correcta al azar.
 {$prioridad}{$this->listadoAreas($claves, $porArea)}
@@ -256,6 +257,17 @@ PROMPT;
         }
 
         return implode("\n", $lineas)."\n";
+    }
+
+    private function preguntasIndependientes(): string
+    {
+        return <<<'INDEP'
+PREGUNTAS INDEPENDIENTES
+- Cada pregunta se resuelve sola. No puede depender de la anterior ni de la siguiente, ni compartir con ellas la figura, la clave, la tabla o los datos.
+- Prohibido «la misma figura», «la misma clave», «el mismo grupo», «como la anterior», «con el modelo anterior» o cualquier remisión a otro número.
+- Si una pregunta necesita un dibujo, una clave, una tabla o unos datos, van dentro de esa pregunta, aunque la de al lado use un material parecido.
+- La lámina de memoria, cuando el examen la lleva, es el único material compartido. Ninguna pregunta se apoya en la respuesta de otra.
+INDEP;
     }
 
     /**
@@ -387,6 +399,7 @@ ANTES DE ENTREGAR
   pregunta haya 4 opciones distintas y una sola correcta.
 - Revisa visualmente el PDF y envíamelo.
 - Confirma que ningún tipo de ejercicio, y en especial la lámina de memoria, repite el del PDF adjunto.
+- Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.
 CIERRE;
         }
 
@@ -410,7 +423,8 @@ CIERRE;
         return <<<CIERRE
 ANTES DE ENTREGAR
 - Comprueba con código cada respuesta: {$comprobacion}.
-- Revisa visualmente el PDF y envíamelo.{$memoria}
+- Revisa visualmente el PDF y envíamelo.
+- Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.{$memoria}
 CIERRE;
     }
 
