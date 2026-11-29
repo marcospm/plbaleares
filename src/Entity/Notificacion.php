@@ -25,6 +25,7 @@ class Notificacion
     public const TIPO_EXAMEN_SEMANAL = 'examen_semanal';
     public const TIPO_RESPUESTA_ARTICULO = 'respuesta_articulo';
     public const TIPO_ERROR_PREGUNTA = 'error_pregunta';
+    public const TIPO_ERROR_PSICOTECNICO = 'error_psicotecnico';
     public const TIPO_RESPUESTA_PREGUNTA = 'respuesta_pregunta';
     public const TIPO_GENERAL = 'general';
     public const TIPO_REGISTRO_USUARIO = 'registro_usuario';
@@ -79,6 +80,10 @@ class Notificacion
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Pregunta $pregunta = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?EjercicioPsicotecnico $ejercicioPsicotecnico = null;
 
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $leida = false;
@@ -237,6 +242,18 @@ class Notificacion
     public function setPregunta(?\App\Entity\Pregunta $pregunta): static
     {
         $this->pregunta = $pregunta;
+
+        return $this;
+    }
+
+    public function getEjercicioPsicotecnico(): ?EjercicioPsicotecnico
+    {
+        return $this->ejercicioPsicotecnico;
+    }
+
+    public function setEjercicioPsicotecnico(?EjercicioPsicotecnico $ejercicioPsicotecnico): static
+    {
+        $this->ejercicioPsicotecnico = $ejercicioPsicotecnico;
 
         return $this;
     }

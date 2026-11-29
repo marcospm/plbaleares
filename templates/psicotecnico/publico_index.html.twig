@@ -13,7 +13,12 @@
     <div class="psico-cabecera">
         <div>
             <h1>Psicotécnicos</h1>
-            <p>Apuntes y ejercicios por categoría. Cada publicación puede incluir uno o varios archivos.</p>
+            <p>Apuntes por categoría y test online por tipo de ejercicio.</p>
+        </div>
+        <div class="psico-cabecera-acciones">
+            {% if not is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('app_examen_psicotecnico_iniciar') }}" class="btn btn-primary">Hacer un test</a>
+            {% endif %}
         </div>
     </div>
 

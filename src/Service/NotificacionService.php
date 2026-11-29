@@ -446,6 +446,56 @@ class NotificacionService
      * Crea una notificación cuando un alumno reporta un error en una pregunta
      * Las notificaciones se envían a todos los profesores y administradores (excepto si el alumno es profesor/admin)
      */
+    public function crearNotificacionErrorEjercicio(\App\Entity\EjercicioPsicotecnico $ejercicio, User $alumno, string $mensaje): void
+    {
+        if (in_array('ROLE_PROFESOR', $alumno->getRoles(), true) || in_array('ROLE_ADMIN', $alumno->getRoles(), true)) {
+            return;
+        }
+
+        $profesoresYAdmins = $this->userRepository->createQueryBuilder('u')
+            ->where('(u.roles LIKE :roleProfesor OR u.roles LIKE :roleAdmin)')
+            ->andWhere('u.activo = :activo')
+            ->andWhere('u.eliminado = :no')
+            ->andWhere('u.suprimido = :no')
+            ->andWhere('u.id != :alumnoId')
+            ->setParameter('roleProfesor', '%"ROLE_PROFESOR"%')
+            ->setParameter('roleAdmin', '%"ROLE_ADMIN"%')
+            ->setParameter('activo', true)
+            ->setParameter('no', false)
+            ->setParameter('alumnoId', $alumno->getId())
+            ->getQuery()
+            ->getResult();
+
+        $texto = trim($mensaje);
+        if (strlen($texto) > 200) {
+            $texto = substr($texto, 0, 200).'...';
+        }
+        $cuerpo = $alumno->getUsername().' ha reportado un error en el ejercicio psicotécnico #'.$ejercicio->getId().'. Mensaje: '.$texto;
+
+        $notificaciones = [];
+        foreach ($profesoresYAdmins as $profesor) {
+            $notificacion = new Notificacion();
+            $notificacion->setTipo(Notificacion::TIPO_ERROR_PSICOTECNICO);
+            $notificacion->setTitulo('Error reportado en un psicotécnico');
+            $notificacion->setMensaje($cuerpo);
+            $notificacion->setProfesor($profesor);
+            $notificacion->setAlumno($alumno);
+            $notificacion->setEjercicioPsicotecnico($ejercicio);
+            $this->entityManager->persist($notificacion);
+            $notificaciones[] = $notificacion;
+        }
+
+        $this->entityManager->flush();
+
+        foreach ($notificaciones as $notificacion) {
+            $destinatario = $notificacion->getProfesor();
+            if (!$destinatario instanceof User) {
+                continue;
+            }
+            $this->enviarNotificacionPorEmail($destinatario, $notificacion);
+        }
+    }
+
     public function crearNotificacionErrorPregunta(Pregunta $pregunta, User $alumno, string $mensaje): void
     {
         // No notificar si el usuario que reporta es profesor o admin (no debería pasar, pero por seguridad)

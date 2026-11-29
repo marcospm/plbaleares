@@ -480,6 +480,12 @@
                                     const urlPregunta = '{{ path('app_pregunta_show', {id: 999999}) }}'.replace('999999', notif.preguntaId);
                                     enlace = `<div style="margin-top: 0.35rem;"><a href="${urlPregunta}" style="font-size: 0.8rem; color: var(--color-primary);">Ver pregunta</a></div>`;
                                 }
+                                {% if is_granted('ROLE_ADMIN') %}
+                                if (notif.ejercicioId) {
+                                    const urlEjercicio = '{{ path('app_ejercicio_psicotecnico_edit', {id: 999999}) }}'.replace('999999', notif.ejercicioId);
+                                    enlace += `<div style="margin-top: 0.35rem;"><a href="${urlEjercicio}" style="font-size: 0.8rem; color: var(--color-primary);">Ver ejercicio</a></div>`;
+                                }
+                                {% endif %}
                                 html += `
                                     <div style="padding: 0.75rem; border: 1px solid #ddd; border-left: 3px solid ${color}; border-radius: 4px; background-color: #fff;">
                                         <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
@@ -686,6 +692,9 @@
                                                         </a>
                                                         <ul class="submenu">
                                                             <li><a href="{{ path('app_psicotecnico_publico_index') }}" class="dropdown-item">🧠 Psicotécnicos</a></li>
+                                                            {% if not is_granted('ROLE_ADMIN') %}
+                                                            <li><a href="{{ path('app_examen_psicotecnico_iniciar') }}" class="dropdown-item">🧠 Test psicotécnico</a></li>
+                                                            {% endif %}
                                                             <li><a href="{{ path('app_video_convocatoria_index') }}" class="dropdown-item">🎬 Vídeos de convocatoria</a></li>
                                                             <li><a href="{{ path('app_boib_index') }}" class="dropdown-item">📰 BOIB</a></li>
                                                             <li><a href="{{ path('app_boe_index') }}" class="dropdown-item">📰 BOE</a></li>
@@ -756,6 +765,12 @@
                                                     <span style="margin-left: 1rem;">▶</span>
                                                 </a>
                                                 <ul class="submenu">
+                                                    <li class="submenu-grupo">Tests</li>
+                                                    <li><a href="{{ path('app_ejercicio_psicotecnico_index') }}" class="dropdown-item">Ejercicios</a></li>
+                                                    <li><a href="{{ path('app_ejercicio_psicotecnico_pdf') }}" class="dropdown-item">Subir PDF</a></li>
+                                                    <li><a href="{{ path('app_dificultad_psicotecnico_index') }}" class="dropdown-item">Dificultades</a></li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li class="submenu-grupo">PDFs para alumnos</li>
                                                     <li><a href="{{ path('app_archivo_psicotecnico_index') }}" class="dropdown-item">Archivos</a></li>
                                                     <li><a href="{{ path('app_categoria_psicotecnico_index') }}" class="dropdown-item">Categorías</a></li>
                                                     <li><a href="{{ path('app_psicotecnico_prompt_examen') }}" class="dropdown-item">Prompt de examen</a></li>
@@ -769,6 +784,7 @@
                                                 <ul class="submenu">
                                                     <li><a href="{{ path('app_configuracion_examen_index') }}" class="dropdown-item">Porcentajes por Tema</a></li>
                                                     <li><a href="{{ path('app_configuracion_dificultad_examen') }}" class="dropdown-item">Dificultades de examen</a></li>
+                                                    <li><a href="{{ path('app_configuracion_nota') }}" class="dropdown-item">Cálculo de notas</a></li>
                                                 </ul>
                                             </li>
                                             <li class="dropdown-item-with-submenu">
@@ -896,12 +912,14 @@
                                             </a>
                                             <ul class="dropdown-menu" style="left: 0; right: auto;">
                                                 <li><a class="dropdown-item" href="{{ path('app_examen_iniciar') }}">📝 Exámenes</a></li>
+                                                <li><a class="dropdown-item" href="{{ path('app_examen_psicotecnico_iniciar') }}">🧠 Test psicotécnico</a></li>
                                                 <li><a class="dropdown-item" href="{{ path('app_examen_plantilla_iniciar') }}">📋 Exámenes por Plantillas</a></li>
                                                 <li><a class="dropdown-item" href="{{ path('app_examen_semanal_alumno_index') }}">📅 Exámenes Semanales</a></li>
                                                 <li><a class="dropdown-item" href="{{ path('app_examen_riesgo_pdf') }}">⚠️ Exámenes de Riesgo</a></li>
                                                 <li><hr class="dropdown-divider" style="margin: 0.5rem 0; border-top: 1px solid #dee2e6;"></li>
                                                 <li><a class="dropdown-item" href="{{ path('app_informe_mensual_alumno_index') }}">📄 Informe mensual</a></li>
                                                 <li><a class="dropdown-item" href="{{ path('app_examen_historial') }}">📊 Historial de Exámenes</a></li>
+                                                <li><a class="dropdown-item" href="{{ path('app_examen_psicotecnico_historial') }}">🧠 Historial psicotécnico</a></li>
                                                 {% if app.user and app.user.grupos|length > 0 %}
                                                     <li><a class="dropdown-item" href="{{ path('app_examen_historial_grupo') }}">👥 Historial de Exámenes del Grupo</a></li>
                                                 {% endif %}

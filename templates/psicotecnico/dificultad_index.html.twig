@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dificultades de psicotécnicos{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between mb-4" style="flex-wrap: wrap; gap: 1rem;">
+    <h1>Dificultades de psicotécnicos</h1>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="{{ path('app_ejercicio_psicotecnico_index') }}" class="btn btn-secondary">Ejercicios</a>
+        <a href="{{ path('app_dificultad_psicotecnico_new') }}" class="btn btn-primary">Nuevo nivel</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p style="color: #666;">De momento el banco parte con Estándar y Alta. Desde aquí puedes cambiarles el nombre, el orden, ocultarlos o añadir otros niveles. Un nivel oculto no sale al empezar un test.</p>
+        {% if dificultades is empty %}
+            <p>Todavía no hay niveles.</p>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Nombre</th>
+                            <th>Ejercicios</th>
+                            <th>Visible</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dificultad in dificultades %}
+                            <tr>
+                                <td>{{ dificultad.orden }}</td>
+                                <td><strong>{{ dificultad.nombre }}</strong></td>
+                                <td>{{ conteos[dificultad.id]|default(0) }}</td>
+                                <td>
+                                    {% if dificultad.activo %}
+                                        <span class="badge bg-success">Sí</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">No</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                        <a href="{{ path('app_dificultad_psicotecnico_edit', {id: dificultad.id}) }}" class="btn btn-primary btn-sm">Editar</a>
+                                        <form method="post" action="{{ path('app_dificultad_psicotecnico_delete', {id: dificultad.id}) }}" onsubmit="return confirm('¿Eliminar este nivel?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ dificultad.id) }}">
+                                            <button class="btn btn-danger btn-sm">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

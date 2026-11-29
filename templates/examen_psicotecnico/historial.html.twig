@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historial de tests psicotécnicos{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between mb-4" style="flex-wrap: wrap; gap: 1rem;">
+    <h1>Historial psicotécnico</h1>
+    <a href="{{ path('app_examen_psicotecnico_iniciar') }}" class="btn btn-primary">Nuevo test</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if examenes is empty %}
+            <p>Todavía no has terminado ningún test psicotécnico.</p>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Dificultad</th>
+                            <th>Tipos</th>
+                            <th>Nota</th>
+                            <th>Aciertos</th>
+                            <th>Errores</th>
+                            <th>En blanco</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for examen in examenes %}
+                            <tr>
+                                <td>{{ examen.fecha|date('d/m/Y H:i') }}</td>
+                                <td>{{ examen.dificultadNombre }}</td>
+                                <td>
+                                    {% for clave in examen.tipos %}
+                                        <span class="badge bg-secondary">{{ tipos[clave]|default(clave) }}</span>
+                                    {% endfor %}
+                                </td>
+                                <td><strong>{{ examen.nota|number_format(2, ',', '.') }}</strong></td>
+                                <td>{{ examen.aciertos }}</td>
+                                <td>{{ examen.errores }}</td>
+                                <td>{{ examen.enBlanco }}</td>
+                                <td>
+                                    <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                                        <a href="{{ path('app_examen_psicotecnico_resultado', {id: examen.id}) }}" class="btn btn-primary btn-sm">Ver</a>
+                                        <form method="post" action="{{ path('app_examen_psicotecnico_eliminar', {id: examen.id}) }}" onsubmit="return confirm('¿Eliminar este test del historial?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_examen_psico_' ~ examen.id) }}">
+                                            <button class="btn btn-danger btn-sm">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -42,6 +42,7 @@ class InformeUsoPlataformaService
             'variacion' => $this->variaciones($actual, $previo),
             'evolucion' => array_values($serie),
             'dificultades' => $this->dificultades($inicio, $fin),
+            'dificultadesPsicotecnico' => $this->dificultadesPsicotecnico($inicio, $fin),
             'juegos' => $this->juegos($inicio, $fin),
             'semanales' => $this->semanalesPublicados($inicio, $fin),
             'grupos' => $this->grupos($inicio, $fin),
@@ -85,6 +86,9 @@ class InformeUsoPlataformaService
                 'tareasAsignadas' => 0,
                 'contactos' => 0,
                 'semanalesAbiertos' => 0,
+                'testsPsicotecnico' => 0,
+                'alumnosTestPsicotecnico' => 0,
+                'notaMediaPsicotecnico' => null,
                 'aperturasPsicotecnico' => 0,
                 'alumnosPsicotecnico' => 0,
             ];
@@ -127,6 +131,26 @@ class InformeUsoPlataformaService
             $filas[$fila['mes']]['semanales'] = (int) $fila['semanales'];
             $filas[$fila['mes']]['alumnosSemanal'] = (int) $fila['alumnos_semanal'];
             $filas[$fila['mes']]['enPdf'] = (int) $fila['en_pdf'];
+        }
+
+        $tests = $this->connection->fetchAllAssociative(
+            "SELECT DATE_FORMAT(e.fecha, '%Y-%m') AS mes,
+                    COUNT(*) AS total,
+                    COUNT(DISTINCT e.usuario_id) AS alumnos,
+                    ROUND(AVG(e.nota), 2) AS nota
+             FROM examen_psicotecnico e
+             INNER JOIN `user` u ON u.id = e.usuario_id
+             WHERE e.fecha >= :desde AND e.fecha <= :hasta AND $alumno
+             GROUP BY mes",
+            $params
+        );
+        foreach ($tests as $fila) {
+            if (!isset($filas[$fila['mes']])) {
+                continue;
+            }
+            $filas[$fila['mes']]['testsPsicotecnico'] = (int) $fila['total'];
+            $filas[$fila['mes']]['alumnosTestPsicotecnico'] = (int) $fila['alumnos'];
+            $filas[$fila['mes']]['notaMediaPsicotecnico'] = $fila['nota'] !== null ? (float) $fila['nota'] : null;
         }
 
         $this->volcarConteo($filas, $this->connection->fetchAllAssociative(
@@ -240,6 +264,11 @@ class InformeUsoPlataformaService
                  INNER JOIN `user` u ON u.id = e.usuario_id
                  WHERE e.fecha >= :desde AND e.fecha <= :hasta AND $alumno
                  UNION
+                 SELECT DATE_FORMAT(ep.fecha, '%Y-%m'), ep.usuario_id
+                 FROM examen_psicotecnico ep
+                 INNER JOIN `user` u ON u.id = ep.usuario_id
+                 WHERE ep.fecha >= :desde AND ep.fecha <= :hasta AND $alumno
+                 UNION
                  SELECT DATE_FORMAT(p.fecha_creacion, '%Y-%m'), p.usuario_id
                  FROM partida_juego p
                  INNER JOIN `user` u ON u.id = p.usuario_id
@@ -283,6 +312,11 @@ class InformeUsoPlataformaService
                  FROM examen e
                  INNER JOIN `user` u ON u.id = e.usuario_id
                  WHERE e.fecha >= :desde AND e.fecha <= :hasta AND $alumno
+                 UNION
+                 SELECT DATE_FORMAT(ep.fecha, '%Y-%m'), DATE(ep.fecha)
+                 FROM examen_psicotecnico ep
+                 INNER JOIN `user` u ON u.id = ep.usuario_id
+                 WHERE ep.fecha >= :desde AND ep.fecha <= :hasta AND $alumno
                  UNION
                  SELECT DATE_FORMAT(p.fecha_creacion, '%Y-%m'), DATE(p.fecha_creacion)
                  FROM partida_juego p
@@ -407,6 +441,37 @@ class InformeUsoPlataformaService
     }
 
     /**
+     * @return array<int, array{dificultad: string, total: int, alumnos: int, nota: float|null}>
+     */
+    private function dificultadesPsicotecnico(\DateTimeImmutable $inicio, \DateTimeImmutable $fin): array
+    {
+        $filas = $this->connection->fetchAllAssociative(
+            "SELECT COALESCE(NULLIF(e.dificultad_nombre, ''), 'Sin indicar') AS dificultad,
+                    COUNT(*) AS total,
+                    COUNT(DISTINCT e.usuario_id) AS alumnos,
+                    ROUND(AVG(e.nota), 2) AS nota
+             FROM examen_psicotecnico e
+             INNER JOIN `user` u ON u.id = e.usuario_id
+             WHERE e.fecha >= :desde AND e.fecha <= :hasta AND ".$this->filtroAlumno('u')."
+             GROUP BY COALESCE(NULLIF(e.dificultad_nombre, ''), 'Sin indicar')
+             ORDER BY total DESC, dificultad ASC",
+            $this->params([
+                'desde' => $inicio->format('Y-m-d H:i:s'),
+                'hasta' => $fin->format('Y-m-d H:i:s'),
+            ])
+        );
+
+        return array_map(static function (array $fila): array {
+            return [
+                'dificultad' => (string) $fila['dificultad'],
+                'total' => (int) $fila['total'],
+                'alumnos' => (int) $fila['alumnos'],
+                'nota' => $fila['nota'] !== null ? (float) $fila['nota'] : null,
+            ];
+        }, $filas);
+    }
+
+    /**
      * @return array<int, array{publicacion: string, archivo: string, veces: int, alumnos: int}>
      */
     private function psicotecnicos(\DateTimeImmutable $inicio, \DateTimeImmutable $fin): array
@@ -502,7 +567,7 @@ class InformeUsoPlataformaService
     }
 
     /**
-     * @return array<int, array{nombre: string, alumnos: int, conExamen: int, examenes: int, conPartida: int, partidas: int}>
+     * @return array<int, array{nombre: string, alumnos: int, conExamen: int, examenes: int, conTest: int, tests: int, conPartida: int, partidas: int}>
      */
     private function grupos(\DateTimeImmutable $inicio, \DateTimeImmutable $fin): array
     {
@@ -511,6 +576,8 @@ class InformeUsoPlataformaService
                     COUNT(DISTINCT u.id) AS alumnos,
                     COUNT(DISTINCT ex.usuario_id) AS con_examen,
                     COALESCE(SUM(ex.total), 0) AS examenes,
+                    COUNT(DISTINCT ep.usuario_id) AS con_test,
+                    COALESCE(SUM(ep.total), 0) AS tests,
                     COUNT(DISTINCT pj.usuario_id) AS con_partida,
                     COALESCE(SUM(pj.total), 0) AS partidas
              FROM grupo g
@@ -522,6 +589,12 @@ class InformeUsoPlataformaService
                  WHERE fecha >= :desde AND fecha <= :hasta
                  GROUP BY usuario_id
              ) ex ON ex.usuario_id = u.id
+             LEFT JOIN (
+                 SELECT usuario_id, COUNT(*) AS total
+                 FROM examen_psicotecnico
+                 WHERE fecha >= :desde AND fecha <= :hasta
+                 GROUP BY usuario_id
+             ) ep ON ep.usuario_id = u.id
              LEFT JOIN (
                  SELECT usuario_id, COUNT(*) AS total
                  FROM partida_juego
@@ -542,6 +615,8 @@ class InformeUsoPlataformaService
                 'alumnos' => (int) $fila['alumnos'],
                 'conExamen' => (int) $fila['con_examen'],
                 'examenes' => (int) $fila['examenes'],
+                'conTest' => (int) $fila['con_test'],
+                'tests' => (int) $fila['tests'],
                 'conPartida' => (int) $fila['con_partida'],
                 'partidas' => (int) $fila['partidas'],
             ];
@@ -560,7 +635,7 @@ class InformeUsoPlataformaService
     }
 
     /**
-     * @return array<int, array{nombre: string, usuario: string, examenes: int, semanales: int, partidas: int, flashcards: int}>
+     * @return array<int, array{nombre: string, usuario: string, examenes: int, semanales: int, tests: int, partidas: int, flashcards: int}>
      */
     private function topAlumnos(\DateTimeImmutable $inicio, \DateTimeImmutable $fin): array
     {
@@ -569,6 +644,7 @@ class InformeUsoPlataformaService
                     u.username AS usuario,
                     COALESCE(ex.total, 0) AS examenes,
                     COALESCE(ex.semanales, 0) AS semanales,
+                    COALESCE(ep.total, 0) AS tests,
                     COALESCE(pj.total, 0) AS partidas,
                     COALESCE(fc.total, 0) AS flashcards
              FROM `user` u
@@ -582,6 +658,12 @@ class InformeUsoPlataformaService
              ) ex ON ex.usuario_id = u.id
              LEFT JOIN (
                  SELECT usuario_id, COUNT(*) AS total
+                 FROM examen_psicotecnico
+                 WHERE fecha >= :desde AND fecha <= :hasta
+                 GROUP BY usuario_id
+             ) ep ON ep.usuario_id = u.id
+             LEFT JOIN (
+                 SELECT usuario_id, COUNT(*) AS total
                  FROM partida_juego
                  WHERE fecha_creacion >= :desde AND fecha_creacion <= :hasta
                  GROUP BY usuario_id
@@ -593,8 +675,8 @@ class InformeUsoPlataformaService
                  GROUP BY usuario_id
              ) fc ON fc.usuario_id = u.id
              WHERE ".$this->filtroAlumno('u')."
-               AND (COALESCE(ex.total, 0) + COALESCE(pj.total, 0) + COALESCE(fc.total, 0)) > 0
-             ORDER BY (COALESCE(ex.total, 0) + COALESCE(pj.total, 0) + COALESCE(fc.total, 0)) DESC, nombre ASC
+               AND (COALESCE(ex.total, 0) + COALESCE(ep.total, 0) + COALESCE(pj.total, 0) + COALESCE(fc.total, 0)) > 0
+             ORDER BY (COALESCE(ex.total, 0) + COALESCE(ep.total, 0) + COALESCE(pj.total, 0) + COALESCE(fc.total, 0)) DESC, nombre ASC
              LIMIT 20",
             $this->params([
                 'desde' => $inicio->format('Y-m-d H:i:s'),
@@ -608,6 +690,7 @@ class InformeUsoPlataformaService
                 'usuario' => (string) $fila['usuario'],
                 'examenes' => (int) $fila['examenes'],
                 'semanales' => (int) $fila['semanales'],
+                'tests' => (int) $fila['tests'],
                 'partidas' => (int) $fila['partidas'],
                 'flashcards' => (int) $fila['flashcards'],
             ];
@@ -628,6 +711,8 @@ class InformeUsoPlataformaService
             'alumnosExamen',
             'semanales',
             'alumnosSemanal',
+            'testsPsicotecnico',
+            'alumnosTestPsicotecnico',
             'partidas',
             'alumnosPartida',
             'flashcards',
@@ -636,6 +721,7 @@ class InformeUsoPlataformaService
             'aperturasPsicotecnico',
             'alumnosPsicotecnico',
             'notaMedia',
+            'notaMediaPsicotecnico',
         ];
         $resultado = [];
         foreach ($claves as $clave) {

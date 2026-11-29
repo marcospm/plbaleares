@@ -47,6 +47,7 @@ class NotificacionController extends AbstractController
                 'tareaId' => $notificacion->getTareaAsignada()?->getId(),
                 'articuloId' => $notificacion->getArticulo()?->getId(),
                 'preguntaId' => $notificacion->getPregunta()?->getId(),
+                'ejercicioId' => $notificacion->getEjercicioPsicotecnico()?->getId(),
                 'leida' => $notificacion->isLeida(),
                 'token' => $this->container->get('security.csrf.token_manager')->getToken('marcar_leida' . $notificacion->getId())->getValue(),
             ];

@@ -28,7 +28,7 @@
     <p class="meta">Generado el {{ generadoEn|date('d/m/Y H:i') }}{% if enCurso %}. El mes sigue en curso: las cifras llegan hasta este momento.{% endif %}</p>
 
     <div class="nota">
-        La participación se mide con la actividad que queda guardada: exámenes, partidas de juego, flashcards, mensajes del chat, tareas completadas y cada vez que un alumno pulsa Abrir en un archivo de psicotécnicos.
+        La participación se mide con la actividad que queda guardada: exámenes, tests psicotécnicos, partidas de juego, flashcards, mensajes del chat, tareas completadas y cada vez que un alumno pulsa Abrir en un archivo de psicotécnicos.
         No se guarda un historial de inicios de sesión ni el tiempo de conexión, así que no se puede saber cuánto rato ha estado cada persona dentro.
         El último acceso de una cuenta es una sola fecha: si alguien entra otra vez más adelante, el mes anterior deja de contar ese acceso.
         Las partidas multijugador en directo no se archivan. El porcentaje de participación usa el censo de alumnos activos de hoy, porque las cuentas no tienen fecha de alta.
@@ -95,6 +95,8 @@
             {clave: 'alumnosExamen', etiqueta: 'Alumnos que hicieron examen'},
             {clave: 'semanales', etiqueta: 'Exámenes semanales realizados'},
             {clave: 'alumnosSemanal', etiqueta: 'Alumnos en exámenes semanales'},
+            {clave: 'testsPsicotecnico', etiqueta: 'Tests psicotécnicos realizados'},
+            {clave: 'alumnosTestPsicotecnico', etiqueta: 'Alumnos que hicieron un test psicotécnico'},
             {clave: 'partidas', etiqueta: 'Partidas de gamificación'},
             {clave: 'alumnosPartida', etiqueta: 'Alumnos que jugaron'},
             {clave: 'flashcards', etiqueta: 'Flashcards creadas'},
@@ -133,6 +135,22 @@
                 {% endif %}
             </td>
         </tr>
+        {% set v = variacion.notaMediaPsicotecnico %}
+        <tr class="alt">
+            <td>Nota media de los tests psicotécnicos</td>
+            <td class="num">{{ actual.notaMediaPsicotecnico is null ? '—' : actual.notaMediaPsicotecnico|number_format(2, ',', '.') }}</td>
+            <td class="num">{{ anterior.notaMediaPsicotecnico is null ? '—' : anterior.notaMediaPsicotecnico|number_format(2, ',', '.') }}</td>
+            <td class="num {{ v.diff > 0 ? 'sube' : (v.diff < 0 ? 'baja' : 'igual') }}">
+                {% if actual.notaMediaPsicotecnico is null or anterior.notaMediaPsicotecnico is null %}
+                    —
+                {% else %}
+                    {% if v.diff > 0 %}+{% endif %}{{ v.diff|number_format(2, ',', '.') }}
+                    {% if v.pct is not null %}
+                        ({{ v.pct > 0 ? '+' : '' }}{{ v.pct|number_format(1, ',', '.') }} %)
+                    {% endif %}
+                {% endif %}
+            </td>
+        </tr>
     </table>
 
     <h2>Evolución de los últimos seis meses</h2>
@@ -142,10 +160,11 @@
             <th class="num">Alumnos</th>
             <th class="num">Exámenes</th>
             <th class="num">Semanales</th>
+            <th class="num">Tests</th>
             <th class="num">Partidas</th>
             <th class="num">Flashcards</th>
             <th class="num">Chat</th>
-            <th class="num">Psicot.</th>
+            <th class="num">Archivos</th>
             <th class="num">Nota</th>
         </tr>
         {% for mesFila in evolucion %}
@@ -154,6 +173,7 @@
                 <td class="num">{{ mesFila.participantes }}</td>
                 <td class="num">{{ mesFila.examenes }}</td>
                 <td class="num">{{ mesFila.semanales }}</td>
+                <td class="num">{{ mesFila.testsPsicotecnico }}</td>
                 <td class="num">{{ mesFila.partidas }}</td>
                 <td class="num">{{ mesFila.flashcards }}</td>
                 <td class="num">{{ mesFila.mensajes }}</td>
@@ -191,12 +211,17 @@
             <td class="num">{{ actual.alumnosSemanal }}</td>
         </tr>
         <tr>
+            <td>Tests psicotécnicos</td>
+            <td class="num">{{ actual.testsPsicotecnico }}</td>
+            <td class="num">{{ actual.alumnosTestPsicotecnico }}</td>
+        </tr>
+        <tr>
             <td>Hechos sobre un PDF</td>
             <td class="num">{{ actual.enPdf }}</td>
             <td class="num"></td>
         </tr>
     </table>
-    <p style="font-size: 8pt; color: #555; margin-bottom: 6px;">Los exámenes hechos sobre un PDF ya están incluidos en el tipo que corresponda. La suma de tipos no tiene por qué coincidir con ese dato.</p>
+    <p style="font-size: 8pt; color: #555; margin-bottom: 6px;">Los exámenes hechos sobre un PDF ya están incluidos en el tipo que corresponda. Los tests psicotécnicos van aparte.</p>
 
     {% if dificultades is not empty %}
         <table>
@@ -209,6 +234,25 @@
                 <tr class="{{ loop.index is odd ? '' : 'alt' }}">
                     <td>{{ fila.dificultad }}</td>
                     <td class="num">{{ fila.total }}</td>
+                    <td class="num">{{ fila.nota is null ? '—' : fila.nota|number_format(2, ',', '.') }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+
+    {% if dificultadesPsicotecnico is not empty %}
+        <table>
+            <tr>
+                <th>Dificultad del test psicotécnico</th>
+                <th class="num">Tests</th>
+                <th class="num">Alumnos</th>
+                <th class="num">Nota media</th>
+            </tr>
+            {% for fila in dificultadesPsicotecnico %}
+                <tr class="{{ loop.index is odd ? '' : 'alt' }}">
+                    <td>{{ fila.dificultad }}</td>
+                    <td class="num">{{ fila.total }}</td>
+                    <td class="num">{{ fila.alumnos }}</td>
                     <td class="num">{{ fila.nota is null ? '—' : fila.nota|number_format(2, ',', '.') }}</td>
                 </tr>
             {% endfor %}
@@ -327,6 +371,8 @@
                 <th class="num">Alumnos</th>
                 <th class="num">Con examen</th>
                 <th class="num">Exámenes</th>
+                <th class="num">Con test</th>
+                <th class="num">Tests</th>
                 <th class="num">Con partida</th>
                 <th class="num">Partidas</th>
             </tr>
@@ -336,6 +382,8 @@
                     <td class="num">{{ grupo.alumnos }}</td>
                     <td class="num">{{ grupo.conExamen }}</td>
                     <td class="num">{{ grupo.examenes }}</td>
+                    <td class="num">{{ grupo.conTest }}</td>
+                    <td class="num">{{ grupo.tests }}</td>
                     <td class="num">{{ grupo.conPartida }}</td>
                     <td class="num">{{ grupo.partidas }}</td>
                 </tr>
@@ -346,13 +394,14 @@
 
     <h2>Alumnos con más actividad</h2>
     {% if topAlumnos is empty %}
-        <p>Ningún alumno registró exámenes, partidas o flashcards en este mes.</p>
+        <p>Ningún alumno registró exámenes, tests psicotécnicos, partidas o flashcards en este mes.</p>
     {% else %}
         <table>
             <tr>
                 <th>Alumno</th>
                 <th class="num">Exámenes</th>
                 <th class="num">Semanales</th>
+                <th class="num">Tests</th>
                 <th class="num">Partidas</th>
                 <th class="num">Flashcards</th>
             </tr>
@@ -361,12 +410,13 @@
                     <td>{{ alumno.nombre }}{% if alumno.nombre != alumno.usuario %} ({{ alumno.usuario }}){% endif %}</td>
                     <td class="num">{{ alumno.examenes }}</td>
                     <td class="num">{{ alumno.semanales }}</td>
+                    <td class="num">{{ alumno.tests }}</td>
                     <td class="num">{{ alumno.partidas }}</td>
                     <td class="num">{{ alumno.flashcards }}</td>
                 </tr>
             {% endfor %}
         </table>
-        <p style="font-size: 8pt; color: #555;">Los semanales ya están incluidos en la columna de exámenes. Se muestran hasta 20 alumnos.</p>
+        <p style="font-size: 8pt; color: #555;">Los semanales ya están incluidos en la columna de exámenes. Los tests psicotécnicos van aparte. Se muestran hasta 20 alumnos.</p>
     {% endif %}
 
     <p class="pie">BISPOL Centre de Formació. Informe interno de uso. No incluye profesores ni administradores en la actividad de alumnos.</p>

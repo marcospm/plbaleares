@@ -1,0 +1,104 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ejercicios psicotécnicos{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between mb-4" style="flex-wrap: wrap; gap: 1rem;">
+    <h1>Ejercicios psicotécnicos</h1>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="{{ path('app_dificultad_psicotecnico_index') }}" class="btn btn-secondary">Dificultades</a>
+        <a href="{{ path('app_ejercicio_psicotecnico_pdf') }}" class="btn btn-primary">Subir PDF</a>
+        <a href="{{ path('app_ejercicio_psicotecnico_new') }}" class="btn btn-primary">Nuevo ejercicio</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" action="{{ path('app_ejercicio_psicotecnico_index') }}">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; align-items: end;">
+                <div class="form-group" style="margin: 0;">
+                    <label class="form-label" for="filtro-q">Buscar</label>
+                    <input id="filtro-q" class="form-control" type="text" name="q" value="{{ q }}" placeholder="Texto del enunciado">
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label class="form-label" for="filtro-tipo">Tipo</label>
+                    <select id="filtro-tipo" class="form-select" name="tipo">
+                        <option value="">Todos</option>
+                        {% for clave, nombre in tipos %}
+                            <option value="{{ clave }}" {% if tipo == clave %}selected{% endif %}>{{ nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin: 0;">
+                    <label class="form-label" for="filtro-dificultad">Dificultad</label>
+                    <select id="filtro-dificultad" class="form-select" name="dificultad">
+                        <option value="">Todas</option>
+                        {% for dificultad in dificultades %}
+                            <option value="{{ dificultad.id }}" {% if dificultadId == dificultad.id %}selected{% endif %}>{{ dificultad.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="submit" class="btn btn-primary">Filtrar</button>
+                    <a href="{{ path('app_ejercicio_psicotecnico_index') }}" class="btn btn-secondary">Limpiar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p style="color: #666;">{{ total }} {{ total == 1 ? 'ejercicio' : 'ejercicios' }}. Cada uno lleva tipo, dificultad y una solución breve. No hay explicación ampliada.</p>
+        {% if ejercicios is empty %}
+            <p>No hay ejercicios con este filtro.</p>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Dificultad</th>
+                            <th>Enunciado</th>
+                            <th>Activo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ejercicio in ejercicios %}
+                            <tr>
+                                <td>{{ tipos[ejercicio.tipo]|default(ejercicio.tipo) }}</td>
+                                <td>{{ ejercicio.dificultad.nombre }}</td>
+                                <td>{{ ejercicio.enunciado|striptags|slice(0, 140) }}{% if ejercicio.enunciado|length > 140 %}…{% endif %}</td>
+                                <td>
+                                    {% if ejercicio.activo %}
+                                        <span class="badge bg-success">Sí</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">No</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                        <a href="{{ path('app_ejercicio_psicotecnico_edit', {id: ejercicio.id}) }}" class="btn btn-primary btn-sm">Editar</a>
+                                        <form method="post" action="{{ path('app_ejercicio_psicotecnico_delete', {id: ejercicio.id}) }}" onsubmit="return confirm('¿Eliminar este ejercicio?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ ejercicio.id) }}">
+                                            <button class="btn btn-danger btn-sm">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if paginas > 1 %}
+                <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 1rem;">
+                    {% for n in 1..paginas %}
+                        <a class="btn btn-sm {{ n == pagina ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ path('app_ejercicio_psicotecnico_index', {pagina: n, q: q, tipo: tipo, dificultad: dificultadId}) }}">{{ n }}</a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

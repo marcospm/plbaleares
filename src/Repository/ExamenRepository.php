@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Examen;
+use App\Service\CalculoNota;
 use App\Entity\Pregunta;
 use App\Entity\PreguntaMunicipal;
 use App\Entity\User;
@@ -24,7 +25,8 @@ class ExamenRepository extends ServiceEntityRepository
     public function __construct(
         ManagerRegistry $registry,
         ?CacheItemPoolInterface $cache = null,
-        ?ConfiguracionRankingRepository $configuracionRankingRepository = null
+        ?ConfiguracionRankingRepository $configuracionRankingRepository = null,
+        private ?CalculoNota $calculoNota = null,
     ) {
         parent::__construct($registry, Examen::class);
         $this->cache = $cache;
@@ -146,10 +148,13 @@ class ExamenRepository extends ServiceEntityRepository
             return 0.0;
         }
         
+        if ($this->calculoNota instanceof CalculoNota) {
+            return $this->calculoNota->notaExamen($aciertos, $errores, $totalPreguntas);
+        }
+
         $puntosPorAcierto = 20 / $totalPreguntas;
-        $puntosPorError = $puntosPorAcierto / 4; // Cada error resta 1/4 del valor de un acierto
-        $nota = ($aciertos * $puntosPorAcierto) - ($errores * $puntosPorError);
-        
+        $nota = ($aciertos * $puntosPorAcierto) - ($errores * ($puntosPorAcierto / 4));
+
         return max(0, min(20, round($nota, 2)));
     }
 

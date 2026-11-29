@@ -1,0 +1,359 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pregunta {{ numero }} de {{ total }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'examen_psicotecnico/_estilos.html.twig' %}
+    <style>
+        @keyframes psico-pulse { 50% { transform: scale(1.04); } }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="card card-fija">
+    <div class="card-header">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+            <h2 style="margin: 0; color: white;">Pregunta {{ numero }} de {{ total }}</h2>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div id="examen-timer" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.9rem; background: linear-gradient(135deg, #1a4d7a 0%, #4a90a4 100%); color: white; border-radius: 8px; font-weight: bold;">
+                    <span>⏱️</span>
+                    <span id="timer-display">--:--</span>
+                </div>
+                <button id="timer-pause-btn" type="button" style="padding: 0.45rem 0.8rem; background: #6c757d; color: white; border: none; border-radius: 8px; cursor: pointer;">Pausar</button>
+            </div>
+        </div>
+        <div style="background: rgba(255,255,255,0.35); height: 8px; border-radius: 99px; margin-top: 0.75rem; overflow: hidden;">
+            <div style="background: white; height: 100%; width: {{ (numero / total * 100)|round(1, 'floor') }}%;"></div>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="post" action="{{ path('app_examen_psicotecnico_pregunta', {numero: numero}) }}" id="formPregunta" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('examen_psicotecnico_respuesta') }}">
+            <input type="hidden" name="tiempo_restante" id="tiempo-restante" value="">
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 1.25rem;">
+                {% for num, item in estado %}
+                    <button type="submit" name="ir" value="{{ num }}" class="psico-nav" data-pregunta-num="{{ num }}" style="min-width: 32px; height: 32px; border-radius: 4px; font-weight: 600; cursor: pointer;
+                        {% if item.esActual %}background: var(--color-primary); color: white; border: 2px solid var(--color-primary);
+                        {% elseif modoEstudio and item.esCorrecta is not null and item.esCorrecta %}background: #28a745; color: white; border: 2px solid #28a745;
+                        {% elseif modoEstudio and item.esCorrecta is not null and not item.esCorrecta %}background: #dc3545; color: white; border: 2px solid #dc3545;
+                        {% elseif item.tieneRespuesta %}background: #28a745; color: white; border: 2px solid #28a745;
+                        {% else %}background: white; color: #666; border: 2px solid #dee2e6;{% endif %}">{{ num }}</button>
+                {% endfor %}
+            </div>
+
+            {% if ejercicio %}
+                <div class="mb-2">
+                    <span class="badge bg-secondary">{{ tipos[ejercicio.tipo]|default(ejercicio.tipo) }}</span>
+                    <span class="text-muted">{{ dificultad }}</span>
+                </div>
+                {% if ejercicio.figura %}
+                    <div class="psico-figura">{{ ejercicio.figura|raw }}</div>
+                {% endif %}
+                <h3 style="font-size: 1.15rem; line-height: 1.5;">{{ ejercicio.enunciado|nl2br }}</h3>
+
+                {% set mostrar = modoEstudio and preguntaBloqueada and respuestaCorrecta %}
+                {% set correcta = mostrar ? (respuestaCorrecta|trim|upper) : '' %}
+                {% set elegida = respuesta ? (respuesta|trim|upper) : '' %}
+                {% for letra, texto in {'A': ejercicio.opcionA, 'B': ejercicio.opcionB, 'C': ejercicio.opcionC, 'D': ejercicio.opcionD} %}
+                    {% set esElegida = elegida == letra %}
+                    {% set esCorrecta = mostrar and correcta == letra %}
+                    <label class="psico-test-opcion" style="{% if esCorrecta %}background:#e8f5e9;border-left:3px solid var(--color-success);{% elseif mostrar and esElegida %}background:#ffebee;border-left:3px solid var(--color-danger);{% elseif esElegida %}border-color:var(--color-primary);{% endif %}{% if preguntaBloqueada and not esCorrecta and not (mostrar and esElegida) %}opacity:0.75;{% endif %}">
+                        <input type="radio" name="respuesta" value="{{ letra }}" {% if esElegida %}checked{% endif %} {% if preguntaBloqueada %}disabled{% endif %}>
+                        <span>
+                            <strong>{{ letra }}.</strong> {{ texto|nl2br }}
+                            {% if esCorrecta and esElegida %}<span class="psico-marca" style="display:block;margin-top:0.5rem;color:var(--color-success);font-weight:bold;">← Tu respuesta (correcta)</span>{% endif %}
+                            {% if mostrar and esElegida and not esCorrecta %}<span class="psico-marca" style="display:block;margin-top:0.5rem;color:var(--color-danger);">← Tu respuesta (incorrecta)</span>{% endif %}
+                            {% if esCorrecta and not esElegida %}<span class="psico-marca" style="display:block;margin-top:0.5rem;color:var(--color-success);font-weight:bold;">← Respuesta correcta</span>{% endif %}
+                        </span>
+                    </label>
+                {% endfor %}
+
+                {% if not modoEstudio %}
+                    <div style="margin-top: 0.75rem; {% if respuesta %}{% else %}display:none;{% endif %}" id="anular-caja">
+                        <button type="submit" name="accion" value="anular" class="btn btn-outline-danger">Anular respuesta</button>
+                    </div>
+                {% endif %}
+
+                <div id="solucion-estudio" class="psico-solucion" style="white-space: pre-wrap; {% if solucion %}{% else %}display:none;{% endif %}">
+                    <strong>Solución.</strong> <span id="solucion-texto">{{ solucion|default('') }}</span>
+                </div>
+            {% else %}
+                <p>Este ejercicio ya no está en el banco. Puedes seguir con el resto.</p>
+            {% endif %}
+
+            <div style="display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.25rem;">
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    {% if numero > 1 %}
+                        <button type="submit" class="btn btn-secondary" name="accion" value="anterior">Anterior</button>
+                    {% endif %}
+                    {% if numero < total %}
+                        <button type="submit" class="btn btn-primary" name="accion" value="siguiente">Siguiente</button>
+                    {% endif %}
+                    <button type="submit" class="btn btn-success" name="accion" value="finalizar" onclick="return confirm('¿Terminar el test? Las preguntas sin respuesta quedan en blanco.');">Finalizar</button>
+                </div>
+                <button type="submit" class="btn btn-secondary" name="accion" value="guardar_borrador">Guardar y continuar más tarde</button>
+            </div>
+        </form>
+        {% include 'examen_psicotecnico/_reportar.html.twig' with {ejercicio: ejercicio} %}
+    </div>
+</div>
+<script>
+(function () {
+    const form = document.getElementById('formPregunta');
+    const restanteInput = document.getElementById('tiempo-restante');
+    const examenId = 'psico-{{ borradorId }}';
+    const minutos = {{ minutos|default(60) }};
+    const tiempoRestanteBorrador = {{ tiempoRestante is null ? 'null' : tiempoRestante }};
+    const limiteOriginal = Math.max(1, minutos) * 60;
+    let inicio = null;
+    let pausadoMs = 0;
+    let ultimaPausa = null;
+    let enPausa = false;
+    let intervalo = null;
+    let agotado = false;
+
+    function clave(nombre) { return 'psico_examen_' + nombre; }
+    function formatear(segundos) {
+        const horas = Math.floor(segundos / 3600);
+        const minutosTxt = String(Math.floor((segundos % 3600) / 60)).padStart(2, '0');
+        const segs = String(segundos % 60).padStart(2, '0');
+        if (horas > 0) {
+            return horas + ':' + minutosTxt + ':' + segs;
+        }
+        return minutosTxt + ':' + segs;
+    }
+    function restante() {
+        if (!inicio) {
+            return limiteOriginal;
+        }
+        if (enPausa) {
+            const guardado = localStorage.getItem(clave('restante_pausa'));
+            if (guardado !== null && guardado !== '') {
+                const valor = parseInt(guardado, 10);
+                if (Number.isFinite(valor)) {
+                    return Math.max(0, valor);
+                }
+            }
+            const marca = ultimaPausa || Date.now();
+            return Math.max(0, limiteOriginal - Math.floor((marca - inicio - pausadoMs) / 1000));
+        }
+        return Math.max(0, limiteOriginal - Math.floor((Date.now() - inicio - pausadoMs) / 1000));
+    }
+    function pintar(segundos) {
+        const display = document.getElementById('timer-display');
+        const caja = document.getElementById('examen-timer');
+        if (display) {
+            display.textContent = formatear(segundos);
+            display.style.opacity = enPausa ? '0.6' : '1';
+        }
+        if (restanteInput) {
+            restanteInput.value = String(segundos);
+        }
+        if (!caja) {
+            return;
+        }
+        if (segundos === 0) {
+            caja.style.background = 'linear-gradient(135deg, #ff0000 0%, #cc0000 100%)';
+        } else if (segundos <= 300) {
+            caja.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+            caja.style.animation = segundos <= 60 ? 'psico-pulse 1s infinite' : 'none';
+        } else {
+            caja.style.background = 'linear-gradient(135deg, #1a4d7a 0%, #4a90a4 100%)';
+            caja.style.animation = 'none';
+        }
+    }
+    function finalizarPorTiempo() {
+        if (agotado || !form) {
+            return;
+        }
+        agotado = true;
+        clearInterval(intervalo);
+        alert('Se ha agotado el tiempo. El test se va a corregir.');
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'accion';
+        input.value = 'finalizar';
+        form.appendChild(input);
+        localStorage.removeItem(clave('id'));
+        form.submit();
+    }
+    function tick() {
+        const segundos = restante();
+        pintar(segundos);
+        if (segundos === 0 && !enPausa) {
+            finalizarPorTiempo();
+        }
+    }
+    function prepararReloj() {
+        const mismo = localStorage.getItem(clave('id')) === examenId;
+        const inicioGuardado = localStorage.getItem(clave('inicio'));
+        let continuarReloj = false;
+        if (mismo && inicioGuardado) {
+            const inicioTemp = parseInt(inicioGuardado, 10);
+            let pausaTemp = parseInt(localStorage.getItem(clave('pausado')) || '0', 10);
+            if (localStorage.getItem(clave('pausado_flag')) === '1') {
+                const ultima = parseInt(localStorage.getItem(clave('ultima_pausa')) || '0', 10);
+                if (ultima > 0) {
+                    pausaTemp += Date.now() - ultima;
+                }
+            }
+            const reciente = (Date.now() - inicioTemp) < 24 * 60 * 60 * 1000;
+            const transcurrido = Math.floor((Date.now() - inicioTemp - pausaTemp) / 1000);
+            continuarReloj = reciente && transcurrido >= 0 && transcurrido < limiteOriginal;
+        }
+        if (continuarReloj) {
+            inicio = parseInt(inicioGuardado, 10);
+            pausadoMs = parseInt(localStorage.getItem(clave('pausado')) || '0', 10);
+            if (localStorage.getItem(clave('pausado_flag')) === '1') {
+                enPausa = true;
+                ultimaPausa = parseInt(localStorage.getItem(clave('ultima_pausa')) || String(Date.now()), 10);
+                const boton = document.getElementById('timer-pause-btn');
+                if (boton) {
+                    boton.textContent = 'Reanudar';
+                }
+            }
+        } else if (tiempoRestanteBorrador !== null && tiempoRestanteBorrador >= 0) {
+            const restanteInicial = Math.min(tiempoRestanteBorrador, limiteOriginal);
+            inicio = Date.now() - ((limiteOriginal - restanteInicial) * 1000);
+            pausadoMs = 0;
+        } else {
+            inicio = Date.now();
+            pausadoMs = 0;
+        }
+        localStorage.setItem(clave('id'), examenId);
+        localStorage.setItem(clave('inicio'), String(inicio));
+        localStorage.setItem(clave('pausado'), String(pausadoMs));
+        tick();
+        intervalo = setInterval(tick, 250);
+    }
+    document.getElementById('timer-pause-btn')?.addEventListener('click', function () {
+        const boton = this;
+        if (enPausa) {
+            if (ultimaPausa) {
+                pausadoMs += Date.now() - ultimaPausa;
+            }
+            ultimaPausa = null;
+            enPausa = false;
+            boton.textContent = 'Pausar';
+            localStorage.setItem(clave('pausado_flag'), '0');
+            localStorage.removeItem(clave('restante_pausa'));
+        } else {
+            const segundos = restante();
+            ultimaPausa = Date.now();
+            enPausa = true;
+            boton.textContent = 'Reanudar';
+            localStorage.setItem(clave('pausado_flag'), '1');
+            localStorage.setItem(clave('ultima_pausa'), String(ultimaPausa));
+            localStorage.setItem(clave('restante_pausa'), String(segundos));
+        }
+        localStorage.setItem(clave('pausado'), String(pausadoMs));
+        tick();
+    });
+    form?.addEventListener('submit', function () {
+        if (restanteInput) {
+            restanteInput.value = String(restante());
+        }
+    });
+    prepararReloj();
+
+    const modoEstudio = {{ modoEstudio ? 'true' : 'false' }};
+    if (!modoEstudio || !form) {
+        return;
+    }
+    form.querySelectorAll('input[name="respuesta"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+            if (radio.disabled) {
+                return;
+            }
+            const datos = new FormData(form);
+            datos.set('respuesta', radio.value);
+            datos.delete('accion');
+            datos.delete('ir');
+            fetch(form.action, {
+                method: 'POST',
+                body: datos,
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+            }).then(function (respuestaHttp) {
+                return respuestaHttp.json();
+            }).then(function (data) {
+                if (!data || !data.success) {
+                    return;
+                }
+                const correcta = (data.respuestaCorrecta || '').toUpperCase();
+                const elegida = (data.respuestaAlumno || '').toUpperCase();
+                form.querySelectorAll('input[name="respuesta"]').forEach(function (otro) {
+                    otro.disabled = true;
+                    const etiqueta = otro.closest('label');
+                    if (!etiqueta) {
+                        return;
+                    }
+                    const letra = otro.value.toUpperCase();
+                    etiqueta.style.opacity = '0.75';
+                    etiqueta.style.background = '';
+                    etiqueta.style.borderLeft = '';
+                    const cajaTexto = etiqueta.querySelector('span');
+                    if (cajaTexto) {
+                        cajaTexto.querySelectorAll('.psico-marca').forEach(function (nodo) { nodo.remove(); });
+                    }
+                    let mensaje = '';
+                    let estilo = '';
+                    if (letra === correcta && letra === elegida) {
+                        etiqueta.style.background = '#e8f5e9';
+                        etiqueta.style.borderLeft = '3px solid var(--color-success)';
+                        etiqueta.style.opacity = '1';
+                        mensaje = '← Tu respuesta (correcta)';
+                        estilo = 'display:block;margin-top:0.5rem;color:var(--color-success);font-weight:bold;';
+                    } else if (letra === elegida) {
+                        etiqueta.style.background = '#ffebee';
+                        etiqueta.style.borderLeft = '3px solid var(--color-danger)';
+                        etiqueta.style.opacity = '1';
+                        mensaje = '← Tu respuesta (incorrecta)';
+                        estilo = 'display:block;margin-top:0.5rem;color:var(--color-danger);';
+                    } else if (letra === correcta) {
+                        etiqueta.style.background = '#e8f5e9';
+                        etiqueta.style.borderLeft = '3px solid var(--color-success)';
+                        etiqueta.style.opacity = '1';
+                        mensaje = '← Respuesta correcta';
+                        estilo = 'display:block;margin-top:0.5rem;color:var(--color-success);font-weight:bold;';
+                    }
+                    if (mensaje && cajaTexto) {
+                        const nodo = document.createElement('span');
+                        nodo.className = 'psico-marca';
+                        nodo.style.cssText = estilo;
+                        nodo.textContent = mensaje;
+                        cajaTexto.appendChild(nodo);
+                    }
+                });
+                const caja = document.getElementById('solucion-estudio');
+                const texto = document.getElementById('solucion-texto');
+                if (caja && texto) {
+                    texto.textContent = data.solucion || '';
+                    caja.style.display = 'block';
+                }
+                const estado = data.estado || {};
+                document.querySelectorAll('.psico-nav').forEach(function (boton) {
+                    const info = estado[boton.dataset.preguntaNum];
+                    if (!info || info.esActual) {
+                        return;
+                    }
+                    if (info.esCorrecta === true) {
+                        boton.style.background = '#28a745';
+                        boton.style.color = 'white';
+                        boton.style.border = '2px solid #28a745';
+                    } else if (info.esCorrecta === false) {
+                        boton.style.background = '#dc3545';
+                        boton.style.color = 'white';
+                        boton.style.border = '2px solid #dc3545';
+                    }
+                });
+            }).catch(function () {
+                form.submit();
+            });
+        });
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Test psicotécnico{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between mb-4" style="flex-wrap: wrap; gap: 1rem;">
+    <h1>Test psicotécnico</h1>
+    <a href="{{ path('app_examen_psicotecnico_historial') }}" class="btn btn-secondary">Historial</a>
+</div>
+
+{% if borradores is defined and borradores|length > 0 %}
+<div class="card mb-4" style="border-left: 4px solid #ffc107;">
+    <div class="card-header" style="background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);">
+        <h2 style="margin: 0; color: #856404;">Tests guardados</h2>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-3">Tienes {{ borradores|length }} test{{ borradores|length == 1 ? '' : 's' }} guardado{{ borradores|length == 1 ? '' : 's' }}:</p>
+        <div class="list-group">
+            {% for borrador in borradores %}
+                <div class="list-group-item d-flex justify-content-between align-items-center" style="border-left: 3px solid #ffc107; margin-bottom: 0.5rem; padding: 1rem; gap: 1rem; flex-wrap: wrap;">
+                    <div>
+                        <strong>Test psicotécnico</strong>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.35rem;">
+                            <small class="text-muted"><strong>Dificultad:</strong> {{ borrador.config.dificultad_nombre|default('—') }}</small>
+                            <small class="text-muted"><strong>Preguntas:</strong> {{ borrador.preguntasIds|length }}</small>
+                            <small class="text-muted"><strong>Respondidas:</strong> {{ borrador.respuestas|length }}</small>
+                            <small class="text-muted"><strong>Progreso:</strong> {{ borrador.preguntaActual }}/{{ borrador.preguntasIds|length }}</small>
+                            {% if borrador.tiempoRestante %}
+                                <small class="text-muted"><strong>Tiempo restante:</strong> {{ (borrador.tiempoRestante / 60)|round(0, 'ceil') }} min</small>
+                            {% endif %}
+                            {% if borrador.config.modo_estudio|default(false) %}
+                                <small class="text-muted">Modo estudio</small>
+                            {% endif %}
+                        </div>
+                        <small class="text-muted" style="display: block; margin-top: 0.35rem;">Guardado: {{ borrador.fechaActualizacion|date('d/m/Y H:i') }}</small>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{{ path('app_examen_psicotecnico_continuar', {id: borrador.id}) }}" class="btn btn-warning btn-sm">Continuar</a>
+                        <form method="post" action="{{ path('app_examen_psicotecnico_borrador_eliminar', {id: borrador.id}) }}" onsubmit="return confirm('¿Eliminar este borrador?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_borrador_psico_' ~ borrador.id) }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h2 style="margin: 0;">Nuevo test</h2>
+    </div>
+    <div class="card-body">
+        {% if dificultades is empty %}
+            <p>Todavía no hay niveles de dificultad activos.</p>
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('app_dificultad_psicotecnico_new') }}" class="btn btn-primary">Crear un nivel</a>
+            {% endif %}
+        {% else %}
+            <p style="color: #666;">Elige las áreas, la dificultad y el número de ejercicios. La nota es sobre 20: cada {{ fallosPorAcierto }} fallos restan un acierto y lo que dejas en blanco no suma ni resta.</p>
+            <form method="post" action="{{ path('app_examen_psicotecnico_iniciar') }}" id="psico-test-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('examen_psicotecnico_iniciar') }}">
+                <div id="psico-conteos" hidden data-conteos="{{ conteos|json_encode|e('html_attr') }}"></div>
+
+                <div class="form-group mb-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                        <label class="form-label fw-bold mb-0">Áreas</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="psico-todos">Seleccionar todos</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="psico-ninguno">Quitar todos</button>
+                        </div>
+                    </div>
+                    <div class="border rounded p-3 bg-light mt-2">
+                        {% for clave, nombre in tipos %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" name="tipos[]" value="{{ clave }}" id="tipo-{{ clave }}" {% if clave in seleccion %}checked{% endif %}>
+                                <label class="form-check-label" for="tipo-{{ clave }}">
+                                    {{ nombre }}
+                                    <span class="text-muted" data-tipo-count="{{ clave }}"></span>
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <small class="text-muted">Disponibles con esta selección: <strong id="psico-disponibles">0</strong>. Si un área no llega, se completa con el resto.</small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label fw-bold" for="psico-dificultad">Dificultad</label>
+                    <select class="form-select" id="psico-dificultad" name="dificultad">
+                        {% for dificultad in dificultades %}
+                            <option value="{{ dificultad.id }}" {% if dificultad.id == dificultadId %}selected{% endif %}>{{ dificultad.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label fw-bold" for="psico-numero">Número de ejercicios</label>
+                    <select class="form-select" id="psico-numero" name="numero">
+                        {% for cantidad in numeros %}
+                            <option value="{{ cantidad }}" {% if cantidad == numero %}selected{% endif %}>{{ cantidad }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label fw-bold" for="psico-minutos">Tiempo del temporizador</label>
+                    <select class="form-select" id="psico-minutos" name="minutos">
+                        {% for tiempo in tiempos %}
+                            <option value="{{ tiempo }}" {% if tiempo == minutos %}selected{% endif %}>{{ tiempo }} minutos</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">Puedes pausar el temporizador durante el test.</small>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="modo_estudio" value="1" id="psico-estudio" {% if modoEstudio %}checked{% endif %}>
+                    <label class="form-check-label" for="psico-estudio">Modo estudio</label>
+                    <small class="form-text text-muted d-block">Al elegir una respuesta se muestra al momento la solución y la pregunta queda bloqueada.</small>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" name="solo_falladas" value="1" id="psico-falladas" {% if soloFalladas %}checked{% endif %}>
+                    <label class="form-check-label" for="psico-falladas">Solo ejercicios que he fallado</label>
+                    <small class="form-text text-muted d-block">Solo salen ejercicios de las áreas y la dificultad elegidas que hayas fallado. Si luego lo aciertas, deja de salir. Dejarlo en blanco no cambia su estado.</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Empezar</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+<script>
+    (function () {
+        const nodo = document.getElementById('psico-conteos');
+        const select = document.getElementById('psico-dificultad');
+        const form = document.getElementById('psico-test-form');
+        if (!nodo || !select || !form) {
+            return;
+        }
+        const datos = JSON.parse(nodo.dataset.conteos || '{}');
+        function pintar() {
+            const mapa = datos[select.value] || {};
+            let total = 0;
+            document.querySelectorAll('[data-tipo-count]').forEach(function (el) {
+                const n = mapa[el.dataset.tipoCount] || 0;
+                el.textContent = '(' + n + (n === 1 ? ' ejercicio' : ' ejercicios') + ')';
+            });
+            form.querySelectorAll('input[name="tipos[]"]:checked').forEach(function (input) {
+                total += mapa[input.value] || 0;
+            });
+            const destino = document.getElementById('psico-disponibles');
+            if (destino) {
+                destino.textContent = String(total);
+            }
+        }
+        select.addEventListener('change', pintar);
+        form.querySelectorAll('input[name="tipos[]"]').forEach(function (input) {
+            input.addEventListener('change', pintar);
+        });
+        document.getElementById('psico-todos')?.addEventListener('click', function () {
+            form.querySelectorAll('input[name="tipos[]"]').forEach(function (input) { input.checked = true; });
+            pintar();
+        });
+        document.getElementById('psico-ninguno')?.addEventListener('click', function () {
+            form.querySelectorAll('input[name="tipos[]"]').forEach(function (input) { input.checked = false; });
+            pintar();
+        });
+        pintar();
+    })();
+</script>
+{% endblock %}

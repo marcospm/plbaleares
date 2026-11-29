@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Subir PDF de ejercicios{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between mb-4" style="flex-wrap: wrap; gap: 1rem;">
+    <h1>Subir PDF</h1>
+    <a href="{{ path('app_ejercicio_psicotecnico_index') }}" class="btn btn-secondary">Volver</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="alert alert-info">
+            Sube el simulacro en PDF. La aplicación lee las preguntas, las opciones, la solución y los dibujos, y te los enseña en la previsualización. No se crean en el banco hasta que pulses publicar. La memoria visual no se importa: la lámina no queda unida a cada pregunta. Esos simulacros se suben como PDF en Archivos.
+        </div>
+
+        {% if dificultades is empty %}
+            <p>Antes hace falta un nivel de dificultad activo.</p>
+            <a href="{{ path('app_dificultad_psicotecnico_new') }}" class="btn btn-primary">Crear un nivel</a>
+        {% else %}
+            <form method="post" action="{{ path('app_ejercicio_psicotecnico_pdf') }}" enctype="multipart/form-data" data-turbo="false">
+                <input type="hidden" name="_token" value="{{ csrf_token('ejercicios_psico_pdf') }}">
+                <div class="mb-3">
+                    <label class="form-label" for="psico-dificultad">Dificultad de todos los ejercicios</label>
+                    <select class="form-select" id="psico-dificultad" name="dificultad" required>
+                        {% for dificultad in dificultades %}
+                            <option value="{{ dificultad.id }}" {% if dificultad.id == dificultadId %}selected{% endif %}>{{ dificultad.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="psico-pdf">PDF del simulacro</label>
+                    <input class="form-control" id="psico-pdf" type="file" name="pdf" accept="application/pdf,.pdf" required>
+                    <small class="text-muted">Tiene que ser un simulacro con la hoja de soluciones al final. De las 84 preguntas se dejan fuera las 14 de memoria visual.</small>
+                </div>
+                <button type="submit" class="btn btn-primary">Leer y previsualizar</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

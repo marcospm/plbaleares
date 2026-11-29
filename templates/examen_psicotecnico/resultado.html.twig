@@ -1,0 +1,161 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Resultado del test psicotécnico{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'examen_psicotecnico/_estilos.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="card card-fija">
+    <div class="card-header">
+        <h1>Resultado del test</h1>
+    </div>
+    <div class="card-body">
+        <div style="text-align: center; padding: 2rem; background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%); color: white; border-radius: 8px; margin-bottom: 2rem;">
+            <h2 style="margin: 0; font-size: 3rem;">{{ nota|number_format(2, ',', '.') }}</h2>
+            <p style="margin: 0.4rem 0 0;">Sobre 20</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+            <div class="card card-fija" style="text-align: center;">
+                <div class="card-body">
+                    <h3 style="color: var(--color-success); font-size: 2rem; margin: 0;">{{ aciertos }}</h3>
+                    <p style="margin: 0.5rem 0 0;">Aciertos</p>
+                </div>
+            </div>
+            <div class="card card-fija" style="text-align: center;">
+                <div class="card-body">
+                    <h3 style="color: var(--color-danger); font-size: 2rem; margin: 0;">{{ errores }}</h3>
+                    <p style="margin: 0.5rem 0 0;">Errores</p>
+                </div>
+            </div>
+            <div class="card card-fija" style="text-align: center;">
+                <div class="card-body">
+                    <h3 style="color: #999; font-size: 2rem; margin: 0;">{{ enBlanco }}</h3>
+                    <p style="margin: 0.5rem 0 0;">En blanco</p>
+                </div>
+            </div>
+            <div class="card card-fija" style="text-align: center;">
+                <div class="card-body">
+                    <h3 style="color: var(--color-primary); font-size: 2rem; margin: 0;">{{ total }}</h3>
+                    <p style="margin: 0.5rem 0 0;">Total</p>
+                </div>
+            </div>
+        </div>
+
+        <p>
+            <strong>Dificultad:</strong> {{ examen.dificultadNombre }}
+            · <strong>Fecha:</strong> {{ examen.fecha|date('d/m/Y H:i') }}
+        </p>
+        <p>
+            {% for clave in examen.tipos %}
+                <span class="badge bg-secondary">{{ tipos[clave]|default(clave) }}</span>
+            {% endfor %}
+        </p>
+
+        <div id="filtros-preguntas" style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+            <div style="font-size: 0.85rem; color: #666; font-weight: 500; margin-bottom: 0.75rem;">Filtrar preguntas:</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" class="filtro-pregunta" data-tipo="correcta" checked>
+                    <span>Correctas</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" class="filtro-pregunta" data-tipo="incorrecta" checked>
+                    <span>Incorrectas</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" class="filtro-pregunta" data-tipo="en-blanco" checked>
+                    <span>En blanco</span>
+                </label>
+            </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 1rem 0;">
+            {% for item in preguntas %}
+                <a href="#pregunta-{{ loop.index }}" style="display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; border-radius: 4px; text-decoration: none; font-weight: 600; color: white;
+                    {% if item.esCorrecta is null %}background: #999;
+                    {% elseif item.esCorrecta %}background: #28a745;
+                    {% else %}background: #dc3545;{% endif %}">{{ loop.index }}</a>
+            {% endfor %}
+        </div>
+
+        {% for item in preguntas %}
+            <div id="pregunta-{{ loop.index }}" class="card card-fija mb-3 pregunta-item {% if item.esCorrecta is null %}pregunta-en-blanco{% elseif item.esCorrecta %}pregunta-correcta{% else %}pregunta-incorrecta{% endif %}" style="scroll-margin-top: 80px; border-left: 4px solid {% if item.esCorrecta is null %}#999{% elseif item.esCorrecta %}var(--color-success){% else %}var(--color-danger){% endif %};">
+                <div class="card-body">
+                    <div style="display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                        <h3 style="margin: 0; font-size: 1.05rem;">Pregunta {{ loop.index }}</h3>
+                        {% if item.esCorrecta is null %}
+                            <span class="badge" style="background-color: #999; color: white;">○ Sin responder</span>
+                        {% elseif item.esCorrecta %}
+                            <span class="badge badge-facil">✓ Correcta</span>
+                        {% else %}
+                            <span class="badge badge-dificil">✗ Incorrecta</span>
+                        {% endif %}
+                    </div>
+
+                    {% if item.ejercicio %}
+                        <div class="mb-2"><span class="badge bg-secondary">{{ tipos[item.ejercicio.tipo]|default(item.ejercicio.tipo) }}</span></div>
+                        {% if item.ejercicio.figura %}
+                            <div class="psico-figura">{{ item.ejercicio.figura|raw }}</div>
+                        {% endif %}
+                        <p>{{ item.ejercicio.enunciado|nl2br }}</p>
+                        {% for letra, texto in {'A': item.ejercicio.opcionA, 'B': item.ejercicio.opcionB, 'C': item.ejercicio.opcionC, 'D': item.ejercicio.opcionD} %}
+                            {% set esCorrecta = item.ejercicio.respuestaCorrecta == letra %}
+                            {% set esElegida = item.respuestaAlumno == letra %}
+                            <div class="psico-opcion-resultado {% if esCorrecta %}es-correcta{% elseif esElegida %}es-fallo{% endif %}">
+                                <strong>{{ letra }}.</strong> {{ texto|nl2br }}
+                                {% if esElegida and not esCorrecta %}
+                                    <span style="display: block; margin-top: 0.35rem; color: var(--color-danger);">← Tu respuesta (incorrecta)</span>
+                                {% endif %}
+                                {% if esCorrecta %}
+                                    <span style="display: block; margin-top: 0.35rem; color: var(--color-success); font-weight: bold;">← Respuesta correcta</span>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        {% if item.esCorrecta is null %}
+                            <p style="margin-top: 0.5rem; padding: 0.5rem; background-color: #f5f5f5; border-radius: 4px; color: #666; font-style: italic;">Esta pregunta no fue respondida y no afecta tu calificación.</p>
+                        {% endif %}
+                        <div class="psico-solucion">
+                            <strong>Solución.</strong> {{ item.ejercicio.solucion|nl2br }}
+                        </div>
+                        {% include 'examen_psicotecnico/_reportar.html.twig' with {ejercicio: item.ejercicio} %}
+                    {% else %}
+                        <p>Este ejercicio ya no está en el banco.{% if item.respuestaAlumno %} Tu respuesta fue la {{ item.respuestaAlumno }}.{% endif %}</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem;">
+            {% if not is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('app_examen_psicotecnico_iniciar') }}" class="btn btn-primary">Hacer otro test</a>
+            {% endif %}
+            {% if not is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('app_examen_psicotecnico_historial') }}" class="btn btn-secondary">Historial</a>
+            {% endif %}
+            {% if is_granted('ROLE_PROFESOR') %}
+            <a href="{{ path('app_examen_profesor') }}" class="btn btn-secondary">Exámenes de alumnos</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('.filtro-pregunta').forEach(function (filtro) {
+        filtro.addEventListener('change', function () {
+            const activos = {};
+            document.querySelectorAll('.filtro-pregunta').forEach(function (otro) {
+                activos[otro.dataset.tipo] = otro.checked;
+            });
+            document.querySelectorAll('.pregunta-item').forEach(function (pregunta) {
+                const tipo = pregunta.classList.contains('pregunta-correcta')
+                    ? 'correcta'
+                    : (pregunta.classList.contains('pregunta-incorrecta') ? 'incorrecta' : 'en-blanco');
+                pregunta.style.display = activos[tipo] ? '' : 'none';
+            });
+        });
+    });
+</script>
+{% endblock %}

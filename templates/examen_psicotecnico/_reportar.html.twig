@@ -1,0 +1,8 @@
+{% if ejercicio and is_granted('ROLE_USER') and not is_granted('ROLE_PROFESOR') and not is_granted('ROLE_ADMIN') %}
+<form method="post" action="{{ path('app_ejercicio_psicotecnico_reportar', {id: ejercicio.id}) }}" style="margin-top: 1rem;">
+    <input type="hidden" name="_token" value="{{ csrf_token('reportar_error_ejercicio_' ~ ejercicio.id) }}">
+    <label class="form-label" for="reporte-{{ ejercicio.id }}">Reportar un error en este ejercicio</label>
+    <textarea class="form-control" id="reporte-{{ ejercicio.id }}" name="mensaje" rows="3" required placeholder="Describe qué está mal en el enunciado, la figura o la solución."></textarea>
+    <button type="submit" class="btn btn-secondary btn-sm" style="margin-top: 0.5rem;">Enviar reporte</button>
+</form>
+{% endif %}

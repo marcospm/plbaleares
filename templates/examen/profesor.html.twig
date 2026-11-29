@@ -443,6 +443,54 @@
             </div>
         </div>
 
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-header" style="background-color: var(--color-primary); color: white;">
+                <h2 style="margin: 0; color: white;">Tests psicotécnicos</h2>
+            </div>
+            <div class="card-body">
+                {% if examenesPsicotecnico|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Alumno</th>
+                                    <th>Dificultad</th>
+                                    <th>Preguntas</th>
+                                    <th>Nota</th>
+                                    <th>Aciertos</th>
+                                    <th>Errores</th>
+                                    <th>En blanco</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for examen in examenesPsicotecnico %}
+                                    <tr>
+                                        <td>{{ examen.fecha|date('d/m/Y H:i') }}</td>
+                                        <td><strong>{{ examen.usuario.nombreDisplay }}</strong></td>
+                                        <td>{{ examen.dificultadNombre }}</td>
+                                        <td>{{ examen.numeroPreguntas }}</td>
+                                        <td>
+                                            <strong style="font-size: 1.2rem; color: {% if examen.nota >= 10 %}var(--color-success){% else %}var(--color-danger){% endif %};">
+                                                {{ examen.nota|number_format(2, ',', '.') }}
+                                            </strong>
+                                        </td>
+                                        <td style="color: var(--color-success);"><strong>{{ examen.aciertos }}</strong></td>
+                                        <td style="color: var(--color-danger);"><strong>{{ examen.errores }}</strong></td>
+                                        <td style="color: #999;"><strong>{{ examen.enBlanco }}</strong></td>
+                                        <td><a href="{{ path('app_examen_psicotecnico_resultado', {id: examen.id}) }}" class="btn btn-sm btn-primary">Ver Detalle</a></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p>No hay tests psicotécnicos con estos filtros de alumno o grupo.</p>
+                {% endif %}
+            </div>
+        </div>
+
         {# Tabla de Exámenes - Temario General #}
         <div class="card" style="margin-bottom: 2rem;">
             <div class="card-header" style="background-color: var(--color-primary); color: white;">

@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Examen;
+use App\Entity\ExamenPsicotecnico;
 use App\Entity\Pregunta;
 use App\Entity\PreguntaMunicipal;
 use App\Entity\User;
@@ -22,6 +23,7 @@ use App\Repository\ConfiguracionExamenRepository;
 use App\Repository\PreguntaRiesgoRepository;
 use App\Entity\ExamenBorrador;
 use App\Service\NotificacionService;
+use App\Service\CalculoNota;
 use App\Service\ConfiguracionExamenService;
 use App\Service\PreguntaRiesgoService;
 use App\Service\BoeLeyService;
@@ -55,6 +57,7 @@ class ExamenController extends AbstractController
         private PreguntaRiesgoService $preguntaRiesgoService,
         private PreguntaRiesgoRepository $preguntaRiesgoRepository,
         private BoeLeyService $boeLeyService,
+        private CalculoNota $calculoNota,
         private ?CacheItemPoolInterface $cache = null
     ) {
     }
@@ -576,8 +579,10 @@ class ExamenController extends AbstractController
             ->where('b.usuario = :usuario')
             ->andWhere('b.examenSemanal IS NULL')
             ->andWhere('b.tipoExamen != :tipoPlantilla OR b.tipoExamen IS NULL')
+            ->andWhere('b.tipoExamen != :tipoPsicotecnico OR b.tipoExamen IS NULL')
             ->setParameter('usuario', $user)
             ->setParameter('tipoPlantilla', 'plantilla')
+            ->setParameter('tipoPsicotecnico', 'psicotecnico')
             ->orderBy('b.fechaActualizacion', 'DESC')
             ->getQuery()
             ->getResult();
@@ -1217,22 +1222,8 @@ class ExamenController extends AbstractController
             ];
         }
 
-        // Calcular nota solo con las preguntas respondidas
-        // (aciertos × (20/total)) - (errores × ((20/total)/4))
-        // Cada 4 errores resta el equivalente a un acierto
         $total = count($preguntasIds);
-        $preguntasRespondidas = $aciertos + $errores; // Solo las que tienen respuesta
-        
-        if ($preguntasRespondidas > 0 && $total > 0) {
-            $puntosPorAcierto = 20 / $total;
-            $puntosPorError = $puntosPorAcierto / 4; // Cada error resta 1/4 del valor de un acierto
-            $nota = ($aciertos * $puntosPorAcierto) - ($errores * $puntosPorError);
-        } else {
-            // Si no hay preguntas respondidas, la nota es 0
-            $nota = 0;
-        }
-        
-        $nota = max(0, min(20, round($nota, 2)));
+        $nota = $this->calculoNota->notaExamen($aciertos, $errores, $total);
 
         // Guardar examen en BD
         $examen = new Examen();
@@ -2389,9 +2380,27 @@ class ExamenController extends AbstractController
             $rankings[$dificultadRanking] = $rankingDificultad;
         }
         
+        $qbPsico = $this->entityManager->getRepository(ExamenPsicotecnico::class)->createQueryBuilder('p')
+            ->join('p.usuario', 'up')
+            ->addSelect('up')
+            ->orderBy('p.fecha', 'DESC')
+            ->setMaxResults(200);
+        if (!$esAdmin && !empty($alumnosIds)) {
+            $qbPsico->andWhere('up.id IN (:alumnosIds)')->setParameter('alumnosIds', $alumnosIds);
+        }
+        if (!empty($alumnosGrupoIds)) {
+            $qbPsico->andWhere('up.id IN (:alumnosGrupoIds)')->setParameter('alumnosGrupoIds', $alumnosGrupoIds);
+        } elseif ($grupoId !== null && $grupoId > 0 && empty($alumnosGrupoIds)) {
+            $qbPsico->andWhere('1 = 0');
+        }
+        if ($usuarioId !== null && $usuarioId > 0) {
+            $qbPsico->andWhere('up.id = :usuarioPsico')->setParameter('usuarioPsico', $usuarioId);
+        }
+
         return $this->render('examen/profesor.html.twig', [
             'examenesGeneral' => $examenesGeneralPaginated,
             'examenesMunicipal' => $examenesMunicipalPaginated,
+            'examenesPsicotecnico' => $qbPsico->getQuery()->getResult(),
             'usuarios' => $usuarios,
             'temas' => $temas,
             'grupos' => $gruposDisponibles,
@@ -2984,7 +2993,14 @@ class ExamenController extends AbstractController
             if ($borrador && $borrador->getTipoExamen() === 'plantilla') {
                 return $this->redirectToRoute('app_examen_plantilla_iniciar');
             }
+            if ($borrador && $borrador->getTipoExamen() === 'psicotecnico') {
+                return $this->redirectToRoute('app_examen_psicotecnico_iniciar');
+            }
             return $this->redirectToRoute('app_examen_iniciar');
+        }
+
+        if ($borrador->getTipoExamen() === 'psicotecnico') {
+            return $this->redirectToRoute('app_examen_psicotecnico_continuar', ['id' => $borrador->getId()]);
         }
         
         // Restaurar sesión desde el borrador
@@ -3063,6 +3079,9 @@ class ExamenController extends AbstractController
             if ($borrador && $borrador->getTipoExamen() === 'plantilla') {
                 return $this->redirectToRoute('app_examen_plantilla_iniciar');
             }
+            if ($borrador && $borrador->getTipoExamen() === 'psicotecnico') {
+                return $this->redirectToRoute('app_examen_psicotecnico_iniciar');
+            }
             return $this->redirectToRoute('app_examen_iniciar');
         }
         
@@ -3077,6 +3096,9 @@ class ExamenController extends AbstractController
             if ($tipoExamen === 'plantilla') {
                 return $this->redirectToRoute('app_examen_plantilla_iniciar');
             }
+            if ($tipoExamen === 'psicotecnico') {
+                return $this->redirectToRoute('app_examen_psicotecnico_iniciar');
+            }
             return $this->redirectToRoute('app_examen_iniciar');
         }
         
@@ -3088,6 +3110,9 @@ class ExamenController extends AbstractController
         // Redirigir según el tipo de examen
         if ($tipoExamen === 'plantilla') {
             return $this->redirectToRoute('app_examen_plantilla_iniciar');
+        }
+        if ($tipoExamen === 'psicotecnico') {
+            return $this->redirectToRoute('app_examen_psicotecnico_iniciar');
         }
         return $this->redirectToRoute('app_examen_iniciar');
     }

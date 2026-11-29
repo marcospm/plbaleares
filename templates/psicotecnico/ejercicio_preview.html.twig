@@ -1,0 +1,115 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Previsualizar ejercicios{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'examen_psicotecnico/_estilos.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="card card-fija">
+    <div class="card-header">
+        <h1>Previsualizar ejercicios</h1>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <ul class="mb-0">
+                <li><strong>Dificultad:</strong> {{ dificultad.nombre }}</li>
+                <li><strong>Listos para publicar:</strong> {{ ejercicios|length }}</li>
+                {% if resumen is not empty %}
+                    <li>
+                        <strong>Por tipo:</strong>
+                        {% for clave, cantidad in resumen %}
+                            {{ tipos[clave]|default(clave) }} ({{ cantidad }}){% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+
+        {% if errores is not empty %}
+            <div class="alert alert-warning">
+                <strong>Estos ejercicios no se publicarán así:</strong>
+                <ul class="mb-0 mt-2">
+                    {% for error in errores %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <form method="post" action="{{ path('app_ejercicio_psicotecnico_publicar') }}" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token('ejercicios_psico_publicar') }}">
+            <input type="hidden" name="dificultad" value="{{ dificultad.id }}">
+
+            <div
+                id="ejercicios-preview-root"
+                class="preguntas-preview-root"
+                data-tipos="{{ tipos|json_encode|e('html_attr') }}"
+                data-tipo-defecto=""
+                data-omitidas="{{ errores|json_encode|e('html_attr') }}"
+            >
+                <p class="pregunta-preview-resumen" data-preview="resumen">
+                    {% if ejercicios is not empty %}
+                        {{ ejercicios|length }} ejercicio{{ ejercicios|length == 1 ? '' : 's' }}. La opción en verde es la correcta.
+                    {% endif %}
+                </p>
+                <div class="pregunta-preview-indice" data-preview="indice">
+                    {% if ejercicios|length > 1 %}
+                        {% for ejercicio in ejercicios %}
+                            <a class="pregunta-preview-ir" href="#ejercicio-preview-{{ ejercicio.numero }}">{{ ejercicio.numero }}</a>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="pregunta-preview-lista" data-preview="lista">
+                    {% for ejercicio in ejercicios %}
+                        <article class="pregunta-preview" id="ejercicio-preview-{{ ejercicio.numero }}">
+                            <header class="pregunta-preview-cabecera">
+                                <span class="pregunta-preview-num">{{ ejercicio.numero }}</span>
+                                <div class="pregunta-preview-identidad">
+                                    <p class="pregunta-preview-kicker">Ejercicio {{ ejercicio.numero }}</p>
+                                    <p class="pregunta-preview-meta">{{ tipos[ejercicio.tipo]|default(ejercicio.tipo) }}</p>
+                                </div>
+                            </header>
+                            <div class="pregunta-preview-cuerpo">
+                                {% if ejercicio.figura %}
+                                    <div class="psico-figura">{{ ejercicio.figura|raw }}</div>
+                                {% endif %}
+                                <p class="pregunta-preview-texto">{{ ejercicio.enunciado }}</p>
+                                <ul class="pregunta-preview-opciones">
+                                    {% for letra, texto in {'A': ejercicio.opcionA, 'B': ejercicio.opcionB, 'C': ejercicio.opcionC, 'D': ejercicio.opcionD} %}
+                                        <li class="pregunta-preview-opcion{{ ejercicio.respuestaCorrecta == letra ? ' es-correcta' : '' }}">
+                                            <span class="pregunta-preview-letra">{{ letra }}</span>
+                                            <span class="pregunta-preview-opcion-texto">{{ texto }}</span>
+                                            {% if ejercicio.respuestaCorrecta == letra %}
+                                                <span class="pregunta-preview-marca">Correcta</span>
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                                <div class="pregunta-preview-explica">
+                                    <span>Solución</span>
+                                    <p>{{ ejercicio.solucion }}</p>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+                <textarea id="bloque-ejercicios" name="bloque" class="preguntas-preview-fuente" hidden spellcheck="false">{{ bloque }}</textarea>
+            </div>
+            <p class="pregunta-preview-ayuda">Así queda cada ejercicio. Pulsa Editar en el que quieras cambiar y Listo para volver a verlo. Eliminar lo quita del lote: no se publica. La figura se muestra tal como la verá el alumno.</p>
+
+            <div class="d-flex gap-2 flex-wrap">
+                {% if puedePublicar %}
+                    <button type="submit" class="btn btn-success" data-publicar="1">Publicar {{ ejercicios|length }} ejercicio{{ ejercicios|length == 1 ? '' : 's' }}</button>
+                {% else %}
+                    <button type="submit" class="btn btn-primary" data-publicar="0">Comprobar de nuevo</button>
+                {% endif %}
+                <a href="{{ path('app_ejercicio_psicotecnico_pdf') }}" class="btn btn-secondary">Volver</a>
+            </div>
+        </form>
+    </div>
+</div>
+<script src="{{ asset('ejercicio_psico_preview.js') }}"></script>
+{% endblock %}

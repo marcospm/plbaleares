@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cálculo de notas{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header">
+        <h1>Cálculo de notas</h1>
+    </div>
+    <div class="card-body">
+        <p>La nota es sobre 20. Cada acierto vale 20 dividido entre el número de preguntas. Las que se dejan en blanco no suman ni restan. Los fallos se agrupan: cada grupo del tamaño que indiques resta el valor de un acierto.</p>
+        <p>Ahora mismo, en los exámenes de temas cada <strong>{{ fallosExamen }}</strong> fallos restan un acierto, y en los tests psicotécnicos cada <strong>{{ fallosPsicotecnico }}</strong>.</p>
+
+        <form method="post" action="{{ path('app_configuracion_nota') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('configuracion_nota') }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="fallos-examen">Exámenes de temas: fallos que restan un acierto</label>
+                    <input class="form-control" id="fallos-examen" type="number" name="fallos_examen" min="1" max="20" value="{{ fallosExamen }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="fallos-psico">Tests psicotécnicos: fallos que restan un acierto</label>
+                    <input class="form-control" id="fallos-psico" type="number" name="fallos_psicotecnico" min="1" max="20" value="{{ fallosPsicotecnico }}" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

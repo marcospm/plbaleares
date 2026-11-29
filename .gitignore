@@ -25,5 +25,6 @@
 /public/recursos_especificos/
 /public/archivos_psicotecnicos/
 /public/psicotecnicos/
+/public/psicotecnico_figuras/
 /assets/vendor/
 ###< symfony/asset-mapper ###

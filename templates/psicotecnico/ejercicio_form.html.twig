@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header">
+        <h1>{{ titulo }}</h1>
+    </div>
+    <div class="card-body">
+        {{ form_start(form) }}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                {{ form_row(form.tipo) }}
+                {{ form_row(form.dificultad) }}
+                {{ form_row(form.respuestaCorrecta) }}
+            </div>
+            {{ form_row(form.enunciado) }}
+            <div class="form-group">
+                {{ form_label(form.figura) }}
+                <div id="figura-preview" class="figura-preview" hidden></div>
+                {{ form_widget(form.figura) }}
+                {{ form_help(form.figura) }}
+                {{ form_errors(form.figura) }}
+            </div>
+            {{ form_row(form.opcionA) }}
+            {{ form_row(form.opcionB) }}
+            {{ form_row(form.opcionC) }}
+            {{ form_row(form.opcionD) }}
+            {{ form_row(form.solucion) }}
+            {{ form_row(form.activo) }}
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a href="{{ path('app_ejercicio_psicotecnico_index') }}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+<style>
+    .figura-preview {
+        margin: 0 0 0.75rem;
+        padding: 0.75rem;
+        background: #f7f9fb;
+        border: 1px solid #d5dde5;
+        border-radius: 8px;
+        overflow-x: auto;
+    }
+    .figura-preview img,
+    .figura-preview svg {
+        max-width: 100%;
+        height: auto;
+    }
+</style>
+<script>
+(function () {
+    const campo = document.getElementById('{{ form.figura.vars.id }}');
+    const caja = document.getElementById('figura-preview');
+    if (!campo || !caja) {
+        return;
+    }
+    const peligrosa = /<\s*script\b|javascript\s*:|\bon\w+\s*=/i;
+    function pintar() {
+        const valor = campo.value.trim();
+        caja.replaceChildren();
+        if (valor === '' || peligrosa.test(valor)) {
+            caja.hidden = true;
+            return;
+        }
+        if (/^(https?:\/\/|\/)/i.test(valor) && valor.indexOf('<') === -1) {
+            const imagen = document.createElement('img');
+            imagen.alt = 'Figura del ejercicio';
+            imagen.src = valor;
+            caja.appendChild(imagen);
+        } else {
+            caja.innerHTML = valor;
+        }
+        caja.hidden = false;
+    }
+    campo.addEventListener('input', pintar);
+    pintar();
+})();
+</script>
+{% endblock %}

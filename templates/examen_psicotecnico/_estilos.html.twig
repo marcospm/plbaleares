@@ -1,0 +1,62 @@
+<style>
+    .psico-test-opcion {
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-start;
+        padding: 0.8rem 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+        background: #fff;
+    }
+
+    .psico-test-opcion:hover {
+        border-color: var(--color-primary);
+    }
+
+    .psico-test-opcion:has(input:checked) {
+        border-color: var(--color-primary);
+        background: #f4f7ff;
+    }
+
+    .psico-test-opcion input {
+        margin-top: 0.2rem;
+    }
+
+    .psico-figura {
+        margin: 0 0 1rem;
+        overflow-x: auto;
+    }
+
+    .psico-figura svg,
+    .psico-figura img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .psico-solucion {
+        margin-top: 1rem;
+        padding: 0.75rem 1rem;
+        background: #f1f8f4;
+        border-left: 4px solid #4CAF50;
+        border-radius: 6px;
+    }
+
+    .psico-opcion-resultado {
+        padding: 0.55rem 0.8rem;
+        border-radius: 6px;
+        margin-bottom: 0.35rem;
+        border: 1px solid #dee2e6;
+    }
+
+    .psico-opcion-resultado.es-correcta {
+        border-color: #28a745;
+        background: #eaf7ee;
+    }
+
+    .psico-opcion-resultado.es-fallo {
+        border-color: #dc3545;
+        background: #fdecee;
+    }
+</style>
