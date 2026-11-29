@@ -164,19 +164,50 @@ def limite_de_pregunta(pagina, encontradas, numero, y):
     return y1
 
 
-def recortar(doc, encontradas, destino, numero):
+def lineas_pagina(pagina):
+    lineas = []
+    for bloque in pagina.get_text("dict")["blocks"]:
+        if bloque.get("type") != 0:
+            continue
+        for linea in bloque["lines"]:
+            texto = "".join(span["text"] for span in linea["spans"]).strip()
+            if texto:
+                lineas.append((fitz.Rect(linea["bbox"]), texto))
+    lineas.sort(key=lambda item: (item[0].y0, item[0].x0))
+    return lineas
+
+
+def recortar(doc, encontradas, destino, numero, opciones_vacias):
     if numero not in encontradas:
         return False
     indice, y = encontradas[numero]
     pagina = doc[indice]
-    y1 = pagina.rect.height - 36
-    for otro in range(numero + 1, 85):
-        if otro in encontradas and encontradas[otro][0] == indice:
-            y1 = encontradas[otro][1] - 6
-            break
-    recorte = fitz.Rect(28, max(90, y - 8), pagina.rect.width - 24, y1)
-    if recorte.height < 20:
+    y_siguiente = limite_de_pregunta(pagina, encontradas, numero, y)
+    y_corte = y_siguiente
+    y_opcion = None
+    propias = []
+    for recta, texto in lineas_pagina(pagina):
+        if recta.y0 < y - 2 or recta.y0 >= y_siguiente - 2:
+            continue
+        if texto.startswith("★"):
+            y_corte = min(y_corte, recta.y0 - 4)
+            continue
+        propias.append((recta, texto))
+        if texto == "A" and recta.x0 < 160:
+            y_opcion = recta.y0 if y_opcion is None else min(y_opcion, recta.y0)
+    enunciado_bottom = y
+    tope_enunciado = (y_opcion - 8) if y_opcion is not None else y_corte
+    for recta, texto in propias:
+        if texto in ("A", "B", "C", "D"):
+            continue
+        if recta.x0 < 120 and recta.y1 < tope_enunciado:
+            enunciado_bottom = max(enunciado_bottom, recta.y1)
+    if not opciones_vacias and y_opcion is not None:
+        y_corte = min(y_corte, y_opcion - 4)
+    y_inicio = enunciado_bottom + 6
+    if y_corte - y_inicio < 20:
         return False
+    recorte = fitz.Rect(28, y_inicio, pagina.rect.width - 24, y_corte)
     pagina.get_pixmap(matrix=fitz.Matrix(2, 2), clip=recorte).save(str(destino / f"{numero}.png"))
     return True
 
@@ -218,7 +249,7 @@ def main():
         pagina = documento[indice]
         vacias = any(not pregunta["opciones"][letra] for letra in "ABCD")
         if lleva_dibujo(pagina, y, limite_de_pregunta(pagina, sitios, numero, y), vacias):
-            recortar(documento, sitios, destino, numero)
+            recortar(documento, sitios, destino, numero, vacias)
 
     ejercicios = []
     errores = []
