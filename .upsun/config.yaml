@@ -40,6 +40,10 @@ applications:
       database: "database:mysql"
       redis: "redis:redis"
 
+    dependencies:
+      python3:
+        pymupdf: "*"
+
     mounts:
       "/var": "shared:files/var"
 
@@ -50,6 +54,7 @@ applications:
       "/public/pdfs": "shared:files/pdfs"
       "/public/recursos_especificos": "shared:files/recursos_especificos"
       "/public/archivos_psicotecnicos": "shared:files/psicotecnicos"
+      "/public/psicotecnico_figuras": "shared:files/psicotecnico_figuras"
       "/public/videos": "shared:files/videos"
 
     variables:
@@ -60,6 +65,8 @@ applications:
         APP_SECRET: "a4f9fd292b86d214adcd16b1496e853dd56ecc807fae04e316b26a6079690b72"
         # Mailer: en producción el DSN lo fija .environment con PLATFORM_SMTP_HOST
         # (proxy SMTP de Upsun). No usar bispol.es:465 desde el contenedor (timeout).
+        # Lector del PDF de ejercicios psicotécnicos (dependencia python3).
+        PSICO_PYTHON: "python3"
         # Remitente visible en los correos:
         MAILER_USER: "info@bispol.es"
         MAILER_FROM: "info@bispol.es"
@@ -84,6 +91,7 @@ applications:
           public/pdfs \
           public/recursos_especificos \
           public/archivos_psicotecnicos \
+          public/psicotecnico_figuras \
           public/videos
 
         # Ejecutar composer install sin scripts (cache:clear requiere REDIS_URL que no está disponible durante el build)
