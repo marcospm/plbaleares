@@ -47,6 +47,7 @@ class ArchivoPsicotecnicoController extends AbstractController
         $dificultadId = $request->query->getInt('dificultad');
         $dificultadId = $dificultadId > 0 ? $dificultadId : null;
         $grupos = $archivoRepository->findGruposParaAdmin($categoriaId, $search !== '' ? $search : null, $dificultadId);
+        $archivoIds = $this->idsDeGrupos($grupos);
 
         return $this->render('psicotecnico/archivo_index.html.twig', [
             'grupos' => $grupos,
@@ -55,7 +56,8 @@ class ArchivoPsicotecnicoController extends AbstractController
             'search' => $search,
             'categoriaId' => $categoriaId,
             'dificultadId' => $dificultadId,
-            'aperturas' => $aperturaRepository->conteoPorArchivo($this->idsDeGrupos($grupos)),
+            'aperturas' => $aperturaRepository->conteoPorArchivo($archivoIds),
+            'descargadores' => $aperturaRepository->alumnosPorArchivo($archivoIds),
         ]);
     }
 

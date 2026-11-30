@@ -92,15 +92,30 @@
                                 {% set uso = aperturas[archivo.id]|default(null) %}
                                 {% set veces = uso ? uso.veces : 0 %}
                                 {% set alumnos = uso ? uso.alumnos : 0 %}
-                                <p class="psico-aperturas">
+                                <div class="psico-aperturas">
                                     {% if veces == 0 %}
                                         Descargado 0 veces
-                                    {% elseif veces == 1 %}
-                                        Descargado 1 vez por 1 alumno
                                     {% else %}
-                                        Descargado {{ veces }} veces por {{ alumnos }} {{ alumnos == 1 ? 'alumno' : 'alumnos' }}
+                                        Descargado {{ veces == 1 ? '1 vez' : veces ~ ' veces' }}
+                                        {% if alumnos > 0 %}
+                                            por
+                                            <details class="psico-quien">
+                                                <summary>{{ alumnos }} {{ alumnos == 1 ? 'alumno' : 'alumnos' }}</summary>
+                                                <ul>
+                                                    {% for alumno in descargadores[archivo.id]|default([]) %}
+                                                        <li>
+                                                            <span class="psico-quien-nombre">{{ alumno.nombre }}</span>
+                                                            {% if alumno.usuario != alumno.nombre %}
+                                                                <span class="psico-quien-usuario">{{ alumno.usuario }}</span>
+                                                            {% endif %}
+                                                            <span class="psico-quien-veces">{{ alumno.veces == 1 ? '1 vez' : alumno.veces ~ ' veces' }}{% if alumno.ultima %} · {{ alumno.ultima|date('d/m/Y H:i') }}{% endif %}</span>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </details>
+                                        {% endif %}
                                     {% endif %}
-                                </p>
+                                </div>
                             </div>
                         {% endfor %}
                     </div>

@@ -52,4 +52,45 @@ class AperturaArchivoPsicotecnicoRepository extends ServiceEntityRepository
 
         return $conteo;
     }
+
+    /**
+     * Alumnos que han abierto cada archivo, con cuántas veces y la última fecha.
+     *
+     * @param list<int> $archivoIds
+     * @return array<int, list<array{nombre: string, usuario: string, veces: int, ultima: string}>>
+     */
+    public function alumnosPorArchivo(array $archivoIds): array
+    {
+        if ($archivoIds === []) {
+            return [];
+        }
+
+        $filas = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT ap.archivo_id, u.nombre, u.username, COUNT(*) AS veces, MAX(ap.fecha) AS ultima
+             FROM apertura_archivo_psicotecnico ap
+             INNER JOIN `user` u ON u.id = ap.usuario_id
+             WHERE ap.archivo_id IN (?)
+               AND u.eliminado = 0 AND u.suprimido = 0
+               AND u.roles NOT LIKE \'%"ROLE_PROFESOR"%\'
+               AND u.roles NOT LIKE \'%"ROLE_ADMIN"%\'
+             GROUP BY ap.archivo_id, u.id, u.nombre, u.username
+             ORDER BY veces DESC, u.nombre ASC, u.username ASC',
+            [$archivoIds],
+            [ArrayParameterType::INTEGER]
+        );
+
+        $alumnos = [];
+        foreach ($filas as $fila) {
+            $nombre = trim((string) ($fila['nombre'] ?? ''));
+            $usuario = (string) $fila['username'];
+            $alumnos[(int) $fila['archivo_id']][] = [
+                'nombre' => $nombre !== '' ? $nombre : $usuario,
+                'usuario' => $usuario,
+                'veces' => (int) $fila['veces'],
+                'ultima' => (string) $fila['ultima'],
+            ];
+        }
+
+        return $alumnos;
+    }
 }
