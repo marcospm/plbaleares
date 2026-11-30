@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\DificultadPsicotecnico;
 use App\Form\DificultadPsicotecnicoType;
+use App\Repository\ArchivoPsicotecnicoRepository;
 use App\Repository\DificultadPsicotecnicoRepository;
 use App\Repository\EjercicioPsicotecnicoRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -73,6 +74,7 @@ class DificultadPsicotecnicoController extends AbstractController
         Request $request,
         DificultadPsicotecnico $dificultad,
         EjercicioPsicotecnicoRepository $ejercicioRepository,
+        ArchivoPsicotecnicoRepository $archivoRepository,
         EntityManagerInterface $entityManager,
     ): Response {
         if (!$this->isCsrfTokenValid('delete'.$dificultad->getId(), $request->getPayload()->getString('_token'))) {
@@ -80,8 +82,9 @@ class DificultadPsicotecnicoController extends AbstractController
         }
 
         $usos = $ejercicioRepository->contarPorDificultad((int) $dificultad->getId());
-        if ($usos > 0) {
-            $this->addFlash('error', 'No se puede eliminar porque hay ejercicios con este nivel. Desactívalo si no quieres que salga en los tests.');
+        $archivos = $archivoRepository->contarPorDificultad((int) $dificultad->getId());
+        if ($usos > 0 || $archivos > 0) {
+            $this->addFlash('error', 'No se puede eliminar porque hay ejercicios o archivos con este nivel. Desactívalo si no quieres que salga en los tests.');
 
             return $this->redirectToRoute('app_dificultad_psicotecnico_index');
         }

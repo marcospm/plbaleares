@@ -129,11 +129,12 @@
     </div>
     <div class="card-body">
         {% if archivosGrupo|default([])|length > 1 %}
-            <p>Este grupo junta {{ archivosGrupo|length }} archivos. El nombre, la descripción y las categorías se aplican a todos. Puedes añadir más o quitar los que sobren.</p>
+            <p>Este grupo junta {{ archivosGrupo|length }} archivos. El nombre, la descripción, la dificultad y las categorías se aplican a todos. Puedes añadir más o quitar los que sobren.</p>
         {% endif %}
         {{ form_start(form) }}
             {{ form_row(form.nombre) }}
             {{ form_row(form.descripcion) }}
+            {{ form_row(form.dificultad) }}
             <div class="form-group mb-3">
                 {{ form_label(form.categorias) }}
                 {{ form_widget(form.categorias) }}

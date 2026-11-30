@@ -41,6 +41,15 @@
                         {% endfor %}
                     </select>
                 </div>
+                <div class="form-group">
+                    <label class="form-label" for="psico-admin-dificultad">Dificultad</label>
+                    <select id="psico-admin-dificultad" name="dificultad" class="form-control">
+                        <option value="">Todas</option>
+                        {% for dificultad in dificultades %}
+                            <option value="{{ dificultad.id }}" {% if dificultadId == dificultad.id %}selected{% endif %}>{{ dificultad.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
                 <div class="psico-filtros-botones">
                     <button type="submit" class="btn btn-primary">Filtrar</button>
                     <a href="{{ path('app_archivo_psicotecnico_index') }}" class="btn btn-secondary">Limpiar</a>
@@ -71,6 +80,9 @@
                             {% for categoria in principal.categorias %}
                                 <span class="psico-badge">{{ categoria.nombre }}</span>
                             {% endfor %}
+                            {% if principal.dificultad %}
+                                <span class="psico-badge">{{ principal.dificultad.nombre }}</span>
+                            {% endif %}
                         </div>
                     </div>
                     <div class="psico-archivos">

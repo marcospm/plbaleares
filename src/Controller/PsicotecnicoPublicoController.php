@@ -7,6 +7,7 @@ use App\Entity\ArchivoPsicotecnico;
 use App\Entity\User;
 use App\Repository\ArchivoPsicotecnicoRepository;
 use App\Repository\CategoriaPsicotecnicoRepository;
+use App\Repository\DificultadPsicotecnicoRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,16 +22,21 @@ class PsicotecnicoPublicoController extends AbstractController
         Request $request,
         ArchivoPsicotecnicoRepository $archivoRepository,
         CategoriaPsicotecnicoRepository $categoriaRepository,
+        DificultadPsicotecnicoRepository $dificultadRepository,
     ): Response {
         $search = trim((string) $request->query->get('search', ''));
         $categoriaId = $request->query->getInt('categoria');
         $categoriaId = $categoriaId > 0 ? $categoriaId : null;
+        $dificultadId = $request->query->getInt('dificultad');
+        $dificultadId = $dificultadId > 0 ? $dificultadId : null;
 
         return $this->render('psicotecnico/publico_index.html.twig', [
-            'grupos' => $archivoRepository->findGruposVisibles($categoriaId, $search !== '' ? $search : null),
+            'grupos' => $archivoRepository->findGruposVisibles($categoriaId, $search !== '' ? $search : null, $dificultadId),
             'categorias' => $categoriaRepository->findActivas(),
+            'dificultades' => $dificultadRepository->findActivas(),
             'search' => $search,
             'categoriaId' => $categoriaId,
+            'dificultadId' => $dificultadId,
         ]);
     }
 

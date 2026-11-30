@@ -38,6 +38,15 @@
                         {% endfor %}
                     </select>
                 </div>
+                <div class="form-group">
+                    <label class="form-label" for="psico-alumno-dificultad">Dificultad</label>
+                    <select id="psico-alumno-dificultad" name="dificultad" class="form-control">
+                        <option value="">Todas</option>
+                        {% for dificultad in dificultades %}
+                            <option value="{{ dificultad.id }}" {% if dificultadId == dificultad.id %}selected{% endif %}>{{ dificultad.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
                 <div class="psico-filtros-botones">
                     <button type="submit" class="btn btn-primary">Filtrar</button>
                     <a href="{{ path('app_psicotecnico_publico_index') }}" class="btn btn-secondary">Limpiar</a>
@@ -48,9 +57,9 @@
 
     {% if categorias|length > 0 %}
         <div class="psico-chips">
-            <a href="{{ path('app_psicotecnico_publico_index', {search: search}) }}" class="psico-chip {% if not categoriaId %}is-active{% endif %}">Todas</a>
+            <a href="{{ path('app_psicotecnico_publico_index', {search: search, dificultad: dificultadId}) }}" class="psico-chip {% if not categoriaId %}is-active{% endif %}">Todas</a>
             {% for categoria in categorias %}
-                <a href="{{ path('app_psicotecnico_publico_index', {categoria: categoria.id, search: search}) }}" class="psico-chip {% if categoriaId == categoria.id %}is-active{% endif %}">{{ categoria.nombre }}</a>
+                <a href="{{ path('app_psicotecnico_publico_index', {categoria: categoria.id, search: search, dificultad: dificultadId}) }}" class="psico-chip {% if categoriaId == categoria.id %}is-active{% endif %}">{{ categoria.nombre }}</a>
             {% endfor %}
         </div>
     {% endif %}
@@ -77,11 +86,14 @@
                                     <span class="psico-badge">{{ categoria.nombre }}</span>
                                 {% endif %}
                             {% endfor %}
+                            {% if principal.dificultad and principal.dificultad.activo %}
+                                <span class="psico-badge">{{ principal.dificultad.nombre }}</span>
+                            {% endif %}
                         </div>
                     </div>
-                    <div class="psico-archivos">
+                    <div class="psico-archivos psico-archivos-abrir">
                         {% for archivo in grupo.archivos %}
-                            {{ psico.enlace(archivo) }}
+                            {{ psico.enlace(archivo, true) }}
                         {% endfor %}
                     </div>
                 </article>

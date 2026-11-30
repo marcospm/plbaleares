@@ -19,9 +19,9 @@ class ArchivoPsicotecnicoRepository extends ServiceEntityRepository
     /**
      * @return list<ArchivoPsicotecnico>
      */
-    public function findParaAdmin(?int $categoriaId = null, ?string $search = null): array
+    public function findParaAdmin(?int $categoriaId = null, ?string $search = null, ?int $dificultadId = null): array
     {
-        $ids = $this->buscarIds($categoriaId, $search, false);
+        $ids = $this->buscarIds($categoriaId, $search, false, $dificultadId);
         if ($ids === []) {
             return [];
         }
@@ -34,9 +34,9 @@ class ArchivoPsicotecnicoRepository extends ServiceEntityRepository
      *
      * @return list<ArchivoPsicotecnico>
      */
-    public function findVisibles(?int $categoriaId = null, ?string $search = null): array
+    public function findVisibles(?int $categoriaId = null, ?string $search = null, ?int $dificultadId = null): array
     {
-        $ids = $this->buscarIds($categoriaId, $search, true);
+        $ids = $this->buscarIds($categoriaId, $search, true, $dificultadId);
         if ($ids === []) {
             return [];
         }
@@ -47,17 +47,27 @@ class ArchivoPsicotecnicoRepository extends ServiceEntityRepository
     /**
      * @return list<array{nombre: string, descripcion: ?string, fecha: ?\DateTimeInterface, archivos: list<ArchivoPsicotecnico>}>
      */
-    public function findGruposParaAdmin(?int $categoriaId = null, ?string $search = null): array
+    public function findGruposParaAdmin(?int $categoriaId = null, ?string $search = null, ?int $dificultadId = null): array
     {
-        return $this->agrupar($this->completarLotes($this->findParaAdmin($categoriaId, $search)));
+        return $this->agrupar($this->completarLotes($this->findParaAdmin($categoriaId, $search, $dificultadId)));
     }
 
     /**
      * @return list<array{nombre: string, descripcion: ?string, fecha: ?\DateTimeInterface, archivos: list<ArchivoPsicotecnico>}>
      */
-    public function findGruposVisibles(?int $categoriaId = null, ?string $search = null): array
+    public function findGruposVisibles(?int $categoriaId = null, ?string $search = null, ?int $dificultadId = null): array
     {
-        return $this->agrupar($this->completarLotes($this->findVisibles($categoriaId, $search)));
+        return $this->agrupar($this->completarLotes($this->findVisibles($categoriaId, $search, $dificultadId)));
+    }
+
+    public function contarPorDificultad(int $dificultadId): int
+    {
+        return (int) $this->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->where('a.dificultad = :dificultad')
+            ->setParameter('dificultad', $dificultadId)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**
@@ -81,6 +91,8 @@ class ArchivoPsicotecnicoRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('a')
             ->leftJoin('a.categorias', 'c')
             ->addSelect('c')
+            ->leftJoin('a.dificultad', 'd')
+            ->addSelect('d')
             ->where('a.lote IN (:lotes)')
             ->setParameter('lotes', $lotes)
             ->orderBy('a.id', 'ASC')
@@ -164,7 +176,7 @@ class ArchivoPsicotecnicoRepository extends ServiceEntityRepository
     /**
      * @return list<int>
      */
-    private function buscarIds(?int $categoriaId, ?string $search, bool $soloCategoriasActivas): array
+    private function buscarIds(?int $categoriaId, ?string $search, bool $soloCategoriasActivas, ?int $dificultadId = null): array
     {
         $qb = $this->createQueryBuilder('a')
             ->select('a.id AS id')
@@ -178,6 +190,11 @@ class ArchivoPsicotecnicoRepository extends ServiceEntityRepository
         if ($categoriaId !== null) {
             $qb->andWhere('c.id = :categoriaId')
                 ->setParameter('categoriaId', $categoriaId);
+        }
+
+        if ($dificultadId !== null) {
+            $qb->andWhere('a.dificultad = :dificultadId')
+                ->setParameter('dificultadId', $dificultadId);
         }
 
         if ($search !== null && $search !== '') {
@@ -199,6 +216,8 @@ class ArchivoPsicotecnicoRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('a')
             ->leftJoin('a.categorias', 'c')
             ->addSelect('c')
+            ->leftJoin('a.dificultad', 'd')
+            ->addSelect('d')
             ->leftJoin('a.creadoPor', 'u')
             ->addSelect('u')
             ->where('a.id IN (:ids)')

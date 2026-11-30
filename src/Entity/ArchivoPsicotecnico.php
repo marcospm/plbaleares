@@ -43,6 +43,11 @@ class ArchivoPsicotecnico
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?User $creadoPor = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'RESTRICT')]
+    #[Assert\NotNull(message: 'Elige un nivel de dificultad.')]
+    private ?DificultadPsicotecnico $dificultad = null;
+
     #[ORM\ManyToMany(targetEntity: CategoriaPsicotecnico::class, inversedBy: 'archivos')]
     #[ORM\JoinTable(name: 'archivo_psicotecnico_categoria')]
     #[ORM\OrderBy(['orden' => 'ASC', 'nombre' => 'ASC'])]
@@ -145,6 +150,18 @@ class ArchivoPsicotecnico
     public function setCreadoPor(?User $creadoPor): static
     {
         $this->creadoPor = $creadoPor;
+
+        return $this;
+    }
+
+    public function getDificultad(): ?DificultadPsicotecnico
+    {
+        return $this->dificultad;
+    }
+
+    public function setDificultad(?DificultadPsicotecnico $dificultad): static
+    {
+        $this->dificultad = $dificultad;
 
         return $this;
     }

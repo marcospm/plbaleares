@@ -1,5 +1,7 @@
-{% macro enlace(archivo) %}
-    {% if archivo.tieneArchivo %}
+{% macro enlace(archivo, soloBoton = false) %}
+    {% if archivo.tieneArchivo and soloBoton %}
+        <a class="btn btn-primary" href="{{ path('app_psicotecnico_publico_abrir', {id: archivo.id}) }}" target="_blank" rel="noopener noreferrer">Abrir</a>
+    {% elseif archivo.tieneArchivo %}
         {% set nombreVisible = archivo.nombreArchivoOriginal|default('Archivo') %}
         {% set trozos = nombreVisible|split('.') %}
         {% set extension = trozos|length > 1 ? trozos|last|lower : '' %}

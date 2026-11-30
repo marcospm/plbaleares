@@ -8,6 +8,7 @@ use App\Form\ArchivoPsicotecnicoType;
 use App\Repository\AperturaArchivoPsicotecnicoRepository;
 use App\Repository\ArchivoPsicotecnicoRepository;
 use App\Repository\CategoriaPsicotecnicoRepository;
+use App\Repository\DificultadPsicotecnicoRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
@@ -37,18 +38,23 @@ class ArchivoPsicotecnicoController extends AbstractController
         Request $request,
         ArchivoPsicotecnicoRepository $archivoRepository,
         CategoriaPsicotecnicoRepository $categoriaRepository,
+        DificultadPsicotecnicoRepository $dificultadRepository,
         AperturaArchivoPsicotecnicoRepository $aperturaRepository,
     ): Response {
         $search = trim((string) $request->query->get('search', ''));
         $categoriaId = $request->query->getInt('categoria');
         $categoriaId = $categoriaId > 0 ? $categoriaId : null;
-        $grupos = $archivoRepository->findGruposParaAdmin($categoriaId, $search !== '' ? $search : null);
+        $dificultadId = $request->query->getInt('dificultad');
+        $dificultadId = $dificultadId > 0 ? $dificultadId : null;
+        $grupos = $archivoRepository->findGruposParaAdmin($categoriaId, $search !== '' ? $search : null, $dificultadId);
 
         return $this->render('psicotecnico/archivo_index.html.twig', [
             'grupos' => $grupos,
             'categorias' => $categoriaRepository->findOrdenadas(),
+            'dificultades' => $dificultadRepository->findOrdenadas(),
             'search' => $search,
             'categoriaId' => $categoriaId,
+            'dificultadId' => $dificultadId,
             'aperturas' => $aperturaRepository->conteoPorArchivo($this->idsDeGrupos($grupos)),
         ]);
     }
@@ -330,6 +336,7 @@ class ArchivoPsicotecnicoController extends AbstractController
         $copia->setDescripcion($origen->getDescripcion());
         $copia->setLote($origen->getLote());
         $copia->setCreadoPor($origen->getCreadoPor());
+        $copia->setDificultad($origen->getDificultad());
         foreach ($origen->getCategorias() as $categoria) {
             $copia->addCategoria($categoria);
         }
@@ -345,6 +352,7 @@ class ArchivoPsicotecnicoController extends AbstractController
 
         $destino->setNombre($origen->getNombre() ?? '');
         $destino->setDescripcion($origen->getDescripcion());
+        $destino->setDificultad($origen->getDificultad());
         foreach ($destino->getCategorias()->toArray() as $categoria) {
             $destino->removeCategoria($categoria);
         }

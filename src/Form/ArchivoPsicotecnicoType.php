@@ -4,7 +4,9 @@ namespace App\Form;
 
 use App\Entity\ArchivoPsicotecnico;
 use App\Entity\CategoriaPsicotecnico;
+use App\Entity\DificultadPsicotecnico;
 use App\Repository\CategoriaPsicotecnicoRepository;
+use App\Repository\DificultadPsicotecnicoRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -21,8 +23,10 @@ class ArchivoPsicotecnicoType extends AbstractType
     {
         $archivo = $options['data'] ?? null;
         $seleccionadas = [];
+        $dificultadId = null;
         if ($archivo instanceof ArchivoPsicotecnico) {
             $seleccionadas = $archivo->getCategorias()->map(static fn (CategoriaPsicotecnico $categoria) => $categoria->getId())->toArray();
+            $dificultadId = $archivo->getDificultad()?->getId();
         }
 
         $builder
@@ -34,6 +38,32 @@ class ArchivoPsicotecnicoType extends AbstractType
                 'label' => 'Descripción (opcional)',
                 'required' => false,
                 'attr' => ['class' => 'form-control', 'rows' => 3],
+            ])
+            ->add('dificultad', EntityType::class, [
+                'class' => DificultadPsicotecnico::class,
+                'label' => 'Dificultad',
+                'placeholder' => 'Elige un nivel',
+                'choice_label' => function (DificultadPsicotecnico $dificultad): string {
+                    $nombre = (string) $dificultad->getNombre();
+
+                    return $dificultad->isActivo() ? $nombre : $nombre.' (no visible)';
+                },
+                'help' => 'Los mismos niveles que al crear un ejercicio psicotécnico.',
+                'attr' => ['class' => 'form-select'],
+                'query_builder' => function (DificultadPsicotecnicoRepository $repositorio) use ($dificultadId) {
+                    $qb = $repositorio->createQueryBuilder('d')
+                        ->orderBy('d.orden', 'ASC')
+                        ->addOrderBy('d.nombre', 'ASC');
+
+                    if ($dificultadId !== null) {
+                        $qb->where('d.activo = true OR d.id = :seleccionada')
+                            ->setParameter('seleccionada', $dificultadId);
+                    } else {
+                        $qb->where('d.activo = true');
+                    }
+
+                    return $qb;
+                },
             ])
             ->add('categorias', EntityType::class, [
                 'class' => CategoriaPsicotecnico::class,
