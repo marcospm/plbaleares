@@ -127,25 +127,35 @@ class ExamenSemanalAlumnoController extends AbstractController
             }
         }
 
+        $psicoHechos = $this->entityManager->getRepository(\App\Entity\ExamenPsicotecnico::class)->createQueryBuilder('e')
+            ->select('IDENTITY(e.examenSemanal)')
+            ->where('e.usuario = :usuario')
+            ->andWhere('e.examenSemanal IS NOT NULL')
+            ->setParameter('usuario', $alumno)
+            ->getQuery()
+            ->getSingleColumnResult();
+        $psicoHechos = array_map(static fn ($id): int => (int) $id, $psicoHechos);
+
         // Filtrar solo exámenes pendientes (no realizados online)
-        $examenesDisponibles = array_filter($todosExamenes, function($examen) use ($examenesRealizadosIds) {
-            return !in_array($examen->getId(), $examenesRealizadosIds);
+        $examenesDisponibles = array_filter($todosExamenes, function($examen) use ($examenesRealizadosIds, $psicoHechos) {
+            return !in_array($examen->getId(), $examenesRealizadosIds, true)
+                && !in_array($examen->getId(), $psicoHechos, true);
         });
 
         // Separar TODOS los exámenes por tipo (no solo uno de cada tipo)
         $examenesGenerales = [];
         $examenesMunicipales = [];
         $examenesConvocatorias = [];
+        $examenesPsicotecnico = [];
 
         foreach ($examenesDisponibles as $examen) {
-            if ($examen->getConvocatoria() !== null) {
-                // Es examen de convocatoria
+            if ($examen->isPsicotecnico()) {
+                $examenesPsicotecnico[] = $examen;
+            } elseif ($examen->getConvocatoria() !== null) {
                 $examenesConvocatorias[] = $examen;
             } elseif ($examen->getMunicipio() !== null) {
-                // Es examen municipal
                 $examenesMunicipales[] = $examen;
             } else {
-                // Es examen general
                 $examenesGenerales[] = $examen;
             }
         }
@@ -154,6 +164,7 @@ class ExamenSemanalAlumnoController extends AbstractController
         usort($examenesGenerales, fn($a, $b) => $b->getFechaApertura() <=> $a->getFechaApertura());
         usort($examenesMunicipales, fn($a, $b) => $b->getFechaApertura() <=> $a->getFechaApertura());
         usort($examenesConvocatorias, fn($a, $b) => $b->getFechaApertura() <=> $a->getFechaApertura());
+        usort($examenesPsicotecnico, fn($a, $b) => $b->getFechaApertura() <=> $a->getFechaApertura());
 
         // Obtener todos los borradores del alumno para los exámenes disponibles
         $borradoresSemanales = [];
@@ -192,6 +203,7 @@ class ExamenSemanalAlumnoController extends AbstractController
             'examenesGenerales' => $examenesGenerales,
             'examenesMunicipales' => $examenesMunicipales,
             'examenesConvocatorias' => $examenesConvocatorias,
+            'examenesPsicotecnico' => $examenesPsicotecnico,
             'examenesRealizados' => $examenesRealizados,
             'examenesPDFPorSemanal' => $examenesPDFPorSemanal,
             'borradoresSemanales' => $borradoresSemanales,
@@ -207,6 +219,10 @@ class ExamenSemanalAlumnoController extends AbstractController
         }
 
         $alumno = $this->getUser();
+
+        if ($examenSemanal->isPsicotecnico()) {
+            return $this->redirectToRoute('app_examen_psicotecnico_semanal', ['id' => $examenSemanal->getId()]);
+        }
 
         // Verificar que el examen esté disponible
         if (!$examenSemanal->estaDisponible()) {

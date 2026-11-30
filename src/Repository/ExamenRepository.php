@@ -818,5 +818,53 @@ class ExamenRepository extends ServiceEntityRepository
 
         return $falladas;
     }
+
+    /**
+     * Preguntas que algún alumno ya ha contestado, en un examen terminado o a medias.
+     *
+     * @param list<int> $ids
+     * @return list<int>
+     */
+    public function idsConRespuesta(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map(static fn ($id): int => (int) $id, $ids),
+            static fn (int $id): bool => $id > 0
+        )));
+        if ($ids === []) {
+            return [];
+        }
+
+        $condiciones = [];
+        $params = [];
+        foreach ($ids as $indice => $id) {
+            $condiciones[] = 'JSON_EXTRACT(respuestas, :ruta'.$indice.') IS NOT NULL';
+            $params['ruta'.$indice] = '$."'.$id.'"';
+        }
+        $where = implode(' OR ', $condiciones);
+        $conexion = $this->getEntityManager()->getConnection();
+        $filas = array_merge(
+            $conexion->fetchFirstColumn('SELECT respuestas FROM examen WHERE '.$where, $params),
+            $conexion->fetchFirstColumn("SELECT respuestas FROM examen_borrador WHERE tipo_examen <> 'psicotecnico' AND (".$where.')', $params)
+        );
+
+        $buscados = array_fill_keys($ids, true);
+        $hechas = [];
+        foreach ($filas as $json) {
+            $respuestas = is_string($json) ? json_decode($json, true) : $json;
+            if (!is_array($respuestas)) {
+                continue;
+            }
+            foreach ($respuestas as $preguntaId => $respuesta) {
+                $preguntaId = (int) $preguntaId;
+                $letra = strtoupper(trim((string) $respuesta));
+                if (isset($buscados[$preguntaId]) && in_array($letra, ['A', 'B', 'C', 'D'], true)) {
+                    $hechas[$preguntaId] = true;
+                }
+            }
+        }
+
+        return array_map(static fn ($id): int => (int) $id, array_keys($hechas));
+    }
 }
 

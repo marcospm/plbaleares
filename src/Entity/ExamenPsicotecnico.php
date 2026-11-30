@@ -55,6 +55,10 @@ class ExamenPsicotecnico
     #[ORM\Column(type: Types::JSON)]
     private array $preguntasIds = [];
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?ExamenSemanal $examenSemanal = null;
+
     public function __construct()
     {
         $this->fecha = new \DateTime();
@@ -209,6 +213,18 @@ class ExamenPsicotecnico
     public function getPreguntasIds(): array
     {
         return array_values($this->preguntasIds);
+    }
+
+    public function getExamenSemanal(): ?ExamenSemanal
+    {
+        return $this->examenSemanal;
+    }
+
+    public function setExamenSemanal(?ExamenSemanal $examenSemanal): static
+    {
+        $this->examenSemanal = $examenSemanal;
+
+        return $this;
     }
 
     /**

@@ -71,11 +71,12 @@
                 <div class="d-flex gap-2 flex-wrap">
                     {% if examenPegado|default(null) %}
                         {% if total > 0 %}
-                            <button type="submit" name="accion" value="guardar" class="btn btn-success">Crear examen semanal con {{ total }} pregunta{% if total != 1 %}s{% endif %}</button>
+                            <button type="submit" name="accion" value="borrador" class="btn btn-secondary">Guardar borrador</button>
+                            <button type="submit" name="accion" value="guardar" class="btn btn-success">Publicar examen con {{ total }} pregunta{% if total != 1 %}s{% endif %}</button>
                         {% else %}
                             <button type="submit" name="accion" value="comprobar" class="btn btn-primary">Comprobar de nuevo</button>
+                            <button type="submit" name="accion" value="borrador" class="btn btn-secondary">Guardar borrador</button>
                         {% endif %}
-                        <button type="submit" name="accion" value="borrador" class="btn btn-secondary">Guardar borrador</button>
                     {% elseif total > 0 %}
                         <button type="submit" class="btn btn-success">Guardar {{ total }} pregunta{% if total != 1 %}s{% endif %}</button>
                     {% else %}

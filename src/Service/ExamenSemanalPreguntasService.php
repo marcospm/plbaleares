@@ -60,6 +60,7 @@ class ExamenSemanalPreguntasService
                     'temaMunicipal' => $temaMunicipal,
                     'dificultad' => $examenSemanal->getDificultad(),
                     'activo' => true,
+                    'reservadaExamen' => false,
                 ]));
             }
         } else {
@@ -68,6 +69,7 @@ class ExamenSemanalPreguntasService
                     'tema' => $tema,
                     'dificultad' => $examenSemanal->getDificultad(),
                     'activo' => true,
+                    'reservadaExamen' => false,
                 ]));
             }
         }

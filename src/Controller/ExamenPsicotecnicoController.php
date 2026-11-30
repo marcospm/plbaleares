@@ -3,8 +3,10 @@
 namespace App\Controller;
 
 use App\Entity\DificultadPsicotecnico;
+use App\Entity\EjercicioPsicotecnico;
 use App\Entity\ExamenBorrador;
 use App\Entity\ExamenPsicotecnico;
+use App\Entity\ExamenSemanal;
 use App\Entity\User;
 use App\Repository\DificultadPsicotecnicoRepository;
 use App\Repository\EjercicioPsicotecnicoRepository;
@@ -43,6 +45,105 @@ class ExamenPsicotecnicoController extends AbstractController
         private EntityManagerInterface $entityManager,
         private CalculoNota $calculoNota,
     ) {
+    }
+
+    #[Route('/psicotecnicos/test/semanal/{id}', name: 'app_examen_psicotecnico_semanal', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function empezarSemanal(ExamenSemanal $examenSemanal, SessionInterface $session): Response
+    {
+        if ($this->isGranted('ROLE_PROFESOR') || $this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException('Esta ruta es solo para alumnos.');
+        }
+        if (!$examenSemanal->isPsicotecnico() || !$examenSemanal->isActivo() || $examenSemanal->isBorrador()) {
+            throw $this->createNotFoundException();
+        }
+        if (!$examenSemanal->estaDisponible()) {
+            $this->addFlash('error', 'Este examen no está disponible en este momento.');
+
+            return $this->redirectToRoute('app_examen_semanal_alumno_index');
+        }
+
+        $usuario = $this->usuario();
+        $grupo = $examenSemanal->getGrupo();
+        if ($grupo !== null) {
+            $pertenece = false;
+            foreach ($usuario->getGrupos() as $grupoAlumno) {
+                if ($grupoAlumno->getId() === $grupo->getId()) {
+                    $pertenece = true;
+                    break;
+                }
+            }
+            if (!$pertenece) {
+                throw $this->createAccessDeniedException();
+            }
+        }
+
+        $hecho = $this->examenes->findOneBy(['usuario' => $usuario, 'examenSemanal' => $examenSemanal]);
+        if ($hecho instanceof ExamenPsicotecnico) {
+            $this->addFlash('error', 'Ya has realizado este examen semanal.');
+
+            return $this->redirectToRoute('app_examen_semanal_alumno_index');
+        }
+
+        $borrador = $this->entityManager->getRepository(ExamenBorrador::class)->findOneBy([
+            'usuario' => $usuario,
+            'examenSemanal' => $examenSemanal,
+            'tipoExamen' => self::TIPO_BORRADOR,
+        ]);
+        if ($borrador instanceof ExamenBorrador) {
+            $config = $borrador->getConfig();
+            $datos = [
+                'ids' => $borrador->getPreguntasIds(),
+                'respuestas' => $borrador->getRespuestas(),
+                'dificultad_id' => $config['dificultad_id'] ?? null,
+                'dificultad_nombre' => (string) ($config['dificultad_nombre'] ?? ''),
+                'tipos' => is_array($config['tipos'] ?? null) ? $config['tipos'] : [],
+                'numero' => count($borrador->getPreguntasIds()),
+                'minutos' => (int) ($config['minutos'] ?? 60),
+                'modo_estudio' => false,
+                'solo_falladas' => false,
+                'bloqueadas' => is_array($config['bloqueadas'] ?? null) ? $config['bloqueadas'] : [],
+                'pregunta_actual' => max(1, $borrador->getPreguntaActual()),
+                'borrador_id' => $borrador->getId(),
+                'examen_semanal_id' => $examenSemanal->getId(),
+                'tiempo_restante' => $borrador->getTiempoRestante(),
+            ];
+            $session->set(self::SESION, $datos);
+
+            return $this->redirectToRoute('app_examen_psicotecnico_pregunta', ['numero' => $datos['pregunta_actual']]);
+        }
+
+        $ids = $examenSemanal->getEjerciciosIds();
+        if ($ids === []) {
+            $this->addFlash('error', 'Este examen no tiene ejercicios.');
+
+            return $this->redirectToRoute('app_examen_semanal_alumno_index');
+        }
+        $tipos = [];
+        foreach ($this->ejercicios->findByIds($ids) as $ejercicio) {
+            $tipo = (string) $ejercicio->getTipo();
+            if ($tipo !== '' && !in_array($tipo, $tipos, true)) {
+                $tipos[] = $tipo;
+            }
+        }
+        $minutos = $this->seleccion->minutos(count($ids));
+        $datos = [
+            'ids' => $ids,
+            'respuestas' => [],
+            'dificultad_id' => $examenSemanal->getDificultadPsicotecnico()?->getId(),
+            'dificultad_nombre' => (string) $examenSemanal->getDificultadLabel(),
+            'tipos' => $tipos,
+            'numero' => count($ids),
+            'minutos' => $minutos,
+            'modo_estudio' => false,
+            'solo_falladas' => false,
+            'bloqueadas' => [],
+            'pregunta_actual' => 1,
+            'examen_semanal_id' => $examenSemanal->getId(),
+        ];
+        $datos['borrador_id'] = $this->guardarBorrador($datos, $minutos * 60);
+        $session->set(self::SESION, $datos);
+
+        return $this->redirectToRoute('app_examen_psicotecnico_pregunta', ['numero' => 1]);
     }
 
     #[Route('/psicotecnicos/test', name: 'app_examen_psicotecnico_iniciar', methods: ['GET', 'POST'])]
@@ -155,6 +256,15 @@ class ExamenPsicotecnicoController extends AbstractController
             return $this->redirectToRoute('app_examen_psicotecnico_iniciar');
         }
 
+        $semanal = $borrador->getExamenSemanal();
+        if ($semanal instanceof ExamenSemanal) {
+            if (!$semanal->isPsicotecnico() || !$semanal->isActivo() || $semanal->isBorrador() || !$semanal->estaDisponible()) {
+                $this->addFlash('error', 'Este examen semanal no está abierto.');
+
+                return $this->redirectToRoute('app_examen_semanal_alumno_index');
+            }
+        }
+
         $config = $borrador->getConfig();
         $ids = array_map('intval', $borrador->getPreguntasIds());
         $session->set(self::SESION, [
@@ -171,6 +281,7 @@ class ExamenPsicotecnicoController extends AbstractController
             'borrador_id' => $borrador->getId(),
             'pregunta_actual' => $borrador->getPreguntaActual() ?? 1,
             'tiempo_restante' => $borrador->getTiempoRestante(),
+            'examen_semanal_id' => $semanal instanceof ExamenSemanal ? $semanal->getId() : null,
         ]);
 
         return $this->redirectToRoute('app_examen_psicotecnico_pregunta', [
@@ -258,8 +369,12 @@ class ExamenPsicotecnicoController extends AbstractController
                 $tiempo = $request->getPayload()->get('tiempo_restante');
                 $segundos = is_scalar($tiempo) && preg_match('/^\d+$/', (string) $tiempo) ? (int) $tiempo : null;
                 $datos['borrador_id'] = $this->guardarBorrador($datos, $segundos);
-                $session->set(self::SESION, $datos);
                 $session->remove(self::SESION);
+                if ((int) ($datos['examen_semanal_id'] ?? 0) > 0) {
+                    $this->addFlash('success', 'Examen guardado. Puedes continuarlo desde tus exámenes semanales.');
+
+                    return $this->redirectToRoute('app_examen_semanal_alumno_index');
+                }
                 $this->addFlash('success', 'Test guardado. Puedes continuarlo desde esta página.');
 
                 return $this->redirectToRoute('app_examen_psicotecnico_iniciar');
@@ -290,6 +405,15 @@ class ExamenPsicotecnicoController extends AbstractController
 
         $id = (int) $datos['ids'][$numero - 1];
         $ejercicio = $this->ejercicios->find($id);
+        if (!$ejercicio instanceof EjercicioPsicotecnico) {
+            $this->addFlash('error', 'No se encontró el ejercicio de esta pregunta.');
+
+            return $this->redirectToRoute(
+                (int) ($datos['examen_semanal_id'] ?? 0) > 0
+                    ? 'app_examen_semanal_alumno_index'
+                    : 'app_examen_psicotecnico_iniciar'
+            );
+        }
         $bloqueada = $this->estaBloqueada($datos, $id);
         $mapa = [];
         if ($modoEstudio) {
@@ -330,6 +454,11 @@ class ExamenPsicotecnicoController extends AbstractController
     public function eliminar(ExamenPsicotecnico $examen, Request $request): Response
     {
         $this->comprobarAcceso($examen);
+        if ($examen->getExamenSemanal() instanceof ExamenSemanal) {
+            $this->addFlash('error', 'Este resultado pertenece a un examen semanal y no se puede borrar: si se borra, el examen volvería a estar disponible.');
+
+            return $this->redirectToRoute('app_examen_psicotecnico_historial');
+        }
         if (!$this->isCsrfTokenValid('delete_examen_psico_'.$examen->getId(), $request->getPayload()->getString('_token'))) {
             $this->addFlash('error', 'La sesión del formulario ha caducado. Vuelve a intentarlo.');
 
@@ -436,6 +565,22 @@ class ExamenPsicotecnicoController extends AbstractController
         $examen->setEnBlanco($enBlanco);
         $examen->setRespuestas($respuestas);
         $examen->setPreguntasIds($ids);
+        $semanalId = (int) ($datos['examen_semanal_id'] ?? 0);
+        if ($semanalId > 0) {
+            $semanal = $this->entityManager->find(ExamenSemanal::class, $semanalId);
+            if ($semanal instanceof ExamenSemanal) {
+                $yaHecho = $this->examenes->findOneBy(['usuario' => $this->usuario(), 'examenSemanal' => $semanal]);
+                if ($yaHecho instanceof ExamenPsicotecnico) {
+                    $this->eliminarBorradorDe($datos);
+                    $this->entityManager->flush();
+                    $session->remove(self::SESION);
+                    $this->addFlash('error', 'Ya has realizado este examen semanal.');
+
+                    return $this->redirectToRoute('app_examen_psicotecnico_resultado', ['id' => $yaHecho->getId()]);
+                }
+                $examen->setExamenSemanal($semanal);
+            }
+        }
 
         $this->entityManager->persist($examen);
         $this->eliminarBorradorDe($datos);
@@ -550,6 +695,7 @@ class ExamenPsicotecnicoController extends AbstractController
         return $this->entityManager->getRepository(ExamenBorrador::class)->createQueryBuilder('b')
             ->andWhere('b.usuario = :usuario')
             ->andWhere('b.tipoExamen = :tipo')
+            ->andWhere('b.examenSemanal IS NULL')
             ->setParameter('usuario', $this->usuario())
             ->setParameter('tipo', self::TIPO_BORRADOR)
             ->orderBy('b.fechaActualizacion', 'DESC')
@@ -596,6 +742,13 @@ class ExamenPsicotecnicoController extends AbstractController
             'solo_falladas' => !empty($datos['solo_falladas']),
             'bloqueadas' => array_values(array_map('intval', is_array($datos['bloqueadas'] ?? null) ? $datos['bloqueadas'] : [])),
         ]);
+        $semanalId = (int) ($datos['examen_semanal_id'] ?? 0);
+        if ($semanalId > 0) {
+            $semanal = $this->entityManager->find(ExamenSemanal::class, $semanalId);
+            if ($semanal instanceof ExamenSemanal) {
+                $borrador->setExamenSemanal($semanal);
+            }
+        }
         $borrador->setPreguntasIds(array_map('intval', is_array($datos['ids'] ?? null) ? $datos['ids'] : []));
         $borrador->setRespuestas(is_array($datos['respuestas'] ?? null) ? $datos['respuestas'] : []);
         $borrador->setPreguntaActual(max(1, (int) ($datos['pregunta_actual'] ?? 1)));

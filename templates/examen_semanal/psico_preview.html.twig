@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Previsualizar examen psicotécnico{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'examen_psicotecnico/_estilos.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="card card-fija">
+    <div class="card-header">
+        <h1>Previsualizar examen psicotécnico</h1>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-secondary">
+            <ul class="mb-0">
+                <li><strong>Nombre:</strong> {{ datos.nombre }}</li>
+                <li><strong>Apertura:</strong> {{ datos.fechaApertura }}</li>
+                <li><strong>Cierre:</strong> {{ datos.fechaCierre }}</li>
+                <li><strong>Ejercicios:</strong> {{ ejercicios|length }}</li>
+                {% if resumen is not empty %}
+                    <li>
+                        <strong>Por tipo:</strong>
+                        {% for clave, cantidad in resumen %}
+                            {{ tipos[clave]|default(clave) }} ({{ cantidad }}){% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    </li>
+                {% endif %}
+                <li>Guardar borrador no lo publica: los alumnos no lo ven. Publicar deja los ejercicios solo en este examen.</li>
+            </ul>
+        </div>
+
+        {% if errores is not empty %}
+            <div class="alert alert-warning">
+                <strong>Hay que corregir esto antes de publicar:</strong>
+                <ul class="mb-0 mt-2">
+                    {% for error in errores %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {% if origen == 'banco' %}
+            {% for ejercicio in ejercicios %}
+                <article class="mb-3" style="border: 1px solid #e4d8f5; border-radius: 10px; padding: 0.8rem 1rem;">
+                    <strong>{{ ejercicio.numero }}. {{ tipos[ejercicio.tipo]|default(ejercicio.tipo) }}</strong>
+                    <p class="mb-2">{{ ejercicio.enunciado }}</p>
+                    {% if ejercicio.figura %}
+                        <div class="psico-figura">{{ ejercicio.figura|raw }}</div>
+                    {% endif %}
+                    <ul class="mb-0">
+                        {% for letra in ['A', 'B', 'C', 'D'] %}
+                            {% set texto = attribute(ejercicio, 'opcion' ~ letra) %}
+                            <li{% if ejercicio.respuestaCorrecta == letra %} style="color: #1e8449; font-weight: 700;"{% endif %}>{{ letra }}) {{ texto }}</li>
+                        {% endfor %}
+                    </ul>
+                </article>
+            {% else %}
+                <p>No hay ejercicios válidos para mostrar.</p>
+            {% endfor %}
+
+            <form method="post" action="{{ path('app_examen_semanal_psico_guardar') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('examen_semanal_psico') }}">
+                <button type="submit" name="accion" value="borrador" class="btn btn-secondary">Guardar borrador</button>
+                {% if puedePublicar %}
+                    <button type="submit" name="accion" value="publicar" class="btn btn-success">Publicar examen con {{ ejercicios|length }} ejercicios</button>
+                {% endif %}
+                <a href="{{ path('app_examen_semanal_psico_banco') }}" class="btn btn-secondary">Cambiar la selección</a>
+            </form>
+        {% else %}
+            <form method="post" action="{{ path('app_examen_semanal_psico_guardar') }}" data-turbo="false">
+                <input type="hidden" name="_token" value="{{ csrf_token('examen_semanal_psico') }}">
+                <div
+                    id="ejercicios-preview-root"
+                    class="preguntas-preview-root"
+                    data-tipos="{{ tipos|json_encode|e('html_attr') }}"
+                    data-tipo-defecto=""
+                    data-omitidas="{{ errores|json_encode|e('html_attr') }}"
+                >
+                    <p class="pregunta-preview-resumen" data-preview="resumen">
+                        {% if ejercicios is not empty %}
+                            {{ ejercicios|length }} ejercicio{{ ejercicios|length == 1 ? '' : 's' }}. La opción en verde es la correcta.
+                        {% endif %}
+                    </p>
+                    <div class="pregunta-preview-indice" data-preview="indice"></div>
+                    <div class="pregunta-preview-lista" data-preview="lista"></div>
+                    <textarea name="bloque" class="preguntas-preview-fuente" hidden spellcheck="false">{{ bloque }}</textarea>
+                </div>
+                <p class="pregunta-preview-ayuda">Así queda cada ejercicio. Pulsa Editar en el que quieras cambiar y Listo para volver a verlo. Eliminar lo quita del examen. La figura se muestra tal como la verá el alumno. Si cambias los datos del examen o subes otro PDF, guarda antes el borrador: si no, se pierden las ediciones de esta pantalla.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="submit" name="accion" value="borrador" class="btn btn-secondary">Guardar borrador</button>
+                    {% if puedePublicar %}
+                        <button type="submit" name="accion" value="publicar" class="btn btn-success">Publicar examen con {{ ejercicios|length }} ejercicios</button>
+                    {% else %}
+                        <button type="submit" name="accion" value="publicar" class="btn btn-primary">Comprobar de nuevo</button>
+                    {% endif %}
+                    <a href="{{ path('app_examen_semanal_psico_pdf') }}" class="btn btn-secondary">Cambiar datos o subir otro PDF</a>
+                </div>
+            </form>
+            <script src="{{ asset('ejercicio_psico_preview.js') }}"></script>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

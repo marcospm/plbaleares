@@ -452,6 +452,9 @@ class ExamenSemanalController extends AbstractController
         if ($tipo === 'municipal') {
             return $this->redirectToRoute('app_pregunta_municipal_continuar_borrador_examen', ['id' => $examenSemanal->getId()]);
         }
+        if ($tipo === 'psicotecnico' || $examenSemanal->isPsicotecnico()) {
+            return $this->redirectToRoute('app_examen_semanal_psico_continuar', ['id' => $examenSemanal->getId()]);
+        }
 
         return $this->redirectToRoute('app_pregunta_continuar_borrador_examen', ['id' => $examenSemanal->getId()]);
     }
@@ -1098,7 +1101,7 @@ class ExamenSemanalController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_examen_semanal_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'app_examen_semanal_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     public function edit(Request $request, ExamenSemanal $examenSemanal): Response
     {
         $form = $this->createForm(ExamenSemanalType::class, $examenSemanal, [
@@ -1228,7 +1231,7 @@ class ExamenSemanalController extends AbstractController
         return $this->volverAEditarPreguntas($examenSemanal);
     }
 
-    #[Route('/{id}', name: 'app_examen_semanal_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'app_examen_semanal_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function delete(Request $request, ExamenSemanal $examenSemanal): Response
     {
         if ($this->isCsrfTokenValid('delete'.$examenSemanal->getId(), $request->getPayload()->getString('_token'))) {
@@ -1237,8 +1240,18 @@ class ExamenSemanalController extends AbstractController
                 $this->addFlash('error', 'No se puede eliminar el examen semanal porque tiene exámenes realizados por alumnos asociados. Elimina primero los exámenes relacionados.');
                 return $this->redirectToRoute('app_examen_semanal_index', [], Response::HTTP_SEE_OTHER);
             }
+            $psicotecnicosHechos = (int) $this->entityManager->getRepository(\App\Entity\ExamenPsicotecnico::class)->count(['examenSemanal' => $examenSemanal]);
+            if ($psicotecnicosHechos > 0) {
+                $this->addFlash('error', 'No se puede eliminar el examen semanal porque hay alumnos que ya lo han realizado.');
+
+                return $this->redirectToRoute('app_examen_semanal_index', [], Response::HTTP_SEE_OTHER);
+            }
 
             try {
+                $this->liberarEjerciciosPsicotecnico($examenSemanal);
+                foreach ($this->entityManager->getRepository(\App\Entity\ExamenBorrador::class)->findBy(['examenSemanal' => $examenSemanal]) as $borradorAlumno) {
+                    $this->entityManager->remove($borradorAlumno);
+                }
                 $this->entityManager->remove($examenSemanal);
                 $this->entityManager->flush();
                 
@@ -1255,13 +1268,34 @@ class ExamenSemanalController extends AbstractController
         return $this->redirectToRoute('app_examen_semanal_index', [], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/{id}/pdf', name: 'app_examen_semanal_pdf', methods: ['GET'])]
+    private function liberarEjerciciosPsicotecnico(ExamenSemanal $examen): void
+    {
+        if (!$examen->isPsicotecnico()) {
+            return;
+        }
+
+        $origen = (string) (($examen->getBorradorMeta() ?? [])['origen'] ?? '');
+        $repositorio = $this->entityManager->getRepository(\App\Entity\EjercicioPsicotecnico::class);
+        foreach ($examen->getEjerciciosIds() as $id) {
+            $ejercicio = $repositorio->find($id);
+            if (!$ejercicio instanceof \App\Entity\EjercicioPsicotecnico) {
+                continue;
+            }
+            if ($origen === 'banco') {
+                $ejercicio->setActivo(true);
+            } elseif (!$ejercicio->isActivo()) {
+                $this->entityManager->remove($ejercicio);
+            }
+        }
+    }
+
+    #[Route('/{id}/pdf', name: 'app_examen_semanal_pdf', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function generarPdf(ExamenSemanal $examenSemanal): Response
     {
         return $this->responderVistaImprimible($examenSemanal, false);
     }
 
-    #[Route('/{id}/pdf-respuestas', name: 'app_examen_semanal_pdf_respuestas', methods: ['GET'])]
+    #[Route('/{id}/pdf-respuestas', name: 'app_examen_semanal_pdf_respuestas', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function generarPdfRespuestas(ExamenSemanal $examenSemanal): Response
     {
         return $this->responderVistaImprimible($examenSemanal, true);
@@ -1294,7 +1328,7 @@ class ExamenSemanalController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/agregar-pregunta', name: 'app_examen_semanal_agregar_pregunta', methods: ['POST'])]
+    #[Route('/{id}/agregar-pregunta', name: 'app_examen_semanal_agregar_pregunta', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function agregarPregunta(ExamenSemanal $examenSemanal, Request $request): JsonResponse
     {
         if ($examenSemanal->getModoCreacion() !== 'preguntas_especificas') {
@@ -1387,7 +1421,7 @@ class ExamenSemanalController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/eliminar-pregunta/{preguntaId}', name: 'app_examen_semanal_eliminar_pregunta', methods: ['DELETE'])]
+    #[Route('/{id}/eliminar-pregunta/{preguntaId}', name: 'app_examen_semanal_eliminar_pregunta', methods: ['DELETE'], requirements: ['id' => '\d+', 'preguntaId' => '\d+'])]
     public function eliminarPregunta(ExamenSemanal $examenSemanal, int $preguntaId, Request $request): JsonResponse
     {
         if ($examenSemanal->getModoCreacion() !== 'preguntas_especificas') {
@@ -1419,7 +1453,7 @@ class ExamenSemanalController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/finalizar', name: 'app_examen_semanal_finalizar', methods: ['POST'])]
+    #[Route('/{id}/finalizar', name: 'app_examen_semanal_finalizar', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function finalizarCreacion(ExamenSemanal $examenSemanal, Request $request): JsonResponse
     {
         if ($examenSemanal->getModoCreacion() !== 'preguntas_especificas') {

@@ -8,7 +8,7 @@
         <h1>Exámenes Semanales</h1>
     </div>
     <div class="card-body">
-        {% set totalDisponibles = examenesGenerales|length + examenesMunicipales|length + examenesConvocatorias|length %}
+        {% set totalDisponibles = examenesGenerales|length + examenesMunicipales|length + examenesConvocatorias|length + examenesPsicotecnico|default([])|length %}
         
         {% if totalDisponibles > 0 %}
             {% if examenesGenerales|length > 0 %}
@@ -71,6 +71,34 @@
                                         {% endif %}
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if examenesPsicotecnico|default([])|length > 0 %}
+                <h2 style="margin-top: 1.5rem; margin-bottom: 1rem; color: #4e2d91; font-size: 1.5rem;">🧠 Exámenes psicotécnicos</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                    {% for examen in examenesPsicotecnico %}
+                        <div class="card" style="border-left: 6px solid #6f42c1; background: linear-gradient(135deg, #f6f0ff 0%, #ffffff 100%);">
+                            <div class="card-body">
+                                <span class="badge" style="background-color: #6f42c1;">PSICOTÉCNICO</span>
+                                <h3 style="color: #4e2d91;">{{ examen.nombre }}</h3>
+                                {% if examen.descripcion %}
+                                    <p style="color: #666;">{{ examen.descripcion }}</p>
+                                {% endif %}
+                                <p><strong>Dificultad:</strong> {{ examen.dificultadLabel }}</p>
+                                <p><strong>Ejercicios:</strong> {{ examen.numeroPreguntas }}</p>
+                                <p><strong>Apertura:</strong> {{ examen.fechaApertura|date('d/m/Y H:i') }}</p>
+                                <p><strong>Cierre:</strong> {{ examen.fechaCierre|date('d/m/Y H:i') }}</p>
+                                {% if examen.estaDisponible() %}
+                                    <a href="{{ path('app_examen_semanal_alumno_realizar', {'id': examen.id}) }}" class="btn btn-success" style="width: 100%;">{{ borradoresSemanales[examen.id] is defined ? 'Continuar examen' : 'Realizar examen' }}</a>
+                                {% elseif examen.estaPendiente() %}
+                                    <span class="badge" style="background-color: #ffc107;">Pendiente</span>
+                                {% else %}
+                                    <span class="badge" style="background-color: #6c757d;">Cerrado</span>
+                                {% endif %}
                             </div>
                         </div>
                     {% endfor %}

@@ -46,6 +46,9 @@ class Pregunta
     #[ORM\Column(type: 'boolean', options: ['default' => true])]
     private bool $activo = true;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $reservadaExamen = false;
+
     #[ORM\ManyToOne(inversedBy: 'preguntas')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Tema $tema = null;
@@ -226,6 +229,18 @@ class Pregunta
     public function setActivo(bool $activo): static
     {
         $this->activo = $activo;
+
+        return $this;
+    }
+
+    public function isReservadaExamen(): bool
+    {
+        return $this->reservadaExamen;
+    }
+
+    public function setReservadaExamen(bool $reservadaExamen): static
+    {
+        $this->reservadaExamen = $reservadaExamen;
 
         return $this;
     }

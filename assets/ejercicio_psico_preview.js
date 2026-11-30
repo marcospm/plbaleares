@@ -376,17 +376,18 @@
             if (!form) {
                 return;
             }
-            var boton = form.querySelector('button[type="submit"]');
+            var boton = form.querySelector('button[name="accion"][value="publicar"]') || form.querySelector('button[type="submit"]');
             if (!boton) {
                 return;
             }
+            var esExamen = boton.getAttribute('name') === 'accion';
             var total = ejerciciosValidos().length;
             var pendientes = piezas.some(function (pieza) {
                 return pieza.tipo === 'ejercicio' && avisosDe(pieza).length > 0;
             });
             if (total > 0 && !pendientes) {
                 boton.className = 'btn btn-success';
-                boton.textContent = 'Publicar ' + total + (total === 1 ? ' ejercicio' : ' ejercicios');
+                boton.textContent = (esExamen ? 'Publicar examen con ' : 'Publicar ') + total + (total === 1 ? ' ejercicio' : ' ejercicios');
             } else {
                 boton.className = 'btn btn-primary';
                 boton.textContent = 'Comprobar de nuevo';

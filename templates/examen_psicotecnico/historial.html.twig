@@ -44,10 +44,14 @@
                                 <td>
                                     <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
                                         <a href="{{ path('app_examen_psicotecnico_resultado', {id: examen.id}) }}" class="btn btn-primary btn-sm">Ver</a>
+                                        {% if examen.examenSemanal %}
+                                            <span class="badge bg-secondary">Examen semanal</span>
+                                        {% else %}
                                         <form method="post" action="{{ path('app_examen_psicotecnico_eliminar', {id: examen.id}) }}" onsubmit="return confirm('¿Eliminar este test del historial?');">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete_examen_psico_' ~ examen.id) }}">
                                             <button class="btn btn-danger btn-sm">Eliminar</button>
                                         </form>
+                                        {% endif %}
                                     </div>
                                 </td>
                             </tr>

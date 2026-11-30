@@ -87,6 +87,17 @@ class ExamenSemanal
     #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $borradorMeta = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $psicotecnico = false;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?DificultadPsicotecnico $dificultadPsicotecnico = null;
+
+    /** @var list<int>|null */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $ejerciciosIds = null;
+
     public function __construct()
     {
         $this->temas = new ArrayCollection();
@@ -301,12 +312,63 @@ class ExamenSemanal
 
     public function getDificultadLabel(): string
     {
+        if ($this->isPsicotecnico()) {
+            $nivel = $this->getDificultadPsicotecnico();
+            if ($nivel !== null) {
+                return (string) $nivel->getNombre();
+            }
+        }
+
         return match($this->dificultad) {
             'facil' => 'Fácil',
             'moderada' => 'Moderada',
             'dificil' => 'Difícil',
             default => $this->dificultad ?? '',
         };
+    }
+
+    public function isPsicotecnico(): bool
+    {
+        return isset($this->psicotecnico) && $this->psicotecnico;
+    }
+
+    public function setPsicotecnico(bool $psicotecnico): static
+    {
+        $this->psicotecnico = $psicotecnico;
+
+        return $this;
+    }
+
+    public function getDificultadPsicotecnico(): ?DificultadPsicotecnico
+    {
+        return isset($this->dificultadPsicotecnico) ? $this->dificultadPsicotecnico : null;
+    }
+
+    public function setDificultadPsicotecnico(?DificultadPsicotecnico $dificultadPsicotecnico): static
+    {
+        $this->dificultadPsicotecnico = $dificultadPsicotecnico;
+
+        return $this;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getEjerciciosIds(): array
+    {
+        $ids = isset($this->ejerciciosIds) ? $this->ejerciciosIds : null;
+
+        return array_values(array_map(static fn ($id): int => (int) $id, $ids ?? []));
+    }
+
+    /**
+     * @param list<int> $ejerciciosIds
+     */
+    public function setEjerciciosIds(array $ejerciciosIds): static
+    {
+        $this->ejerciciosIds = array_values(array_map(static fn ($id): int => (int) $id, $ejerciciosIds));
+
+        return $this;
     }
 
     public function estaDisponible(): bool

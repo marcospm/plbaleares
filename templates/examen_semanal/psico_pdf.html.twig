@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Examen semanal psicotécnico desde PDF{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header">
+        <h1>Examen semanal psicotécnico desde un PDF</h1>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            Sube el simulacro en PDF, igual que al crear los ejercicios del banco. Se leen las preguntas, las opciones, la solución y los dibujos, y los ves en la previsualización. El borrador no publica el examen. Al publicarlo, esos ejercicios quedan solo en este examen y no entran en los tests normales. La memoria visual no se importa.
+        </div>
+        {% if dificultades is empty %}
+            <p>Antes hace falta un nivel de dificultad activo.</p>
+            <a href="{{ path('app_dificultad_psicotecnico_new') }}" class="btn btn-primary">Crear un nivel</a>
+        {% else %}
+            <form method="post" action="{{ path('app_examen_semanal_psico_pdf') }}" enctype="multipart/form-data" data-turbo="false">
+                <input type="hidden" name="_token" value="{{ csrf_token('examen_semanal_psico_pdf') }}">
+                {% include 'examen_semanal/_pegar_datos.html.twig' with {datosExamen: datos} %}
+                <div class="mb-3">
+                    <label class="form-label" for="psico-dificultad">Dificultad de todos los ejercicios</label>
+                    <select class="form-control" name="dificultadId" id="psico-dificultad" required>
+                        {% for dificultad in dificultades %}
+                            <option value="{{ dificultad.id }}"{% if datos.dificultadId|default(0) == dificultad.id %} selected{% endif %}>{{ dificultad.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="psico-pdf">PDF del simulacro{% if pdfObligatorio %} <span class="text-danger">*</span>{% endif %}</label>
+                    <input class="form-control" id="psico-pdf" type="file" name="pdf" accept="application/pdf,.pdf"{% if pdfObligatorio %} required{% endif %}>
+                    <small class="text-muted">Tiene que ser un simulacro con la hoja de soluciones al final. Máximo 40 MB.{% if not pdfObligatorio %} Si ya hay un PDF leído, puedes dejar este campo vacío y solo cambiar los datos del examen.{% endif %}</small>
+                </div>
+                <button type="submit" class="btn btn-primary">Leer y previsualizar</button>
+                <a href="{{ path('app_examen_semanal_new') }}" class="btn btn-secondary">Cancelar</a>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -840,6 +840,21 @@ class PreguntaController extends AbstractController
         $examenCreado = null;
         $batchSize = 100; // Procesar en lotes de 100 para mejor performance
 
+        if ($origenPegado === 'pegar_examen') {
+            $idsExistentes = [];
+            foreach ($preguntas as $preguntaData) {
+                if (!empty($preguntaData['id'])) {
+                    $idsExistentes[] = (int) $preguntaData['id'];
+                }
+            }
+            $yaRespondidas = $entityManager->getRepository(\App\Entity\Examen::class)->idsConRespuesta($idsExistentes);
+            if ($yaRespondidas !== []) {
+                $this->addFlash('error', 'No se publica: hay preguntas que algún alumno ya ha respondido. Guárdalo como borrador o genera preguntas nuevas.');
+
+                return $this->redirectToRoute($this->rutaOrigenPreguntas($request));
+            }
+        }
+
         // Usar transacción para asegurar atomicidad
         $connection = $entityManager->getConnection();
         $connection->beginTransaction();
@@ -905,9 +920,12 @@ class PreguntaController extends AbstractController
                         continue;
                     }
                     $pregunta->setArticulo($articuloPregunta);
-                    
-                    // Solo establecer activo si es nueva pregunta
+
                     if (!$esActualizacion) {
+                        $pregunta->setActivo(true);
+                    }
+                    if ($origenPegado === 'pegar_examen') {
+                        $pregunta->setReservadaExamen(true);
                         $pregunta->setActivo(true);
                     }
 
