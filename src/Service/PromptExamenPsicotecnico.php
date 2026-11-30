@@ -384,7 +384,7 @@ LAMINA;
         }
 
         $pasos = [
-            "1. Portada: bloque azul marino #312d45 con el logo adjunto en blanco (la gorra\n   en blanco con sus detalles en azul marino), título «Simulacro psicotécnico»\n   y subtítulo «PRUEBA APTITUDINAL · POLICÍA LOCAL». Debajo del subtítulo,\n   las instrucciones: {$tiempo}, puntuación +3 por acierto,\n   −1 por fallo, 0 en blanco, máximo {$maximo}. Añade una tabla con {$aptitudes}\n   y su rango de preguntas.",
+            "1. Portada: bloque azul marino #312d45 con el logo adjunto en blanco (la gorra\n   en blanco con sus detalles en azul marino), título «Simulacro psicotécnico»\n   y subtítulo «PRUEBA APTITUDINAL · POLICÍA LOCAL». Debajo del subtítulo,\n   las instrucciones: {$tiempo}, puntuación +3 por acierto,\n   −1 por fallo, 0 en blanco, máximo {$maximo}. Añade una tabla con {$aptitudes}\n   y su rango de preguntas. Cada aptitud se escribe «Preguntas N–M», también si solo hay una («Preguntas 3–3»).",
         ];
         $numero = 2;
         if (in_array('memoria', $claves, true)) {
@@ -393,7 +393,7 @@ LAMINA;
         }
         $pasos[] = "{$numero}. Preguntas, agrupadas por aptitud.";
         ++$numero;
-        $pasos[] = "{$numero}. Soluciones: número, letra correcta y explicación breve de cada pregunta.";
+        $pasos[] = "{$numero}. Soluciones: número, letra correcta y explicación breve de cada pregunta.\n   La hoja empieza con una línea que dice exactamente SOLUCIONES, sin estrella y sin separar las letras.\n   Debajo, una solución por pregunta y nada más: «1. B — explicación». La letra es A, B, C o D.\n   No pongas el nombre de la aptitud entre las soluciones.";
 
         $lista = implode("\n", $pasos);
 

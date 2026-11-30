@@ -20,6 +20,9 @@ class PromptExamenPsicotecnicoTest extends TestCase
         self::assertStringContainsString('máximo 252', $prompt);
         self::assertStringContainsString('uno o dos pasos', $prompt);
         self::assertStringContainsString('Soluciones: número, letra correcta', $prompt);
+        self::assertStringContainsString('exactamente SOLUCIONES', $prompt);
+        self::assertStringContainsString('1. B — explicación', $prompt);
+        self::assertStringContainsString('Preguntas 3–3', $prompt);
         self::assertStringContainsString('Simulacro_psicotecnico_Bispol', $prompt);
         self::assertStringContainsString('No copies sus preguntas ni el tipo de ejercicio', $prompt);
         self::assertStringContainsString('No uses el tipo de lámina del PDF de ejemplo', $prompt);

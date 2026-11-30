@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 
-import fitz
+import pymupdf as fitz
 
 
 def sin_acentos(texto):
@@ -25,13 +25,13 @@ def leer_categorias(texto_portada):
         "atencion": "atencion",
     }
     patron = re.compile(
-        r"(memoria visual|razonamiento verbal|razonamiento numerico|razonamiento abstracto|razonamiento espacial|atencion)\s+preguntas\s+(\d+)\s*[-–—]\s*(\d+)",
+        r"(memoria visual|razonamiento verbal|razonamiento numerico|razonamiento abstracto|razonamiento espacial|atencion)\s+preguntas?\s+(\d+)(?:\s*[-–—]\s*(\d+))?",
         re.I,
     )
     tramos = []
     for coincidencia in patron.finditer(plano):
         inicio = int(coincidencia.group(2))
-        fin = int(coincidencia.group(3))
+        fin = int(coincidencia.group(3) or coincidencia.group(2))
         if 1 <= inicio <= fin <= 200:
             tramos.append((claves[coincidencia.group(1).lower()], inicio, fin))
     return tramos
@@ -152,6 +152,19 @@ def leer_preguntas(texto):
                 preguntas[actual]["enunciado"].append(s)
         indice += 1
     return preguntas
+
+
+def es_titulo_soluciones(linea):
+    """«SOLUCIONES» o «★S O LU C I O N E S»: el título con las letras sueltas también vale."""
+    compacta = re.sub(r"[^A-Za-z]", "", sin_acentos(linea))
+    return compacta.upper() == "SOLUCIONES"
+
+
+def indice_soluciones(texto):
+    for coincidencia in re.finditer(r"(?m)^[^\n]*", texto):
+        if es_titulo_soluciones(coincidencia.group(0)):
+            return coincidencia.start()
+    return -1
 
 
 def leer_soluciones(texto):
@@ -288,7 +301,7 @@ def posiciones(doc):
     encontradas = {}
     for indice, pagina in enumerate(doc):
         texto_pagina = pagina.get_text("text")
-        if "LÁMINA DE MEMORIA" in texto_pagina or "SOLUCIONES" in texto_pagina:
+        if "LÁMINA DE MEMORIA" in texto_pagina or any(es_titulo_soluciones(linea) for linea in texto_pagina.splitlines()):
             continue
         for bloque in pagina.get_text("dict")["blocks"]:
             if bloque.get("type") != 0:
@@ -417,9 +430,7 @@ def main():
         partes.append(f"\n\n===== PAGE {indice + 1} =====\n")
         partes.append(pagina.get_text("text"))
     texto = "".join(partes)
-    marca = texto.find("★S O L U C I O N E S")
-    if marca < 0:
-        marca = texto.find("SOLUCIONES")
+    marca = indice_soluciones(texto)
     if marca < 0:
         print(json.dumps({"error": "El PDF no trae la hoja de soluciones."}))
         return 1
