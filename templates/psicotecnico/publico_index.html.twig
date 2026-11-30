@@ -24,7 +24,7 @@
 
     <form method="get" action="{{ path('app_psicotecnico_publico_index') }}">
         <div class="psico-panel">
-            <div class="psico-filtros">
+            <div class="psico-filtros{% if esAlumno %} psico-filtros-estado{% endif %}">
                 <div class="form-group">
                     <label class="form-label" for="psico-alumno-buscar">Buscar</label>
                     <input id="psico-alumno-buscar" type="text" name="search" value="{{ search }}" class="form-control" placeholder="Nombre del archivo">
@@ -47,6 +47,16 @@
                         {% endfor %}
                     </select>
                 </div>
+                {% if esAlumno %}
+                    <div class="form-group">
+                        <label class="form-label" for="psico-alumno-estado">Estado</label>
+                        <select id="psico-alumno-estado" name="estado" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="pendiente" {% if estado == 'pendiente' %}selected{% endif %}>Pendientes</option>
+                            <option value="realizado" {% if estado == 'realizado' %}selected{% endif %}>Realizados</option>
+                        </select>
+                    </div>
+                {% endif %}
                 <div class="psico-filtros-botones">
                     <button type="submit" class="btn btn-primary">Filtrar</button>
                     <a href="{{ path('app_psicotecnico_publico_index') }}" class="btn btn-secondary">Limpiar</a>
@@ -56,20 +66,29 @@
     </form>
 
     {% if categorias|length > 0 %}
+        {% set filtrosChips = {search: search, dificultad: dificultadId} %}
+        {% if esAlumno and estado %}
+            {% set filtrosChips = filtrosChips|merge({estado: estado}) %}
+        {% endif %}
         <div class="psico-chips">
-            <a href="{{ path('app_psicotecnico_publico_index', {search: search, dificultad: dificultadId}) }}" class="psico-chip {% if not categoriaId %}is-active{% endif %}">Todas</a>
+            <a href="{{ path('app_psicotecnico_publico_index', filtrosChips) }}" class="psico-chip {% if not categoriaId %}is-active{% endif %}">Todas</a>
             {% for categoria in categorias %}
-                <a href="{{ path('app_psicotecnico_publico_index', {categoria: categoria.id, search: search, dificultad: dificultadId}) }}" class="psico-chip {% if categoriaId == categoria.id %}is-active{% endif %}">{{ categoria.nombre }}</a>
+                <a href="{{ path('app_psicotecnico_publico_index', filtrosChips|merge({categoria: categoria.id})) }}" class="psico-chip {% if categoriaId == categoria.id %}is-active{% endif %}">{{ categoria.nombre }}</a>
             {% endfor %}
         </div>
     {% endif %}
 
-    {% if grupos|length > 0 %}
+    {% if esAlumno %}
+        <p class="psico-resumen">{{ hechas }} {{ hechas == 1 ? 'realizada' : 'realizadas' }} · {{ pendientes }} {{ pendientes == 1 ? 'pendiente' : 'pendientes' }}</p>
+    {% elseif grupos|length > 0 %}
         <p class="psico-resumen">{{ grupos|length }} {{ grupos|length == 1 ? 'publicación' : 'publicaciones' }}</p>
+    {% endif %}
+
+    {% if grupos|length > 0 %}
         <div class="psico-lista">
             {% for grupo in grupos %}
                 {% set principal = grupo.archivos|first %}
-                <article class="psico-card">
+                <article class="psico-card{% if esAlumno and grupo.realizado %} is-hecho{% endif %}">
                     <div class="psico-card-info">
                         <div class="psico-card-top">
                             <h2>{{ grupo.nombre }}</h2>
@@ -81,6 +100,9 @@
                             <p class="psico-desc">{{ grupo.descripcion }}</p>
                         {% endif %}
                         <div class="psico-badges">
+                            {% if esAlumno %}
+                                <span class="psico-badge {{ grupo.realizado ? 'psico-badge-hecho' : 'psico-badge-pendiente' }}">{{ grupo.realizado ? 'Realizado' : 'Pendiente' }}</span>
+                            {% endif %}
                             {% for categoria in principal.categorias %}
                                 {% if categoria.activo %}
                                     <span class="psico-badge">{{ categoria.nombre }}</span>
@@ -95,13 +117,40 @@
                         {% for archivo in grupo.archivos %}
                             {{ psico.enlace(archivo, true) }}
                         {% endfor %}
+                        {% if esAlumno %}
+                            <form method="post" action="{{ path('app_psicotecnico_publico_realizado', {id: principal.id}) }}" class="psico-form-realizado">
+                                <input type="hidden" name="_token" value="{{ csrf_token('realizar_psico' ~ principal.id) }}">
+                                {% if search %}
+                                    <input type="hidden" name="search" value="{{ search }}">
+                                {% endif %}
+                                {% if categoriaId %}
+                                    <input type="hidden" name="categoria" value="{{ categoriaId }}">
+                                {% endif %}
+                                {% if dificultadId %}
+                                    <input type="hidden" name="dificultad" value="{{ dificultadId }}">
+                                {% endif %}
+                                {% if estado %}
+                                    <input type="hidden" name="estado" value="{{ estado }}">
+                                {% endif %}
+                                <button type="submit" class="psico-realizado{% if grupo.realizado %} is-hecho{% endif %}" aria-pressed="{{ grupo.realizado ? 'true' : 'false' }}">
+                                    <span class="psico-realizado-caja" aria-hidden="true"></span>
+                                    <span>{{ grupo.realizado ? 'Quitar realizado' : 'Marcar como realizado' }}</span>
+                                </button>
+                            </form>
+                        {% endif %}
                     </div>
                 </article>
             {% endfor %}
         </div>
     {% else %}
         <div class="psico-vacio">
-            <p>Todavía no hay archivos de psicotécnicos en esta categoría.</p>
+            {% if esAlumno and estado == 'realizado' %}
+                <p>Todavía no has marcado ningún psicotécnico como realizado.</p>
+            {% elseif esAlumno and estado == 'pendiente' %}
+                <p>No te queda ningún psicotécnico pendiente con estos filtros.</p>
+            {% else %}
+                <p>Todavía no hay archivos de psicotécnicos en esta categoría.</p>
+            {% endif %}
         </div>
     {% endif %}
 </div>

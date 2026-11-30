@@ -425,8 +425,7 @@ class ArchivoPsicotecnicoController extends AbstractController
 
         $extension = strtolower($subido->getClientOriginalExtension());
         $anterior = $archivo->getRutaArchivo();
-        $original = pathinfo($subido->getClientOriginalName(), PATHINFO_FILENAME);
-        $nombre = $slugger->slug($original)->lower() . '-' . uniqid() . '.' . $extension;
+        $nombre = $this->nombreEnDisco((string) ($archivo->getNombre() ?? ''), $extension, $slugger, $anterior);
         $directorio = $this->directorioArchivos();
         if (!is_dir($directorio) && !@mkdir($directorio, 0755, true) && !is_dir($directorio)) {
             return 'No se pudo crear la carpeta de archivos.';
@@ -438,14 +437,39 @@ class ArchivoPsicotecnicoController extends AbstractController
             return 'Error al guardar el archivo.';
         }
 
-        if ($anterior) {
+        $nuevaRuta = '/' . self::CARPETA . '/' . $nombre;
+        if ($anterior !== null && $anterior !== $nuevaRuta) {
             $this->borrarRuta($anterior);
         }
 
-        $archivo->setRutaArchivo('/' . self::CARPETA . '/' . $nombre);
+        $archivo->setRutaArchivo($nuevaRuta);
         $archivo->setNombreArchivoOriginal($subido->getClientOriginalName());
 
         return null;
+    }
+
+    private function nombreEnDisco(string $titulo, string $extension, SluggerInterface $slugger, ?string $rutaActual = null): string
+    {
+        $base = trim($slugger->slug($titulo)->lower()->toString(), '-');
+        if ($base === '') {
+            $base = 'archivo';
+        }
+        if (strlen($base) > 80) {
+            $base = rtrim(substr($base, 0, 80), '-');
+        }
+
+        $actual = ($rutaActual !== null && $rutaActual !== '') ? basename($rutaActual) : null;
+        $directorio = $this->directorioArchivos();
+        for ($n = 1; $n < 1000; ++$n) {
+            $candidato = $n === 1
+                ? $base . '.' . $extension
+                : $base . '-' . $n . '.' . $extension;
+            if (!is_file($directorio . '/' . $candidato) || $candidato === $actual) {
+                return $candidato;
+            }
+        }
+
+        return $base . '-' . bin2hex(random_bytes(4)) . '.' . $extension;
     }
 
     /**

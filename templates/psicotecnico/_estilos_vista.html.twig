@@ -48,6 +48,14 @@
         align-items: end;
     }
 
+    .psico-filtros-estado {
+        grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    }
+
+    .psico-filtros-estado .psico-filtros-botones {
+        grid-column: 1 / -1;
+    }
+
     .psico-filtros .form-group {
         margin: 0;
         min-width: 0;
@@ -168,6 +176,20 @@
         color: #fff;
     }
 
+    .psico-badge-hecho {
+        background: #e7f6ee;
+        color: #1e8449;
+    }
+
+    .psico-badge-pendiente {
+        background: #fff4e5;
+        color: #b86e00;
+    }
+
+    .psico-card.is-hecho {
+        border-left-color: #1e8449;
+    }
+
     .psico-archivos {
         display: flex;
         flex-direction: column;
@@ -176,6 +198,53 @@
 
     .psico-archivos-abrir {
         align-items: flex-start;
+    }
+
+    .psico-form-realizado {
+        margin: 0.15rem 0 0;
+    }
+
+    .psico-realizado {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 40px;
+        padding: 0.35rem 0.8rem;
+        border: 1px solid #d4c4ee;
+        border-radius: 999px;
+        background: #fff;
+        color: #4a1d96;
+        font-weight: 700;
+        font-size: 0.88rem;
+        line-height: 1.2;
+        cursor: pointer;
+    }
+
+    .psico-realizado:hover,
+    .psico-realizado:focus-visible {
+        border-color: #6f42c1;
+        background: #f6f0ff;
+        outline: none;
+    }
+
+    .psico-realizado.is-hecho {
+        background: #e7f6ee;
+        border-color: #1e8449;
+        color: #1e8449;
+    }
+
+    .psico-realizado-caja {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+        border: 2px solid currentColor;
+        border-radius: 4px;
+        background: #fff;
+    }
+
+    .psico-realizado.is-hecho .psico-realizado-caja {
+        background: #1e8449;
+        box-shadow: inset 0 0 0 2px #fff;
     }
 
     .psico-archivo-bloque {
@@ -316,6 +385,12 @@
 
         .psico-chip {
             min-height: 44px;
+        }
+
+        .psico-form-realizado,
+        .psico-realizado {
+            width: 100%;
+            justify-content: center;
         }
     }
 
