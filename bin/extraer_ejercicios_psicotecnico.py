@@ -73,6 +73,8 @@ def lineas_utiles(texto):
             continue
         if re.fullmatch(r"\d+\s*/\s*\d+", s) or s.startswith("★"):
             continue
+        if es_marca_de_imagen(s):
+            continue
         utiles.append(s)
     return utiles
 
@@ -236,21 +238,38 @@ def parrafo_enunciado(pagina, numero, y0, y1):
             continue
         if re.match(r"^★\s*[A-ZÁÉÍÓÚÑ]", texto) and "=" not in texto:
             break
+        if es_marca_de_imagen(texto):
+            break
         if anterior is not None and y - anterior > 22:
             break
         anterior = y
         fondo = max(fondo, y_fin)
         if re.fullmatch(str(numero), texto):
             continue
-        textos.append(texto)
-    enunciado = re.sub(r"\s+", " ", " ".join(textos)).strip()
+        textos.append(quitar_marcas(texto))
+    enunciado = re.sub(r"\s+", " ", " ".join(parte for parte in textos if parte)).strip()
     enunciado = re.sub(rf"^{numero}\s+", "", enunciado).strip()
-    return enunciado, fondo
+    return quitar_marcas(enunciado), fondo
 
 
 def componer_enunciado(pagina, numero, y0, y1):
     enunciado, _ = parrafo_enunciado(pagina, numero, y0, y1)
     return enunciado
+
+
+MARCA_INICIO = re.compile(r"\[\[\s*IMG\s*\]\]", re.I)
+MARCA_FIN = re.compile(r"\[\[\s*FIN\s*\]\]", re.I)
+
+
+def es_marca_de_imagen(texto):
+    plano = texto.strip()
+    return MARCA_INICIO.fullmatch(plano) is not None or MARCA_FIN.fullmatch(plano) is not None
+
+
+def quitar_marcas(texto):
+    limpio = MARCA_INICIO.sub(" ", texto)
+    limpio = MARCA_FIN.sub(" ", limpio)
+    return re.sub(r"\s+", " ", limpio).strip()
 
 
 def numero_de_linea(texto):
@@ -334,6 +353,21 @@ def fondo_visible(pagina, y_inicio, y_corte):
     return fondo
 
 
+def marcas_de_imagen(pagina, y0, y1):
+    """[[IMG]] abre la imagen y [[FIN]] la cierra. Si no están, se recorta como siempre."""
+    inicio = None
+    fin = None
+    for recta, texto in lineas_pagina(pagina):
+        if recta.y0 < y0 - 2 or recta.y0 >= y1 - 2:
+            continue
+        plano = texto.strip()
+        if inicio is None and MARCA_INICIO.fullmatch(plano):
+            inicio = recta
+        elif MARCA_FIN.fullmatch(plano):
+            fin = recta
+    return inicio, fin
+
+
 def recortar(doc, encontradas, destino, numero):
     if numero not in encontradas:
         return False
@@ -348,9 +382,15 @@ def recortar(doc, encontradas, destino, numero):
         if re.match(r"^★\s*[A-ZÁÉÍÓÚÑ]", texto) and "=" not in texto:
             y_corte = min(y_corte, recta.y0 - 4)
     _, enunciado_bottom = parrafo_enunciado(pagina, numero, y, y_siguiente)
-    # Justo debajo del enunciado. A partir de ahí entra el plano, la tabla y las opciones.
-    y_inicio = enunciado_bottom + 2
-    y_corte = min(y_corte, fondo_visible(pagina, y_inicio, y_corte) + 8)
+    inicio, fin = marcas_de_imagen(pagina, y, y_siguiente)
+    if inicio is not None:
+        y_inicio = inicio.y1 + 2
+    else:
+        y_inicio = enunciado_bottom + 2
+    if fin is not None and fin.y0 > y_inicio + 12:
+        y_corte = fin.y0 - 2
+    else:
+        y_corte = min(y_corte, fondo_visible(pagina, y_inicio, y_corte) + 8)
     if y_corte - y_inicio < 20:
         return False
     recorte = fitz.Rect(28, y_inicio, pagina.rect.width - 24, y_corte)

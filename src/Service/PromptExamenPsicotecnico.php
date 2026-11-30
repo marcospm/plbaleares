@@ -205,6 +205,7 @@ ARCHIVO DE REFERENCIA
 {$this->alcance($claves)}
 {$this->ejerciciosDistintos($claves)}
 {$this->preguntasIndependientes()}
+{$this->maquetaParaRecortar()}
 FORMATO DEL EXAMEN
 - {$total} preguntas, 4 opciones (A–D), una sola correcta. Reparte la letra correcta al azar.
 {$prioridad}{$this->listadoAreas($claves, $porArea)}
@@ -268,6 +269,24 @@ PREGUNTAS INDEPENDIENTES
 - Si una pregunta necesita un dibujo, una clave, una tabla o unos datos, van dentro de esa pregunta, aunque la de al lado use un material parecido.
 - La lámina de memoria, cuando el examen la lleva, es el único material compartido. Ninguna pregunta se apoya en la respuesta de otra.
 INDEP;
+    }
+
+    private function maquetaParaRecortar(): string
+    {
+        return <<<'RECORTE'
+MAQUETA PARA QUE CADA PREGUNTA SE PUEDA RECORTAR ENTERA
+- Cada pregunta es un bloque vertical y no se parte entre dos páginas. Si no cabe entera, pasa el número, el enunciado, las marcas, la caja y las opciones juntos a la página siguiente.
+- Orden, de arriba abajo, sin poner nada en paralelo:
+  1. El número, solo, en el margen izquierdo.
+  2. El enunciado: solo la frase de la pregunta. Sin cifras del dibujo, sin tablas, sin flechas, sin «como», sin el «?» de la figura y sin las letras A–D.
+  3. Una línea que contiene únicamente [[IMG]]. Nada más en esa línea.
+  4. Una sola caja cerrada con todo lo que debe salir en la imagen: dibujo, plano, tabla, horas, símbolos, etiquetas y, al final de esa misma caja, las opciones A–D.
+  5. Una línea que contiene únicamente [[FIN]]. Nada más en esa línea.
+- [[IMG]] abre la imagen y [[FIN]] la cierra. Entre las dos marcas no puede faltar nada de la pregunta, y fuera de ellas no puede quedar nada del dibujo ni de las opciones.
+- No traduzcas, no adornes y no cambies esas marcas. No las metas dentro de la caja ni en la misma línea que el enunciado o una opción.
+- El número y el enunciado quedan antes de [[IMG]]. Los puntos del plano, el norte, las flechas y el resto de marcas van dentro de la caja.
+- La caja no toca el pie de página, la franja ★ de la sección siguiente ni el número de la pregunta siguiente, y no se sale de los márgenes.
+RECORTE;
     }
 
     /**
@@ -400,6 +419,7 @@ ANTES DE ENTREGAR
 - Revisa visualmente el PDF y envíamelo.
 - Confirma que ningún tipo de ejercicio, y en especial la lámina de memoria, repite el del PDF adjunto.
 - Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.
+- Confirma que cada pregunta cabe en una sola página y que [[IMG]] queda justo antes de la caja y [[FIN]] justo después de las opciones.
 CIERRE;
         }
 
@@ -424,7 +444,8 @@ CIERRE;
 ANTES DE ENTREGAR
 - Comprueba con código cada respuesta: {$comprobacion}.
 - Revisa visualmente el PDF y envíamelo.
-- Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.{$memoria}
+- Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.
+- Confirma que cada pregunta cabe en una sola página y que [[IMG]] queda justo antes de la caja y [[FIN]] justo después de las opciones.{$memoria}
 CIERRE;
     }
 

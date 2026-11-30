@@ -26,6 +26,11 @@ class PromptExamenPsicotecnicoTest extends TestCase
         self::assertStringContainsString('Cada pregunta se resuelve sola.', $prompt);
         self::assertStringContainsString('«la misma figura»', $prompt);
         self::assertStringContainsString('cada pregunta es independiente', $prompt);
+        self::assertStringContainsString('MAQUETA PARA QUE CADA PREGUNTA SE PUEDA RECORTAR ENTERA', $prompt);
+        self::assertStringContainsString('no se parte entre dos páginas', $prompt);
+        self::assertStringContainsString('Una sola caja cerrada', $prompt);
+        self::assertStringContainsString('[[IMG]]', $prompt);
+        self::assertStringContainsString('[[FIN]]', $prompt);
         self::assertStringNotContainsString('cuadrícula 3×3', $prompt);
     }
 
