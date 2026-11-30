@@ -283,8 +283,15 @@
                 <small class="text-muted">Opcional. Al copiar el prompt se incluye esta instrucción. Si la dejas vacía, el prompt sale como siempre.</small>
             </div>
 
+            <div class="mb-3">
+                <label class="form-label" for="prompt-editable">Prompt para copiar</label>
+                <textarea id="prompt-editable" class="form-control" rows="16" style="font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.45;"></textarea>
+                <small class="text-muted">Puedes cambiar el texto y luego copiarlo. Si cambias la selección, se regenera hasta que lo edites. «Volver a generar» descarta esos cambios.</small>
+            </div>
+
             <div class="d-flex gap-2 mb-3 flex-wrap">
                 <button type="button" class="btn btn-secondary" id="copiar-prompt">Copiar prompt</button>
+                <button type="button" class="btn btn-outline-secondary" id="prompt-restaurar">Volver a generar</button>
                 <span id="prompt-copiado" style="display: none; align-self: center; color: #198754;">Prompt copiado. Pégalo en Claude y añade el contenido debajo.</span>
             </div>
 
@@ -318,6 +325,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('ley-options').querySelectorAll('.select-option').forEach(opt => {
             opt.classList.toggle('selected', opt.getAttribute('data-value') === String(id));
         });
+        refrescarPrompt();
     }
 
     function loadLeyes(temaId) {
@@ -417,6 +425,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (containerId === 'tema-select-container') {
                     loadLeyes(selectedValue);
                 }
+                refrescarPrompt();
             });
         });
 
@@ -449,6 +458,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 : 'Marca los temas del sorteo. Cada pregunta saldrá de uno de ellos, al azar.')
             : 'El prompt se centra en el tema y la ley que elijas.';
         sincronizarCantidades();
+        refrescarPrompt();
     }
 
     document.querySelectorAll('input[name="modo"]').forEach(function(radio) {
@@ -497,24 +507,29 @@ document.addEventListener('DOMContentLoaded', function() {
         }).filter(Boolean);
     }
 
-    function seleccionValida() {
+    function seleccionValida(silencioso) {
+        const avisar = function(mensaje) {
+            if (!silencioso) {
+                alert(mensaje);
+            }
+        };
         const dificultad = textoDificultad();
         if (modoAleatorio()) {
             const temas = temasMarcados();
             if (!dificultad) {
-                alert('Elige la dificultad antes de continuar.');
+                avisar('Elige la dificultad antes de continuar.');
                 return null;
             }
             if (temas.length < 2) {
-                alert('Marca al menos dos temas. Las preguntas se repartirán al azar entre ellos.');
+                avisar('Marca al menos dos temas. Las preguntas se repartirán al azar entre ellos.');
                 return null;
             }
             const sinLeyes = temas.filter(function(tema) { return !tema.leyes.length; });
             if (sinLeyes.length) {
-                alert('Estos temas no tienen leyes activas: ' + sinLeyes.map(function(tema) { return tema.nombre; }).join(', ') + '.');
+                avisar('Estos temas no tienen leyes activas: ' + sinLeyes.map(function(tema) { return tema.nombre; }).join(', ') + '.');
                 return null;
             }
-            const conReparto = aplicarReparto(temas);
+            const conReparto = aplicarReparto(temas, silencioso);
             if (!conReparto) {
                 return null;
             }
@@ -524,7 +539,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const tema = document.getElementById('tema-value').value;
         const ley = document.getElementById('ley-value').value;
         if (!tema || !ley || !dificultad) {
-            alert('Elige tema, ley y dificultad antes de continuar.');
+            avisar('Elige tema, ley y dificultad antes de continuar.');
             return null;
         }
         return {
@@ -661,24 +676,65 @@ document.addEventListener('DOMContentLoaded', function() {
         ].join('\n');
     }
 
-    document.getElementById('copiar-prompt').addEventListener('click', function() {
-        const datos = seleccionValida();
-        if (!datos) {
+    let promptTocado = false;
+
+    function textoDelPrompt(datos) {
+        return datos.aleatorio ? construirPromptAleatorio(datos) : construirPrompt(datos);
+    }
+
+    function refrescarPrompt() {
+        const caja = document.getElementById('prompt-editable');
+        if (!caja || promptTocado) {
             return;
         }
-        const prompt = datos.aleatorio ? construirPromptAleatorio(datos) : construirPrompt(datos);
+        const datos = seleccionValida(true);
+        caja.value = datos ? textoDelPrompt(datos) : '';
+    }
+
+    document.getElementById('copiar-prompt').addEventListener('click', function() {
+        const caja = document.getElementById('prompt-editable');
+        if (!promptTocado) {
+            refrescarPrompt();
+        }
+        const prompt = caja ? caja.value : '';
+        if (!prompt.trim()) {
+            seleccionValida();
+            return;
+        }
         const aviso = document.getElementById('prompt-copiado');
         const mostrar = function() {
             aviso.style.display = 'inline';
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(prompt).then(mostrar).catch(function() {
-                window.prompt('Copia este prompt:', prompt);
+                caja.focus();
+                caja.select();
+                document.execCommand('copy');
                 mostrar();
             });
         } else {
-            window.prompt('Copia este prompt:', prompt);
+            caja.focus();
+            caja.select();
+            document.execCommand('copy');
             mostrar();
+        }
+    });
+
+    document.getElementById('prompt-restaurar').addEventListener('click', function() {
+        promptTocado = false;
+        refrescarPrompt();
+    });
+    document.getElementById('prompt-editable').addEventListener('input', function() {
+        promptTocado = true;
+    });
+    document.getElementById('pegar-form').addEventListener('input', function(event) {
+        if (event.target.id !== 'prompt-editable') {
+            refrescarPrompt();
+        }
+    });
+    document.getElementById('pegar-form').addEventListener('change', function(event) {
+        if (event.target.id !== 'prompt-editable') {
+            refrescarPrompt();
         }
     });
 

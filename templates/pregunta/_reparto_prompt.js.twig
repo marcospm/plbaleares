@@ -183,13 +183,15 @@ function pintarResumenReparto() {
     caja.textContent = 'En azul, lo que se reparte solo. Si cambias un número, las demás cajas se recalculan.';
 }
 
-function aplicarReparto(temas) {
+function aplicarReparto(temas, silencioso) {
     if (typeof paraExamen === 'undefined' || !paraExamen) {
         return { temas: temas, reparto: null };
     }
     const resultado = repartirPreguntasPorTema(entradasDesdeTemas(temas), cantidadPreguntas);
     if (resultado.error) {
-        alert(resultado.error);
+        if (!silencioso) {
+            alert(resultado.error);
+        }
         return null;
     }
     return {

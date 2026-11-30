@@ -125,7 +125,8 @@
 
     <div class="psico-panel">
         <label class="form-label" for="psico-prompt">Prompt para copiar</label>
-        <textarea id="psico-prompt" class="form-control" readonly rows="28" style="width: 100%; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.45;">{{ prompt|default('') }}</textarea>
+        <textarea id="psico-prompt" class="form-control" rows="28" style="width: 100%; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.45;">{{ prompt|default('') }}</textarea>
+        <p class="text-muted" style="margin: 0.5rem 0 0;">Puedes cambiar el texto y luego pulsar Copiar prompt. Actualizar prompt lo vuelve a generar.</p>
         <p id="psico-copiado" class="psico-resumen" hidden>Prompt copiado.</p>
     </div>
 </div>
