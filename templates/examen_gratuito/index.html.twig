@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Exámenes gratuitos{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .descargas-fila {
+            font-size: 1.25rem;
+            line-height: 1.1;
+            color: #12324d;
+        }
+
+        .tipo-pill {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: var(--tipo-fondo, #E7F3FB);
+            color: var(--tipo-color, #0071B5);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center" style="flex-wrap: wrap; gap: 1rem;">
+        <h1 style="flex: 1; min-width: 0; word-wrap: break-word;">Exámenes gratuitos</h1>
+        <a href="{{ path('app_examen_gratuito_new') }}" class="btn btn-primary" style="min-height: 48px; font-size: 16px; white-space: nowrap;">Subir examen</a>
+    </div>
+    <div class="card-body">
+        <p>
+            Página pública para descargarlos:
+            <a href="{{ url('app_examen_gratuito_publico') }}" target="_blank" rel="noopener">{{ url('app_examen_gratuito_publico') }}</a>
+        </p>
+        <p class="text-muted">Desmárcalo como publicado para que deje de salir en la página pública. Elimínalo si quieres borrar el examen y el PDF. Las descargas que hagas desde este panel no cuentan.</p>
+
+        {% if examenes|length > 0 %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Tipo</th>
+                            <th>Descargas</th>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for examen in examenes %}
+                            <tr>
+                                <td><strong>{{ examen.nombre }}</strong></td>
+                                <td>
+                                    <span class="tipo-pill" style="--tipo-color: {{ examen.tipo.color }}; --tipo-fondo: {{ examen.tipo.fondo }};">{{ examen.tipo.etiqueta }}</span>
+                                </td>
+                                <td>
+                                    <strong class="descargas-fila">{{ examen.descargas }}</strong>
+                                    {% if examen.ultimaDescarga %}
+                                        <br><small class="text-muted">Última: {{ examen.ultimaDescarga|date('d/m/Y H:i') }}</small>
+                                    {% else %}
+                                        <br><small class="text-muted">Sin descargas</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if examen.activo %}
+                                        <span class="badge" style="background-color: #28a745; color: white; padding: 0.25rem 0.5rem; border-radius: 3px;">Publicado</span>
+                                    {% else %}
+                                        <span class="badge" style="background-color: #6c757d; color: white; padding: 0.25rem 0.5rem; border-radius: 3px;">Oculto</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ examen.fechaSubida|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    <div class="d-flex gap-2" style="flex-wrap: wrap;">
+                                        <a href="{{ path('app_examen_gratuito_descargar', {id: examen.id}) }}" class="btn btn-sm btn-info">Descargar</a>
+                                        <a href="{{ path('app_examen_gratuito_edit', {id: examen.id}) }}" class="btn btn-sm btn-warning">Editar</a>
+                                        <form method="post" action="{{ path('app_examen_gratuito_delete', {id: examen.id}) }}" onsubmit="return confirm('¿Eliminar este examen y su PDF?');" style="display: inline;">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ examen.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                Ahora mismo no hay exámenes disponibles. <a href="{{ path('app_examen_gratuito_new') }}">Sube el primero</a>.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

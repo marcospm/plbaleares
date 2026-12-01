@@ -55,8 +55,11 @@ security:
         - { path: ^/cookies, roles: PUBLIC_ACCESS }
         - { path: ^/privacidad, roles: PUBLIC_ACCESS }
         - { path: ^/aviso-legal, roles: PUBLIC_ACCESS }
+        - { path: ^/examenes-gratuitos, roles: PUBLIC_ACCESS }
+        - { path: ^/examanes-gratuitos, roles: PUBLIC_ACCESS }
         # Rutas de administración de Redis solo para administradores
         - { path: ^/redis, roles: ROLE_ADMIN }
+        - { path: ^/admin/examenes-gratuitos, roles: ROLE_ADMIN }
         # Todas las demás rutas requieren autenticación
         - { path: ^/, roles: ROLE_USER }
 

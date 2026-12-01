@@ -185,6 +185,11 @@ class BreadcrumbExtension extends AbstractExtension
             'app_configuracion_index' => ['label' => 'Configuración', 'parent' => 'app_dashboard'],
             
             // Admin - Contacto
+            'app_examen_gratuito_publico' => ['label' => 'Exámenes gratuitos', 'parent' => 'app_dashboard'],
+            'app_examen_gratuito_publico_typo' => ['label' => 'Exámenes gratuitos', 'parent' => 'app_dashboard'],
+            'app_examen_gratuito_index' => ['label' => 'Exámenes gratuitos', 'parent' => 'app_dashboard'],
+            'app_examen_gratuito_new' => ['label' => 'Nuevo examen gratuito', 'parent' => 'app_examen_gratuito_index'],
+            'app_examen_gratuito_edit' => ['label' => 'Editar examen gratuito', 'parent' => 'app_examen_gratuito_index'],
             'app_contacto_mensajes' => ['label' => 'Mensajes de Contacto', 'parent' => 'app_dashboard'],
             'app_contacto_ver' => ['label' => 'Ver Mensaje', 'parent' => 'app_contacto_mensajes'],
             

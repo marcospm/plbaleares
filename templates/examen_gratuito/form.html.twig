@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header">
+        <h1>{{ titulo }}</h1>
+    </div>
+    <div class="card-body">
+        {% if examen.id and examen.nombreArchivo %}
+            <p>
+                PDF actual:
+                <a href="{{ path('app_examen_gratuito_descargar', {id: examen.id}) }}">descargar</a>.
+                Si no eliges otro archivo, se mantiene este.
+            </p>
+        {% endif %}
+
+        {{ form_start(form) }}
+            {{ form_row(form.nombre) }}
+            {{ form_row(form.tipo) }}
+            {{ form_row(form.archivoPDF) }}
+            {{ form_row(form.activo) }}
+
+            <div class="d-flex gap-2 mt-4" style="flex-wrap: wrap;">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a href="{{ path('app_examen_gratuito_index') }}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        {{ form_end(form) }}
+
+        {% if examen.id %}
+            <hr>
+            <p class="text-muted">Eliminar borra el examen y el PDF. No se puede deshacer.</p>
+            <form method="post" action="{{ path('app_examen_gratuito_delete', {id: examen.id}) }}" onsubmit="return confirm('¿Eliminar este examen y su PDF? Esta acción no se puede deshacer.');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ examen.id) }}">
+                <button type="submit" class="btn btn-danger">Eliminar examen</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
