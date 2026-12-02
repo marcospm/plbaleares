@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Dto\SolicitudCuentaDto;
+use App\Entity\MensajeContacto;
 use App\Entity\User;
 use App\Form\RegistrationFormType;
 use App\Form\SolicitudCuentaFormType;
@@ -22,33 +23,59 @@ class RegistrationController extends AbstractController
     public function register(
         Request $request,
         SolicitudCuentaMailService $solicitudCuentaMailService,
+        NotificacionService $notificacionService,
+        EntityManagerInterface $entityManager,
     ): Response {
-        if ($this->getUser()) {
-            return $this->redirectToRoute('app_dashboard');
+        $solicitud = new SolicitudCuentaDto();
+        $usuario = $this->getUser();
+        if ($usuario instanceof User && !$request->isMethod('POST')) {
+            $solicitud->nombre = $usuario->getNombre() ?: $usuario->getUsername();
+            $solicitud->email = $usuario->getEmail();
         }
 
-        $solicitud = new SolicitudCuentaDto();
         $form = $this->createForm(SolicitudCuentaFormType::class, $solicitud);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $mensaje = new MensajeContacto();
+            $mensaje->setNombre((string) $solicitud->nombre);
+            $mensaje->setEmail((string) $solicitud->email);
+            $mensaje->setAsunto('Solicitud de cuenta');
+            $texto = trim((string) $solicitud->mensaje);
+            $telefono = trim((string) $solicitud->telefono);
+            if ($telefono !== '') {
+                $texto = "Teléfono: {$telefono}\n\n{$texto}";
+            }
+            $mensaje->setMensaje($texto);
+            if ($usuario instanceof User) {
+                $mensaje->setUsuario($usuario);
+            }
+
             try {
-                $solicitudCuentaMailService->enviarSolicitud($solicitud);
+                $entityManager->persist($mensaje);
+                $entityManager->flush();
+                $notificacionService->crearNotificacionMensajeContacto($mensaje);
             } catch (\Throwable) {
                 $this->addFlash('error', 'No se pudo enviar la solicitud. Inténtalo de nuevo más tarde o escríbenos a info@bispol.es.');
 
                 return $this->render('registration/register.html.twig', [
                     'registrationForm' => $form,
+                    'enviada' => false,
                 ]);
             }
 
-            $this->addFlash('success', 'Hemos recibido tu solicitud. Nos pondremos en contacto contigo lo antes posible.');
+            try {
+                $solicitudCuentaMailService->enviarSolicitud($solicitud);
+            } catch (\Throwable) {
+                // El mensaje ya está en Comunicación.
+            }
 
-            return $this->redirectToRoute('app_home');
+            return $this->redirectToRoute('app_register', ['enviada' => 1]);
         }
 
         return $this->render('registration/register.html.twig', [
             'registrationForm' => $form,
+            'enviada' => $request->query->getBoolean('enviada'),
         ]);
     }
 

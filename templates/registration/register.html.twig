@@ -9,11 +9,19 @@
             <h1>Solicitar cuenta</h1>
         </div>
         <div class="card-body">
+            {% if enviada %}
+                <div class="alert alert-success">
+                    <strong>Hemos recibido tu solicitud.</strong>
+                    Nos pondremos en contacto contigo lo antes posible.
+                </div>
+                <a href="{{ path('app_home') }}" class="btn btn-secondary">Volver al inicio</a>
+            {% else %}
             <p style="margin-bottom: 2rem; color: var(--color-text-light);">
                 Rellena el formulario y nos pondremos en contacto contigo para informarte sobre la oposición y el acceso a la plataforma.
             </p>
 
-            {{ form_start(registrationForm) }}
+            {{ form_start(registrationForm, {attr: {'data-turbo': 'false'}}) }}
+                {{ form_errors(registrationForm) }}
                 <div class="form-group">
                     {{ form_row(registrationForm.nombre) }}
                 </div>
@@ -37,6 +45,7 @@
                 </div>
                 {% include 'partials/_informacion_datos.html.twig' with {finalidad: 'atender tu solicitud y, si corresponde, darte de alta en el aula'} %}
             {{ form_end(registrationForm) }}
+            {% endif %}
         </div>
     </div>
 </div>

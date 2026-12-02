@@ -72,6 +72,7 @@ class SolicitudCuentaFormType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => SolicitudCuentaDto::class,
+            'csrf_message' => 'No se ha enviado. Recarga la página y vuelve a intentarlo.',
         ]);
     }
 }
