@@ -38,6 +38,9 @@ class PromptExamenPsicotecnicoTest extends TestCase
         self::assertStringContainsString('ESTROFA es a ___ lo que ESLABÓN es a ___', $prompt);
         self::assertStringContainsString('Prohibido pintar el hueco como un cuadrado', $prompt);
         self::assertStringContainsString('ningún hueco del enunciado ni de las opciones es un cuadrado', $prompt);
+        self::assertStringContainsString('CONSEJOS AL FINAL DEL PDF', $prompt);
+        self::assertStringContainsString('Si ese tipo tiene un método sin ecuación, prefiérelo', $prompt);
+        self::assertStringContainsString('de cada 100', $prompt);
         self::assertStringNotContainsString('cuadrícula 3×3', $prompt);
     }
 
@@ -107,6 +110,8 @@ class PromptExamenPsicotecnicoTest extends TestCase
         self::assertStringNotContainsString('Memoria visual', $prompt);
         self::assertStringNotContainsString('Atención (', $prompt);
         self::assertStringNotContainsString('- Numérico:', $prompt);
+        self::assertStringContainsString('es lo contrario de', $prompt);
+        self::assertStringNotContainsString('de cada 100', $prompt);
     }
 
     public function testOmnibusParcialRenumeraYMantieneElOrden(): void

@@ -192,6 +192,7 @@ final class PromptExamenPsicotecnico
         $lamina = $this->bloqueLamina($claves, $porArea['memoria'] ?? 0);
         $estructura = $this->estructura($claves, $total, $minutos, $maximo, $porArea['memoria'] ?? 0);
         $cierre = $this->antesDeEntregar($claves);
+        $consejos = $this->consejos($claves);
         $prioridad = $this->prioridadTotal($plan);
 
         return <<<PROMPT
@@ -221,6 +222,8 @@ IMAGEN DE BISPOL
   mayúsculas espaciadas y una estrella ★ delante.
 - Títulos en Montserrat y texto en Inter. Para las piezas y cuadrículas de
   las figuras usa el lila #8a84b8, para que no se confundan con el negro.
+
+{$consejos}
 
 {$cierre}
 PROMPT;
@@ -406,6 +409,8 @@ LAMINA;
         $pasos[] = "{$numero}. Preguntas, agrupadas por aptitud.";
         ++$numero;
         $pasos[] = "{$numero}. Soluciones: número, letra correcta y explicación breve de cada pregunta.\n   La hoja empieza con una línea que dice exactamente SOLUCIONES, sin estrella y sin separar las letras.\n   Debajo, una solución por pregunta y nada más: «1. B — explicación». La letra es A, B, C o D.\n   No pongas el nombre de la aptitud entre las soluciones.";
+        ++$numero;
+        $pasos[] = "{$numero}. Consejos, al final de todo y después de las soluciones: un bloque por cada aptitud incluida, con cómo resolver cada tipo de ejercicio de esa área. Si ese tipo se puede resolver sin ecuación, explica ese método. La ecuación solo cuando no haya una forma más clara.";
 
         $lista = implode("\n", $pasos);
 
@@ -415,6 +420,26 @@ ESTRUCTURA DEL PDF (A4)
 No incluyas hoja de respuestas, ni notas sobre el centil o el baremo, ni
 frases del tipo «preguntas originales» o «las soluciones están al final».
 PDF;
+    }
+
+    /**
+     * Consejos que cierran el PDF, solo de las aptitudes incluidas.
+     *
+     * @param list<string> $claves
+     */
+    private function consejos(array $claves): string
+    {
+        $lineas = [
+            'CONSEJOS AL FINAL DEL PDF',
+            '- Después de las soluciones, como última parte del documento, escribe un apartado de consejos: uno por cada aptitud de este examen y por cada tipo de ejercicio que hayas usado en ella.',
+            '- Cuenta cómo se resuelve. Si ese tipo tiene un método sin ecuación, prefiérelo y explícalo con palabras, con un gesto o con un ejemplo corto. Una ecuación solo si no hay una forma más clara.',
+        ];
+        foreach ($claves as $clave) {
+            $area = $this->definicion()[$clave];
+            $lineas[] = '- '.$area['nombre'].': '.$area['consejo'];
+        }
+
+        return implode("\n", $lineas);
     }
 
     /**
@@ -433,6 +458,7 @@ ANTES DE ENTREGAR
 - Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.
 - Confirma que cada pregunta cabe en una sola página y que [[IMG]] queda justo antes de la caja y [[FIN]] justo después de las opciones.
 - Confirma que ningún hueco del enunciado ni de las opciones es un cuadrado: todos están escritos con ___.
+- Confirma que, después de las soluciones, hay consejos de cada aptitud incluida y que, si el ejercicio se puede resolver sin ecuación, el consejo explica ese método.
 CIERRE;
         }
 
@@ -459,7 +485,8 @@ ANTES DE ENTREGAR
 - Revisa visualmente el PDF y envíamelo.
 - Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.
 - Confirma que cada pregunta cabe en una sola página y que [[IMG]] queda justo antes de la caja y [[FIN]] justo después de las opciones.
-- Confirma que ningún hueco del enunciado ni de las opciones es un cuadrado: todos están escritos con ___.{$memoria}
+- Confirma que ningún hueco del enunciado ni de las opciones es un cuadrado: todos están escritos con ___.
+- Confirma que, después de las soluciones, hay consejos de cada aptitud incluida y que, si el ejercicio se puede resolver sin ecuación, el consejo explica ese método.{$memoria}
 CIERRE;
     }
 
@@ -507,7 +534,7 @@ NIVEL;
     }
 
     /**
-     * @return array<string, array{nombre: string, detalle: string, variacion: string, normal: string, alto: string}>
+     * @return array<string, array{nombre: string, detalle: string, variacion: string, normal: string, alto: string, consejo: string}>
      */
     private function definicion(): array
     {
@@ -518,6 +545,7 @@ NIVEL;
                 'variacion' => '- Memoria visual: cambia el tipo de lámina, no solo los dibujos. Prohibido repetir la cuadrícula con letras, números y vehículos o matrículas si eso es lo que trae el ejemplo.',
                 'normal' => '- Memoria: elementos bien distinguibles. Pregunta por un dato principal de la lámina nueva (qué había, de qué color, cuántos o dónde).',
                 'alto' => '- Memoria: en la lámina nueva, acerca elementos parecidos para que se confundan. Pregunta por un detalle secundario, no por lo que más destaca.',
+                'consejo' => 'Antes de que quiten la lámina, recórrela por zonas y di en voz baja qué hay en cada una y un detalle que la distinga. No intentes grabarlo todo: quédate con el sitio, el color y la cantidad. Al responder, descarta primero lo que sabes que no estaba.',
             ],
             'verbal' => [
                 'nombre' => 'Razonamiento verbal',
@@ -525,6 +553,7 @@ NIVEL;
                 'variacion' => '- Razonamiento verbal: no repitas el mismo subtipo de ítem que el PDF (si allí predominan sinónimos, no hagas otra tanda de sinónimos). Reparte otros subtipos de la lista.',
                 'normal' => '- Verbal: relaciones simples y vocabulario frecuente. Ortografía y refranes sin trampas de redacción.',
                 'alto' => '- Verbal: analogías con un matiz (parte/todo, grado o función) y un distractor que solo cumple la mitad de la relación. En ortografía y frase correcta, el fallo tiene que ser fino.',
+                'consejo' => 'Pon la relación en una frase corta («es una parte de», «sirve para», «es lo contrario de») y comprueba que esa misma frase vale en el segundo par antes de mirar las opciones. En la palabra que no encaja, busca qué comparten las otras tres. El sinónimo es la palabra que podría ocupar su sitio en una frase.',
             ],
             'numerico' => [
                 'nombre' => 'Razonamiento numérico',
@@ -532,6 +561,7 @@ NIVEL;
                 'variacion' => '- Razonamiento numérico: no repitas el mismo tipo de serie o de problema que el PDF. Si el ejemplo es una serie de una operación, usa otra estructura.',
                 'normal' => '- Numérico: series de un solo patrón y problemas de un cálculo (una proporción, un porcentaje, una media o una ecuación sencilla).',
                 'alto' => '- Numérico: series con dos patrones alternos, porcentajes encadenados o una media en dos pasos. Las cifras que salen si el cálculo se queda a medias van como opciones.',
+                'consejo' => 'En una serie, di el salto de un número al siguiente (cuánto sube, baja o si se turnan dos saltos) en vez de plantear una ecuación. En un porcentaje, piensa «de cada 100» o en mitades, cuartos y décimas, y ajusta. En una media, iguala los números hacia el centro. Usa una ecuación solo si no ves el salto.',
             ],
             'abstracto' => [
                 'nombre' => 'Razonamiento abstracto',
@@ -539,6 +569,7 @@ NIVEL;
                 'variacion' => '- Razonamiento abstracto: cambia el tipo de matriz o de serie respecto al PDF. No repitas el mismo casillero ni la misma regla disfrazada con otras formas. Dibuja en SVG.',
                 'normal' => '- Abstracto: una sola regla (forma, número, giro o relleno), en un esquema distinto del ejemplo. Sigue dibujándolas en SVG.',
                 'alto' => '- Abstracto: dos reglas a la vez, en un esquema distinto del ejemplo. Las opciones erróneas cumplen solo una de las dos. Siguen dibujadas en SVG.',
+                'consejo' => 'Tapa las opciones y di en voz alta qué cambia de una figura a la siguiente: la forma, cuántas hay, hacia dónde gira o cómo se rellena. Imagina la que toca y solo entonces mira cuál coincide. Si hay dos cambios, comprueba los dos; la opción que solo cumple uno es el señuelo.',
             ],
             'espacial' => [
                 'nombre' => 'Razonamiento espacial',
@@ -546,6 +577,7 @@ NIVEL;
                 'variacion' => '- Razonamiento espacial: no repitas el mismo tipo de pieza del PDF (si el ejemplo despliega cubos, usa otro ejercicio espacial, y al revés). Dibuja en SVG.',
                 'normal' => '- Espacial: una sola transformación (giro, reflejo o desarrollo) sobre piezas distintas de las del ejemplo. Siguen en SVG y son asimétricas.',
                 'alto' => '- Espacial: dos transformaciones combinadas, sobre un tipo de pieza que no sea el del PDF. Incluye la imagen especular de la solución como distractor. Todo en SVG, con piezas asimétricas.',
+                'consejo' => 'Haz un solo movimiento cada vez: gira, o dobla una cara y di con cuál queda pegada. Para desechar el reflejo, fíjate en una marca que no sea simétrica y mira si queda a la izquierda o a la derecha. Se sigue la pieza con el dedo sobre el dibujo, sin fórmula.',
             ],
             'atencion' => [
                 'nombre' => 'Atención',
@@ -553,6 +585,7 @@ NIVEL;
                 'variacion' => '- Atención: no repitas el mismo material del PDF (si allí hay matrículas, códigos o filas de letras, usa otro soporte y otra consigna).',
                 'normal' => '- Atención: el objetivo se distingue sin una excepción escondida en la consigna.',
                 'alto' => '- Atención: filas largas y una consigna con una excepción explícita, sobre un material distinto del PDF. El error de contar de más o de menos es una de las opciones.',
+                'consejo' => 'Lee la consigna una vez y subraya la excepción, si la hay. Cuenta de cinco en cinco o por parejas, no de uno en uno toda la fila. Compara columna a columna. Si dudas, vuelve a contar solo el tramo donde te has parado.',
             ],
         ];
     }
