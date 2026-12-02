@@ -46,6 +46,7 @@ class LeyController extends AbstractController
         return $this->render('ley/index.html.twig', [
             'leyesConBoe' => $leyesConBoe,
             'search' => $search,
+            'articulosPorLey' => $leyRepository->contarArticulos(),
         ]);
     }
 

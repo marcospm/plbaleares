@@ -161,7 +161,7 @@
                             {% endif %}
                         </td>
                         <td>
-                            <span class="badge badge-moderada">{{ ley.articulos|length }} artículo(s)</span>
+                            <span class="badge badge-moderada">{{ articulosPorLey[ley.id]|default(0) }} artículo(s)</span>
                         </td>
                         <td>
                             {% if item.ultima_actualizacion %}
