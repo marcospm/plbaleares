@@ -34,7 +34,7 @@
             Página pública para descargarlos:
             <a href="{{ url('app_examen_gratuito_publico') }}" target="_blank" rel="noopener">{{ url('app_examen_gratuito_publico') }}</a>
         </p>
-        <p class="text-muted">Desmárcalo como publicado para que deje de salir en la página pública. Elimínalo si quieres borrar el examen y el PDF. Las descargas que hagas desde este panel no cuentan.</p>
+        <p class="text-muted">Desmárcalo como publicado para que deje de salir en la página pública. Elimínalo si quieres borrar el examen y el PDF. Las descargas que hagas desde este panel no cuentan. En cada examen publicado, «Ver ranking» abre su ranking en la página pública.</p>
 
         {% if examenes|length > 0 %}
             <div class="table-responsive">
@@ -74,6 +74,9 @@
                                 <td>{{ examen.fechaSubida|date('d/m/Y H:i') }}</td>
                                 <td>
                                     <div class="d-flex gap-2" style="flex-wrap: wrap;">
+                                        {% if examen.activo %}
+                                            <a href="{{ path('app_examen_gratuito_publico', {_fragment: 'examen-' ~ examen.id}) }}" class="btn btn-sm btn-primary" target="_blank" rel="noopener">Ver ranking</a>
+                                        {% endif %}
                                         <a href="{{ path('app_examen_gratuito_descargar', {id: examen.id}) }}" class="btn btn-sm btn-info">Descargar</a>
                                         <a href="{{ path('app_examen_gratuito_edit', {id: examen.id}) }}" class="btn btn-sm btn-warning">Editar</a>
                                         <form method="post" action="{{ path('app_examen_gratuito_delete', {id: examen.id}) }}" onsubmit="return confirm('¿Eliminar este examen y su PDF?');" style="display: inline;">

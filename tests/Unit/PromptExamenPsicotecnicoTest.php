@@ -34,6 +34,10 @@ class PromptExamenPsicotecnicoTest extends TestCase
         self::assertStringContainsString('Una sola caja cerrada', $prompt);
         self::assertStringContainsString('[[IMG]]', $prompt);
         self::assertStringContainsString('[[FIN]]', $prompt);
+        self::assertStringContainsString('HUECOS DEL ENUNCIADO', $prompt);
+        self::assertStringContainsString('ESTROFA es a ___ lo que ESLABÓN es a ___', $prompt);
+        self::assertStringContainsString('Prohibido pintar el hueco como un cuadrado', $prompt);
+        self::assertStringContainsString('ningún hueco del enunciado ni de las opciones es un cuadrado', $prompt);
         self::assertStringNotContainsString('cuadrícula 3×3', $prompt);
     }
 
@@ -79,6 +83,8 @@ class PromptExamenPsicotecnicoTest extends TestCase
         self::assertStringNotContainsString('- Numérico: series de un solo patrón', $prompt);
         self::assertStringNotContainsString('dos patrones alternos', $prompt);
         self::assertStringNotContainsString('- Verbal: relaciones simples', $prompt);
+        self::assertStringContainsString('HUECOS DEL ENUNCIADO', $prompt);
+        self::assertStringContainsString('ningún hueco del enunciado ni de las opciones es un cuadrado', $prompt);
     }
 
     public function testOtroSinTextoNoGeneraPrompt(): void

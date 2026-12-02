@@ -51,10 +51,95 @@
 
         .gratis-hero p {
             margin: 0 auto;
-            max-width: 38rem;
+            max-width: 40rem;
             font-size: 1.08rem;
             line-height: 1.55;
             color: rgba(255, 255, 255, 0.94);
+        }
+
+        .gratis-pasos {
+            background: #fff;
+            border: 1px solid #e6eef5;
+            border-radius: 16px;
+            padding: 0.95rem 1.15rem 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .gratis-pasos h2 {
+            margin: 0 0 0.45rem;
+            color: #12324d;
+            font-size: 1rem;
+        }
+
+        .gratis-pasos ol {
+            margin: 0;
+            padding-left: 1.2rem;
+            color: #3d5160;
+            line-height: 1.45;
+        }
+
+        .gratis-pasos li + li {
+            margin-top: 0.3rem;
+        }
+
+        .gratis-alias-nombre {
+            color: #12324d;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .gratis-alias-acciones {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.4rem;
+            margin-left: 0.35rem;
+            vertical-align: middle;
+        }
+
+        .gratis-pasos .gratis-usar,
+        .gratis-pasos .gratis-otro {
+            min-height: 34px;
+            padding: 0.28rem 0.7rem;
+            font-size: 0.88rem;
+        }
+
+        .gratis-usar,
+        .gratis-otro,
+        .gratis-publicar,
+        .gratis-dialogo-aceptar,
+        .gratis-dialogo-cancelar {
+            min-height: 46px;
+            padding: 0.7rem 1.15rem;
+            border-radius: 999px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .gratis-usar,
+        .gratis-publicar,
+        .gratis-dialogo-aceptar {
+            border: none;
+            background: #0071B5;
+            color: #fff;
+        }
+
+        .gratis-usar:hover,
+        .gratis-publicar:hover,
+        .gratis-dialogo-aceptar:hover {
+            background: #005a8f;
+        }
+
+        .gratis-otro,
+        .gratis-dialogo-cancelar {
+            border: 1px solid #c5d7e6;
+            background: #fff;
+            color: #12324d;
+        }
+
+        .gratis-otro:hover,
+        .gratis-dialogo-cancelar:hover {
+            background: #f4f8fb;
         }
 
         .gratis-bloque {
@@ -78,27 +163,31 @@
             background: var(--tipo-color, #0071B5);
         }
 
-        .gratis-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.25rem;
-        }
-
         .gratis-card {
-            display: flex;
-            flex-direction: column;
-            gap: 1.1rem;
             background: #fff;
             border: 1px solid #e6eef5;
             border-top: 5px solid var(--tipo-color, #0071B5);
             border-radius: 16px;
-            padding: 1.5rem;
+            padding: 1.35rem 1.35rem 1.25rem;
+            margin-bottom: 1rem;
             box-shadow: 0 8px 24px rgba(0, 71, 122, 0.08);
-            max-width: 420px;
+            scroll-margin-top: 1rem;
+        }
+
+        .gratis-card-cabecera {
+            margin-bottom: 1rem;
+        }
+
+        .gratis-titulo-fila {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
         }
 
         .gratis-tipo {
-            align-self: flex-start;
+            display: inline-block;
+            margin-bottom: 0.45rem;
             background: var(--tipo-fondo, #E7F3FB);
             color: var(--tipo-color, #0071B5);
             font-size: 0.75rem;
@@ -116,24 +205,243 @@
             line-height: 1.3;
         }
 
+        .gratis-titulo-texto {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .gratis-resumen {
+            margin: 0.25rem 0 0;
+            color: #5d7080;
+            font-size: 0.92rem;
+            line-height: 1.4;
+        }
+
+        .gratis-abrir {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            margin-top: 0.35rem;
+            padding: 0.2rem 0;
+            border: none;
+            background: transparent;
+            color: #0071B5;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .gratis-abrir:hover {
+            text-decoration: underline;
+        }
+
+        .gratis-abrir:focus-visible {
+            outline: 3px solid #0071B5;
+            outline-offset: 2px;
+        }
+
+        .gratis-card:not(.abierta) .gratis-card-cuerpo {
+            display: none;
+        }
+
         .gratis-descargar {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            margin-top: auto;
-            min-height: 48px;
-            padding: 0.75rem 1.25rem;
+            gap: 0.4rem;
+            flex: 0 0 auto;
+            min-height: 40px;
+            padding: 0.45rem 0.95rem;
+            border: none;
             border-radius: 999px;
-            background: #FF9800;
+            background: #F57C00;
             color: #fff;
+            font-size: 0.92rem;
             font-weight: 700;
+            line-height: 1.2;
             text-decoration: none;
-            box-shadow: 0 6px 16px rgba(255, 152, 0, 0.35);
+        }
+
+        .gratis-descargar svg {
+            width: 1rem;
+            height: 1rem;
+            flex: 0 0 auto;
         }
 
         .gratis-descargar:hover {
-            background: #fb8c00;
+            background: #E65100;
             color: #fff;
+        }
+
+        .gratis-descargar:focus-visible {
+            outline: 3px solid #0071B5;
+            outline-offset: 2px;
+        }
+
+        .gratis-card-cuerpo {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(260px, 0.95fr);
+            gap: 1.25rem;
+        }
+
+        .gratis-panel {
+            min-width: 0;
+        }
+
+        .gratis-panel h4 {
+            margin: 0 0 0.4rem;
+            color: #12324d;
+            font-size: 1rem;
+        }
+
+        .gratis-regla,
+        .gratis-aviso,
+        .gratis-ranking-vacio,
+        .gratis-media {
+            margin: 0 0 0.85rem;
+            color: #5d7080;
+            line-height: 1.45;
+            font-size: 0.95rem;
+        }
+
+        .gratis-campos {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.65rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .gratis-campos label {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            color: #12324d;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .gratis-campos input {
+            width: 100%;
+            min-height: 44px;
+            padding: 0.45rem 0.7rem;
+            border: 1px solid #c5d7e6;
+            border-radius: 10px;
+            color: #12324d;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .gratis-campos input:focus-visible,
+        .gratis-usar:focus-visible,
+        .gratis-otro:focus-visible,
+        .gratis-publicar:focus-visible,
+        .gratis-dialogo button:focus-visible {
+            outline: 3px solid #0071B5;
+            outline-offset: 2px;
+        }
+
+        .gratis-nota-resultado {
+            margin: 0 0 0.35rem;
+            color: #12324d;
+            font-size: 1.15rem;
+        }
+
+        .gratis-nota-resultado strong {
+            color: var(--tipo-color, #0071B5);
+            font-size: 1.55rem;
+        }
+
+        .gratis-nota-blanco,
+        .gratis-nota-media,
+        .gratis-nota-aula,
+        .gratis-nota-error {
+            margin: 0 0 0.75rem;
+            font-size: 0.92rem;
+        }
+
+        .gratis-nota-blanco,
+        .gratis-nota-media,
+        .gratis-nota-aula {
+            color: #5d7080;
+            line-height: 1.45;
+        }
+
+        .gratis-nota-aula a {
+            color: #0071B5;
+            font-weight: 700;
+        }
+
+        .gratis-nota-error {
+            color: #9b2c2c;
+        }
+
+        .gratis-puesto {
+            margin: 0 0 0.85rem;
+            padding: 0.75rem 0.85rem;
+            border-radius: 12px;
+            background: #fff6e8;
+            color: #12324d;
+            line-height: 1.45;
+        }
+
+        .gratis-puesto strong {
+            display: block;
+            margin-bottom: 0.15rem;
+        }
+
+        .gratis-ranking-lista {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            max-height: 320px;
+            overflow: auto;
+            border: 1px solid #e6eef5;
+            border-radius: 12px;
+        }
+
+        .gratis-ranking-lista li {
+            display: grid;
+            grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+            gap: 0.55rem;
+            align-items: center;
+            padding: 0.55rem 0.75rem;
+            border-bottom: 1px solid #eef3f7;
+            color: #12324d;
+        }
+
+        .gratis-ranking-lista li:last-child {
+            border-bottom: none;
+        }
+
+        .gratis-ranking-lista .puesto {
+            color: #5d7080;
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+        }
+
+        .gratis-ranking-lista .alias {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .gratis-ranking-lista .nota {
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+        }
+
+        .gratis-ranking-lista .es-mia {
+            background: #fff6e8;
+        }
+
+        .gratis-tu {
+            margin-left: 0.35rem;
+            color: #9a5b00;
+            font-size: 0.75rem;
+            font-style: normal;
+            font-weight: 700;
+            text-transform: uppercase;
         }
 
         .gratis-vacio {
@@ -194,6 +502,50 @@
             color: #fff;
         }
 
+        .gratis-dialogo {
+            position: fixed;
+            inset: 0;
+            width: min(28rem, calc(100vw - 2rem));
+            height: fit-content;
+            max-height: calc(100vh - 2rem);
+            margin: auto;
+            border: none;
+            border-radius: 16px;
+            padding: 1.35rem 1.3rem 1.15rem;
+            box-shadow: 0 18px 50px rgba(0, 40, 70, 0.28);
+            overflow: auto;
+        }
+
+        .gratis-dialogo::backdrop {
+            background: rgba(18, 50, 77, 0.48);
+        }
+
+        .gratis-dialogo h3 {
+            margin: 0 0 0.55rem;
+            color: #12324d;
+            font-size: 1.25rem;
+        }
+
+        .gratis-dialogo p {
+            margin: 0 0 1.1rem;
+            color: #3d5160;
+            line-height: 1.5;
+        }
+
+        .gratis-dialogo-acciones {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+        }
+
+        @media (max-width: 800px) {
+            .gratis-card-cuerpo,
+            .gratis-campos {
+                grid-template-columns: 1fr;
+            }
+        }
+
         @media (max-width: 768px) {
             .gratis-hero {
                 padding: 2.25rem 1.1rem 2rem;
@@ -203,8 +555,32 @@
                 font-size: 1.85rem;
             }
 
-            .gratis-descargar,
-            .gratis-cuenta {
+            .gratis-card {
+                padding: 1rem 0.9rem 0.95rem;
+            }
+
+            .gratis-card h3 {
+                font-size: 1.28rem;
+            }
+
+            .gratis-descargar {
+                min-height: 44px;
+            }
+
+            .gratis-alias-acciones {
+                display: flex;
+                margin: 0.45rem 0 0;
+            }
+
+            .gratis-dialogo-acciones {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .gratis-publicar,
+            .gratis-cuenta,
+            .gratis-dialogo-aceptar,
+            .gratis-dialogo-cancelar {
                 width: 100%;
             }
         }
@@ -216,23 +592,125 @@
     <div class="gratis-hero-inner">
         <span class="gratis-kicker">Sin registro</span>
         <h1>Exámenes gratuitos</h1>
-        <p>Una muestra para ver cómo preparamos la oposición. La descargas al momento, sin crear una cuenta.</p>
+        <p>Una muestra para ver cómo preparamos la oposición. La descargas al momento, calculas tu nota y, si quieres, la comparas de forma anónima.</p>
     </div>
 </section>
 
 {% if grupos|length > 0 %}
+    <section class="gratis-pasos">
+        <h2>Cómo usarlo</h2>
+        <ol>
+            <li>Descarga el PDF y haz el examen.</li>
+            <li>Escribe aciertos y fallos. La nota sale sola, sobre 20.</li>
+        </ol>
+    </section>
+
     {% for grupo in grupos %}
         <section class="gratis-bloque">
             <h2 class="gratis-bloque-titulo" style="--tipo-color: {{ grupo.tipo.color }};">{{ grupo.tipo.etiqueta }}</h2>
-            <div class="gratis-grid">
-                {% for examen in grupo.examenes %}
-                    <article class="gratis-card" style="--tipo-color: {{ examen.tipo.color }}; --tipo-fondo: {{ examen.tipo.fondo }};">
+            {% for examen in grupo.examenes %}
+                {% set ranking = rankings[examen.id]|default({filas: [], total: 0, media: null, puesto: null, porEncima: null, mia: null}) %}
+                {% set abierta = loop.first and loop.parent.loop.first %}
+                <article class="gratis-card{{ abierta ? ' abierta' : '' }}" id="examen-{{ examen.id }}" style="--tipo-color: {{ examen.tipo.color }}; --tipo-fondo: {{ examen.tipo.fondo }};">
+                    <header class="gratis-card-cabecera">
                         <span class="gratis-tipo">{{ examen.tipo.etiqueta }}</span>
-                        <h3>{{ examen.nombre }}</h3>
-                        <a class="gratis-descargar" href="{{ path('app_examen_gratuito_descargar', {id: examen.id}) }}">Descargar PDF</a>
-                    </article>
-                {% endfor %}
-            </div>
+                        <div class="gratis-titulo-fila">
+                            <div class="gratis-titulo-texto">
+                                <h3>{{ examen.nombre }}</h3>
+                                <p class="gratis-resumen">{{ examen.resumen }}</p>
+                            </div>
+                            <a class="gratis-descargar" href="{{ path('app_examen_gratuito_descargar', {id: examen.id}) }}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1zm-7 15a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1z"/>
+                                </svg>
+                                Descargar PDF
+                            </a>
+                        </div>
+                        <button class="gratis-abrir" type="button" aria-expanded="{{ abierta ? 'true' : 'false' }}" aria-controls="detalle-{{ examen.id }}">{{ abierta ? 'Ocultar nota y ranking' : 'Ver nota y ranking' }}</button>
+                    </header>
+                    <div class="gratis-card-cuerpo" id="detalle-{{ examen.id }}">
+                        <section class="gratis-panel">
+                            <h4>Calcula tu nota</h4>
+                            <p class="gratis-regla">{{ examen.tipo.reglaNota }}</p>
+                            <form
+                                class="gratis-nota"
+                                method="post"
+                                action="{{ path('app_examen_gratuito_nota', {id: examen.id}) }}"
+                                data-fallos="{{ examen.tipo.fallosPorAcierto }}"
+                                data-total="{{ examen.tipo.preguntas }}"
+                                data-examen="{{ examen.nombre }}"
+                                data-media="{{ ranking.media is not null ? ranking.media|number_format(2, ',', '.') : '' }}"
+                                data-tenia="{{ ranking.mia ? '1' : '0' }}"
+                                data-nota-anterior="{{ ranking.mia ? ranking.mia.nota|number_format(2, ',', '.') : '' }}"
+                            >
+                                <input type="hidden" name="_token" value="{{ csrf_token('ranking_nota') }}">
+                                <input type="hidden" name="confirmar" value="">
+                                <div class="gratis-campos">
+                                    <label>Aciertos
+                                        <input name="aciertos" type="number" inputmode="numeric" min="0" max="{{ examen.tipo.preguntas }}" step="1" required autocomplete="off" {% if ranking.mia %}value="{{ ranking.mia.aciertos }}"{% endif %}>
+                                    </label>
+                                    <label>Fallos
+                                        <input name="errores" type="number" inputmode="numeric" min="0" max="{{ examen.tipo.preguntas }}" step="1" required autocomplete="off" {% if ranking.mia %}value="{{ ranking.mia.errores }}"{% endif %}>
+                                    </label>
+                                </div>
+                                <p class="gratis-nota-resultado" hidden>Nota: <strong></strong> / 20</p>
+                                <p class="gratis-nota-blanco" hidden></p>
+                                <p class="gratis-nota-media" hidden></p>
+                                <p class="gratis-nota-error" hidden></p>
+                                {% if alias %}
+                                    <p class="gratis-aviso">Al publicarla quedas en el ranking como <span class="gratis-alias-nombre">{{ alias }}</span>. Tiene que salir de tus respuestas. Se guarda en este navegador.</p>
+                                    <button class="gratis-publicar" type="submit">{{ ranking.mia ? 'Actualizar mi nota' : 'Publicar mi nota' }}</button>
+                                {% endif %}
+                            </form>
+                            {% if not alias %}
+                                <p class="gratis-aviso">Puedes calcularla ahora. Si la publicas, en el ranking te proponemos <span class="gratis-alias-nombre">{{ sugerencia }}</span>.</p>
+                                <form method="post" action="{{ path('app_examen_gratuito_alias') }}" class="gratis-alias-acciones">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('ranking_alias') }}">
+                                    <input type="hidden" name="examen" value="{{ examen.id }}">
+                                    <button class="gratis-usar" type="submit" name="accion" value="usar">Usar este</button>
+                                    <button class="gratis-otro" type="submit" name="accion" value="otro">Otro</button>
+                                </form>
+                            {% endif %}
+                            {% if not app.user %}
+                                <p class="gratis-nota-aula" hidden>En el aula tienes el temario completo, más exámenes y el seguimiento de tu estudio. <a href="{{ path('app_register') }}">Solicita una cuenta</a></p>
+                            {% endif %}
+                        </section>
+                        <section class="gratis-panel">
+                            <h4>Ranking anónimo</h4>
+                            {% if ranking.total == 0 %}
+                                <p class="gratis-ranking-vacio">Todavía no hay notas. Si haces el examen, puedes ser la primera persona en publicar la tuya.</p>
+                            {% else %}
+                                <p class="gratis-media">{{ ranking.total }} {{ ranking.total == 1 ? 'nota publicada' : 'notas publicadas' }}. Media: {{ ranking.media|number_format(2, ',', '.') }} / 20.</p>
+                                {% if ranking.puesto %}
+                                    <div class="gratis-puesto">
+                                        {% if ranking.total == 1 %}
+                                            <strong>Eres la primera nota de este examen.</strong>
+                                        {% else %}
+                                            <strong>Tu puesto: {{ ranking.puesto }} de {{ ranking.total }}.</strong>
+                                            {% if ranking.porEncima == 100 %}
+                                                Tu nota está por encima de todas las demás.
+                                            {% elseif ranking.porEncima == 0 %}
+                                                Las demás notas publicadas están por encima de la tuya.
+                                            {% elseif ranking.porEncima is not null %}
+                                                Tu nota está por encima del {{ ranking.porEncima }}% de las demás.
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                                <ol class="gratis-ranking-lista">
+                                    {% for fila in ranking.filas %}
+                                        <li class="{{ fila.mia ? 'es-mia' : '' }}">
+                                            <span class="puesto">{{ fila.puesto }}</span>
+                                            <span class="alias">{{ fila.alias }}{% if fila.mia %}<em class="gratis-tu">tú</em>{% endif %}</span>
+                                            <span class="nota">{{ fila.nota|number_format(2, ',', '.') }}</span>
+                                        </li>
+                                    {% endfor %}
+                                </ol>
+                            {% endif %}
+                        </section>
+                    </div>
+                </article>
+            {% endfor %}
         </section>
     {% endfor %}
 {% else %}
@@ -249,4 +727,214 @@
         <a class="gratis-cuenta" href="{{ path('app_register') }}">Solicita una cuenta</a>
     </section>
 {% endif %}
+
+<dialog class="gratis-dialogo" id="gratis-dialogo" aria-labelledby="gratis-dialogo-titulo">
+    <h3 id="gratis-dialogo-titulo"></h3>
+    <p id="gratis-dialogo-texto"></p>
+    <div class="gratis-dialogo-acciones">
+        <button class="gratis-dialogo-cancelar" type="button">Cancelar</button>
+        <button class="gratis-dialogo-aceptar" type="button">Sí, es mi nota real</button>
+    </div>
+</dialog>
+
+<script>
+(function () {
+    const dialogo = document.getElementById('gratis-dialogo');
+    if (!dialogo) {
+        return;
+    }
+    const titulo = document.getElementById('gratis-dialogo-titulo');
+    const texto = document.getElementById('gratis-dialogo-texto');
+    const aceptar = dialogo.querySelector('.gratis-dialogo-aceptar');
+    const cancelar = dialogo.querySelector('.gratis-dialogo-cancelar');
+    let formularioActivo = null;
+
+    function notaDe(aciertos, errores, total, fallos) {
+        if (aciertos + errores <= 0 || total <= 0) {
+            return 0;
+        }
+        const porAcierto = 20 / total;
+        const valor = (aciertos * porAcierto) - (errores * (porAcierto / fallos));
+        return Math.max(0, Math.min(20, Math.round((valor + Number.EPSILON) * 100) / 100));
+    }
+
+    function entero(valor) {
+        const textoNumero = String(valor).trim();
+        if (!/^(?:0|[1-9]\d{0,2})$/.test(textoNumero)) {
+            return null;
+        }
+        return Number(textoNumero);
+    }
+
+    function formato(nota) {
+        return nota.toFixed(2).replace('.', ',');
+    }
+
+    function fraseMedia(nota, mediaTexto) {
+        const mediaNumero = Number(String(mediaTexto).replace(',', '.'));
+        if (Number.isNaN(mediaNumero)) {
+            return 'La media de este examen es ' + mediaTexto + '.';
+        }
+        let sitio = 'coincide con la media';
+        if (nota > mediaNumero) {
+            sitio = 'está por encima de la media';
+        } else if (nota < mediaNumero) {
+            sitio = 'está por debajo de la media';
+        }
+        return 'La media de este examen es ' + mediaTexto + '. La tuya ' + sitio + '.';
+    }
+
+    function abrirTarjeta(id) {
+        document.querySelectorAll('.gratis-card').forEach((card) => {
+            const abierta = card.id === id;
+            card.classList.toggle('abierta', abierta);
+            const boton = card.querySelector('.gratis-abrir');
+            if (!boton) {
+                return;
+            }
+            boton.setAttribute('aria-expanded', abierta ? 'true' : 'false');
+            boton.textContent = abierta ? 'Ocultar nota y ranking' : 'Ver nota y ranking';
+        });
+    }
+
+    function prepararTarjetas() {
+        const hash = window.location.hash;
+        if (/^#examen-\d+$/.test(hash) && document.querySelector(hash)) {
+            abrirTarjeta(hash.slice(1));
+        }
+        document.querySelectorAll('.gratis-abrir').forEach((boton) => {
+            if (boton.__lista) {
+                return;
+            }
+            boton.__lista = true;
+            boton.addEventListener('click', () => {
+                const card = boton.closest('.gratis-card');
+                if (!card) {
+                    return;
+                }
+                if (card.classList.contains('abierta')) {
+                    card.classList.remove('abierta');
+                    boton.setAttribute('aria-expanded', 'false');
+                    boton.textContent = 'Ver nota y ranking';
+                    return;
+                }
+                abrirTarjeta(card.id);
+            });
+        });
+    }
+
+    function iniciar() {
+        document.querySelectorAll('form.gratis-nota').forEach((form) => {
+            if (form.__notaLista) {
+                return;
+            }
+            form.__notaLista = true;
+            const aciertos = form.querySelector('[name="aciertos"]');
+            const errores = form.querySelector('[name="errores"]');
+            const resultado = form.querySelector('.gratis-nota-resultado');
+            const blanco = form.querySelector('.gratis-nota-blanco');
+            const media = form.querySelector('.gratis-nota-media');
+            const aula = form.parentElement.querySelector('.gratis-nota-aula');
+            const error = form.querySelector('.gratis-nota-error');
+            const fallos = Number(form.dataset.fallos || '4');
+            const preguntas = Number(form.dataset.total || '50');
+            const mediaTexto = form.dataset.media || '';
+
+            function ocultarNota() {
+                resultado.hidden = true;
+                blanco.hidden = true;
+                if (media) {
+                    media.hidden = true;
+                }
+                if (aula) {
+                    aula.hidden = true;
+                }
+            }
+
+            function pintar() {
+                error.hidden = true;
+                const camposLlenos = aciertos.value.trim() !== '' && errores.value.trim() !== '';
+                const bien = entero(aciertos.value);
+                const mal = entero(errores.value);
+                if (!camposLlenos || bien === null || mal === null || bien + mal > preguntas) {
+                    ocultarNota();
+                    return null;
+                }
+                const nota = notaDe(bien, mal, preguntas, fallos);
+                resultado.hidden = false;
+                resultado.querySelector('strong').textContent = formato(nota);
+                blanco.hidden = false;
+                blanco.textContent = 'En blanco: ' + (preguntas - bien - mal) + '. No suman ni restan.';
+                if (media) {
+                    media.hidden = mediaTexto === '';
+                    media.textContent = mediaTexto === '' ? '' : fraseMedia(nota, mediaTexto);
+                }
+                if (aula) {
+                    aula.hidden = false;
+                }
+                return nota;
+            }
+
+            [aciertos, errores].forEach((campo) => campo.addEventListener('input', pintar));
+            pintar();
+
+            if (!form.querySelector('.gratis-publicar')) {
+                form.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    error.hidden = false;
+                    error.textContent = 'Acepta el nombre que te proponemos para publicar la nota.';
+                });
+                return;
+            }
+
+            form.addEventListener('submit', (event) => {
+                if (form.dataset.listo === '1') {
+                    return;
+                }
+                event.preventDefault();
+                event.stopPropagation();
+                const nota = pintar();
+                if (nota === null) {
+                    error.hidden = false;
+                    error.textContent = 'Revisa los aciertos y los fallos. Entre los dos no pueden pasar de las ' + preguntas + ' preguntas.';
+                    return;
+                }
+                formularioActivo = form;
+                const nombre = form.dataset.examen || 'este examen';
+                const notaTexto = formato(nota);
+                if (form.dataset.tenia === '1') {
+                    titulo.textContent = '¿Seguro que cambias tu nota?';
+                    texto.textContent = 'Vas a sustituir el ' + form.dataset.notaAnterior + ' que ya habías publicado por ' + notaTexto + ' sobre 20 en «' + nombre + '». Inventar el resultado, o poner uno mejor del que te ha salido, perjudica a las demás personas.';
+                } else {
+                    titulo.textContent = '¿Seguro que publicas esta nota?';
+                    texto.textContent = 'Vas a publicar ' + notaTexto + ' sobre 20 en «' + nombre + '». Inventar el resultado, o poner uno mejor del que te ha salido, perjudica a las demás personas que sí han hecho el examen. Publícala solo si sale de tus respuestas.';
+                }
+                dialogo.showModal();
+            });
+        });
+    }
+
+    aceptar.addEventListener('click', () => {
+        if (!formularioActivo) {
+            return;
+        }
+        formularioActivo.querySelector('[name="confirmar"]').value = '1';
+        formularioActivo.dataset.listo = '1';
+        dialogo.close();
+        formularioActivo.requestSubmit();
+    });
+    cancelar.addEventListener('click', () => dialogo.close());
+
+    document.addEventListener('DOMContentLoaded', () => {
+        prepararTarjetas();
+        iniciar();
+    });
+    document.addEventListener('turbo:load', () => {
+        prepararTarjetas();
+        iniciar();
+    });
+    window.addEventListener('hashchange', prepararTarjetas);
+})();
+</script>
 {% endblock %}

@@ -206,6 +206,7 @@ ARCHIVO DE REFERENCIA
 {$this->ejerciciosDistintos($claves)}
 {$this->preguntasIndependientes()}
 {$this->maquetaParaRecortar()}
+{$this->huecosConBarraBaja()}
 FORMATO DEL EXAMEN
 - {$total} preguntas, 4 opciones (A–D), una sola correcta. Reparte la letra correcta al azar.
 {$prioridad}{$this->listadoAreas($claves, $porArea)}
@@ -287,6 +288,17 @@ MAQUETA PARA QUE CADA PREGUNTA SE PUEDA RECORTAR ENTERA
 - El número y el enunciado quedan antes de [[IMG]]. Los puntos del plano, el norte, las flechas y el resto de marcas van dentro de la caja.
 - La caja no toca el pie de página, la franja ★ de la sección siguiente ni el número de la pregunta siguiente, y no se sale de los márgenes.
 RECORTE;
+    }
+
+    private function huecosConBarraBaja(): string
+    {
+        return <<<'BLANCOS'
+HUECOS DEL ENUNCIADO
+- Cuando la pregunta deja un blanco para completar (una analogía «A es a ___ lo que B es a ___», una frase incompleta o cualquier hueco), ese hueco se escribe con barras bajas: tres caracteres _ seguidos, así: ___.
+- Prohibido pintar el hueco como un cuadrado, una caja, un recuadro o un símbolo: □, ▢, ☐, ■, ◽, ⬜, ◻ o cualquier glifo parecido. Aunque el PDF de referencia marque el hueco con un cuadrado, no lo copies.
+- Correcto: «ESTROFA es a ___ lo que ESLABÓN es a ___». Incorrecto: «ESTROFA es a □ lo que ESLABÓN es a □».
+- Si una opción también lleva un hueco, ese hueco es igualmente ___, nunca un cuadrado.
+BLANCOS;
     }
 
     /**
@@ -420,6 +432,7 @@ ANTES DE ENTREGAR
 - Confirma que ningún tipo de ejercicio, y en especial la lámina de memoria, repite el del PDF adjunto.
 - Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.
 - Confirma que cada pregunta cabe en una sola página y que [[IMG]] queda justo antes de la caja y [[FIN]] justo después de las opciones.
+- Confirma que ningún hueco del enunciado ni de las opciones es un cuadrado: todos están escritos con ___.
 CIERRE;
         }
 
@@ -445,7 +458,8 @@ ANTES DE ENTREGAR
 - Comprueba con código cada respuesta: {$comprobacion}.
 - Revisa visualmente el PDF y envíamelo.
 - Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.
-- Confirma que cada pregunta cabe en una sola página y que [[IMG]] queda justo antes de la caja y [[FIN]] justo después de las opciones.{$memoria}
+- Confirma que cada pregunta cabe en una sola página y que [[IMG]] queda justo antes de la caja y [[FIN]] justo después de las opciones.
+- Confirma que ningún hueco del enunciado ni de las opciones es un cuadrado: todos están escritos con ___.{$memoria}
 CIERRE;
     }
 

@@ -86,6 +86,29 @@ class ExamenGratuito
         return $this;
     }
 
+    public function getResumen(): string
+    {
+        $preguntas = $this->tipo->preguntas();
+
+        return match ($this->tipo) {
+            TipoExamenGratuito::TEMARIO => $preguntas . ' preguntas del temario general',
+            TipoExamenGratuito::PSICOTECNICO => $preguntas . ' preguntas de psicotécnicos',
+            TipoExamenGratuito::ORDENANZAS => $this->resumenOrdenanzas($preguntas),
+        };
+    }
+
+    private function resumenOrdenanzas(int $preguntas): string
+    {
+        $lugar = trim((string) preg_replace('/\s+/u', ' ', (string) $this->nombre));
+        $lugar = trim((string) preg_replace('/^(?:test|oomm)\b\s*/iu', '', $lugar));
+        $lugar = trim((string) preg_replace('/^(?:test|oomm)\b\s*/iu', '', $lugar));
+        if ($lugar === '') {
+            return $preguntas . ' preguntas de ordenanzas municipales';
+        }
+
+        return $preguntas . ' preguntas de las ordenanzas de ' . $lugar;
+    }
+
     public function getDescargas(): int
     {
         return $this->descargas;
