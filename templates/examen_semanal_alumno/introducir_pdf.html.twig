@@ -8,6 +8,7 @@
         <h1>{% if esEdicion %}Editar{% else %}Introducir{% endif %} Resultados del Examen PDF</h1>
     </div>
     <div class="card-body">
+        {% include 'examen_semanal_alumno/_marca_especifica.html.twig' with {examen: examenSemanal} %}
         <div class="alert alert-info">
             <h4>{{ examenSemanal.nombre }}</h4>
             <p><strong>Número de preguntas:</strong> {{ examenSemanal.numeroPreguntas ?? 'No especificado' }}</p>

@@ -8,6 +8,7 @@
         <h1>Ranking - {{ examenSemanal.nombre }}</h1>
     </div>
     <div class="card-body">
+        {% include 'examen_semanal_alumno/_marca_especifica.html.twig' with {examen: examenSemanal} %}
         {% if posicion %}
             <div class="alert alert-info" style="margin-bottom: 2rem;">
                 <strong>Tu posición:</strong> {{ posicion }} de {{ examenes|length }}

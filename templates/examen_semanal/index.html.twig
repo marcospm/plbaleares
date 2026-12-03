@@ -373,8 +373,9 @@
                                     ✅ Respuestas
                                 </a>
                                 {% endif %}
-                                <form method="post" action="{{ path('app_examen_semanal_delete', {'id': examen.id}) }}" style="display: inline;" onsubmit="return confirm('¿Estás seguro de eliminar este examen semanal?');">
+                                <form method="post" action="{{ path('app_examen_semanal_delete', {'id': examen.id}) }}" style="display: inline;" data-preguntas="{{ preguntasAsociadas[examen.id]|default(0) }}" onsubmit="return confirmarBorradoExamen(this);">
                                     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ examen.id) }}">
+                                    <input type="hidden" name="borrar_preguntas" value="0">
                                     <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
                                 </form>
                             </div>
@@ -452,8 +453,9 @@
                         <a href="{{ path('app_examen_semanal_pdf', {'id': examen.id}) }}" class="btn btn-success btn-sm" target="_blank">PDF</a>
                         <a href="{{ path('app_examen_semanal_pdf_respuestas', {'id': examen.id}) }}" class="btn btn-info btn-sm" target="_blank">Respuestas</a>
                     {% endif %}
-                    <form method="post" action="{{ path('app_examen_semanal_delete', {'id': examen.id}) }}" onsubmit="return confirm('¿Estás seguro de eliminar este examen semanal?');">
+                    <form method="post" action="{{ path('app_examen_semanal_delete', {'id': examen.id}) }}" data-preguntas="{{ preguntasAsociadas[examen.id]|default(0) }}" onsubmit="return confirmarBorradoExamen(this);">
                         <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ examen.id) }}">
+                        <input type="hidden" name="borrar_preguntas" value="0">
                         <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
                     </form>
                 </div>
@@ -541,6 +543,21 @@
 </div>
 
 <script>
+function confirmarBorradoExamen(form) {
+    if (!confirm('¿Estás seguro de eliminar este examen semanal?')) {
+        return false;
+    }
+    var total = parseInt(form.getAttribute('data-preguntas') || '0', 10);
+    var campo = form.querySelector('input[name="borrar_preguntas"]');
+    if (campo) {
+        campo.value = '0';
+        if (total > 0 && confirm('Este examen tiene ' + total + (total === 1 ? ' pregunta asociada.' : ' preguntas asociadas.') + ' ¿Quieres borrarlas también? Si se crearon por error, así no se quedan duplicadas. Las que también estén en otro examen semanal se conservan.')) {
+            campo.value = '1';
+        }
+    }
+    return true;
+}
+
 function abrirModalPorcentajes(porcentajes) {
     const modal = document.getElementById('modalPorcentajes');
     const contenido = document.getElementById('contenidoPorcentajes');

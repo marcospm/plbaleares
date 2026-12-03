@@ -29,6 +29,7 @@ use App\Repository\LeyRepository;
 use App\Repository\ArticuloRepository;
 use App\Service\DificultadExamenService;
 use App\Service\ExamenSemanalPreguntasService;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Cache\CacheItemPoolInterface;
@@ -403,6 +404,7 @@ class ExamenSemanalController extends AbstractController
 
         $ids = array_map(static fn (ExamenSemanal $examen) => $examen->getId(), $examenes);
         $realizaciones = $this->examenSemanalRepository->contarRealizaciones($ids);
+        $preguntasAsociadas = $this->contarPreguntasAsociadas($ids);
 
         // Solo marcamos qué filas pueden mostrar la distribución. El cálculo
         // (seleccionar preguntas de todo el temario) se hace al pulsar el botón.
@@ -416,6 +418,7 @@ class ExamenSemanalController extends AbstractController
         return $this->render('examen_semanal/index.html.twig', [
             'examenes' => $examenes,
             'realizaciones' => $realizaciones,
+            'preguntasAsociadas' => $preguntasAsociadas,
             'examenesConDistribucion' => $examenesConDistribucion,
             'currentPage' => $page,
             'totalPages' => $totalPages,
@@ -1268,17 +1271,34 @@ class ExamenSemanalController extends AbstractController
                 return $this->redirectToRoute('app_examen_semanal_index', [], Response::HTTP_SEE_OTHER);
             }
 
+            $borrarPreguntas = $request->getPayload()->getBoolean('borrar_preguntas');
+
             try {
-                $this->liberarEjerciciosPsicotecnico($examenSemanal);
-                foreach ($this->entityManager->getRepository(\App\Entity\ExamenBorrador::class)->findBy(['examenSemanal' => $examenSemanal]) as $borradorAlumno) {
-                    $this->entityManager->remove($borradorAlumno);
-                }
-                $this->entityManager->remove($examenSemanal);
-                $this->entityManager->flush();
-                
+                [$borradas, $conservadas] = $this->entityManager->wrapInTransaction(function () use ($examenSemanal, $borrarPreguntas): array {
+                    $this->liberarEjerciciosPsicotecnico($examenSemanal);
+                    foreach ($this->entityManager->getRepository(\App\Entity\ExamenBorrador::class)->findBy(['examenSemanal' => $examenSemanal]) as $borradorAlumno) {
+                        $this->entityManager->remove($borradorAlumno);
+                    }
+                    $borradas = 0;
+                    $conservadas = 0;
+                    if ($borrarPreguntas) {
+                        [$borradas, $conservadas] = $this->borrarPreguntasAsociadas($examenSemanal);
+                    }
+                    $this->entityManager->remove($examenSemanal);
+
+                    return [$borradas, $conservadas];
+                });
+
                 $this->invalidarCacheExamenesSemanales();
-                
-                $this->addFlash('success', 'Examen semanal eliminado correctamente.');
+
+                $mensaje = 'Examen semanal eliminado correctamente.';
+                if ($borradas > 0) {
+                    $mensaje .= ' También se han borrado '.$borradas.' pregunta'.($borradas === 1 ? '' : 's').' asociada'.($borradas === 1 ? '' : 's').'.';
+                }
+                if ($conservadas > 0) {
+                    $mensaje .= ' Se han conservado '.$conservadas.' porque también pertenecen a otro examen semanal.';
+                }
+                $this->addFlash('success', $mensaje);
             } catch (ForeignKeyConstraintViolationException $e) {
                 $this->addFlash('error', 'No se puede eliminar el examen semanal porque tiene datos relacionados. Por favor, elimina primero los exámenes asociados.');
             } catch (\Exception $e) {
@@ -1287,6 +1307,123 @@ class ExamenSemanalController extends AbstractController
         }
 
         return $this->redirectToRoute('app_examen_semanal_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * @param list<int|null> $ids
+     * @return array<int, int>
+     */
+    private function contarPreguntasAsociadas(array $ids): array
+    {
+        $ids = array_values(array_filter($ids, static fn ($id): bool => is_int($id) && $id > 0));
+        $conteo = [];
+        if ($ids === []) {
+            return $conteo;
+        }
+
+        foreach (['examen_semanal_pregunta', 'examen_semanal_pregunta_municipal'] as $tabla) {
+            $filas = $this->entityManager->getConnection()->fetchAllAssociative(
+                'SELECT examen_semanal_id, COUNT(*) AS total FROM '.$tabla.' WHERE examen_semanal_id IN (?) GROUP BY examen_semanal_id',
+                [$ids],
+                [ArrayParameterType::INTEGER]
+            );
+            foreach ($filas as $fila) {
+                $id = (int) $fila['examen_semanal_id'];
+                $conteo[$id] = ($conteo[$id] ?? 0) + (int) $fila['total'];
+            }
+        }
+
+        return $conteo;
+    }
+
+    /**
+     * @return array{0: int, 1: int}
+     */
+    private function borrarPreguntasAsociadas(ExamenSemanal $examen): array
+    {
+        $generales = $examen->getPreguntas()->toArray();
+        $municipales = $examen->getPreguntasMunicipales()->toArray();
+        $ocupadasGenerales = $this->idsEnOtrosExamenes($examen, 'preguntas', array_map(static fn (Pregunta $pregunta): ?int => $pregunta->getId(), $generales));
+        $ocupadasMunicipales = $this->idsEnOtrosExamenes($examen, 'preguntasMunicipales', array_map(static fn (PreguntaMunicipal $pregunta): ?int => $pregunta->getId(), $municipales));
+
+        $aBorrarGenerales = [];
+        $aBorrarMunicipales = [];
+        $conservadas = 0;
+
+        foreach ($generales as $pregunta) {
+            $examen->removePregunta($pregunta);
+            $id = $pregunta->getId();
+            if ($id !== null && isset($ocupadasGenerales[$id])) {
+                ++$conservadas;
+                continue;
+            }
+            $aBorrarGenerales[] = $pregunta;
+        }
+        foreach ($municipales as $pregunta) {
+            $examen->removePreguntasMunicipale($pregunta);
+            $id = $pregunta->getId();
+            if ($id !== null && isset($ocupadasMunicipales[$id])) {
+                ++$conservadas;
+                continue;
+            }
+            $aBorrarMunicipales[] = $pregunta;
+        }
+
+        $idsGenerales = array_values(array_filter(array_map(static fn (Pregunta $pregunta): ?int => $pregunta->getId(), $aBorrarGenerales)));
+        if ($idsGenerales !== []) {
+            $conexion = $this->entityManager->getConnection();
+            $conexion->executeStatement(
+                'UPDATE mensaje_pregunta SET mensaje_padre_id = NULL WHERE pregunta_id IN (?)',
+                [$idsGenerales],
+                [ArrayParameterType::INTEGER]
+            );
+            $conexion->executeStatement(
+                'DELETE FROM mensaje_pregunta WHERE pregunta_id IN (?)',
+                [$idsGenerales],
+                [ArrayParameterType::INTEGER]
+            );
+        }
+
+        $this->entityManager->flush();
+
+        foreach ($aBorrarGenerales as $pregunta) {
+            $this->entityManager->remove($pregunta);
+        }
+        foreach ($aBorrarMunicipales as $pregunta) {
+            $this->entityManager->remove($pregunta);
+        }
+
+        return [count($aBorrarGenerales) + count($aBorrarMunicipales), $conservadas];
+    }
+
+    /**
+     * @param list<int|null> $ids
+     * @return array<int, true>
+     */
+    private function idsEnOtrosExamenes(ExamenSemanal $examen, string $relacion, array $ids): array
+    {
+        $ids = array_values(array_filter($ids, static fn ($id): bool => is_int($id) && $id > 0));
+        if ($ids === [] || $examen->getId() === null) {
+            return [];
+        }
+
+        $filas = $this->entityManager->createQueryBuilder()
+            ->select('DISTINCT p.id')
+            ->from(ExamenSemanal::class, 'e')
+            ->join('e.'.$relacion, 'p')
+            ->where('e != :examen')
+            ->andWhere('p.id IN (:ids)')
+            ->setParameter('examen', $examen)
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        $ocupadas = [];
+        foreach ($filas as $id) {
+            $ocupadas[(int) $id] = true;
+        }
+
+        return $ocupadas;
     }
 
     private function liberarEjerciciosPsicotecnico(ExamenSemanal $examen): void

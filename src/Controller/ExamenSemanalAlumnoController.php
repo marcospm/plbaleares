@@ -17,6 +17,7 @@ use App\Service\CalculoNota;
 use App\Service\NotificacionService;
 use App\Service\ExamenSemanalPreguntasService;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -67,24 +68,37 @@ class ExamenSemanalAlumnoController extends AbstractController
             }
         }
 
-        // Generar clave de caché única para este alumno y sus grupos (incluyendo versión)
+        // Generar clave de caché única para este alumno y sus grupos (incluyendo versión).
+        // Se guardan solo los ids: cachear las entidades perdía alumno y grupo.
         $gruposIdsSorted = $gruposIds;
         sort($gruposIdsSorted);
-        $cacheKey = 'examenes_semanales_alumno_' . $alumno->getId() . '_grupos_' . md5(implode(',', $gruposIdsSorted)) . '_v' . $version;
-        
-        // Intentar obtener del caché
-        $todosExamenes = null;
+        $cacheKey = 'examenes_semanales_alumno_' . $alumno->getId() . '_grupos_' . md5(implode(',', $gruposIdsSorted)) . '_v' . $version . '_audiencia';
+
+        $idsCache = null;
+        $item = null;
         if ($this->cache) {
             $item = $this->cache->getItem($cacheKey);
-            if ($item->isHit()) {
-                $todosExamenes = $item->get();
+            if ($item->isHit() && is_array($item->get())) {
+                $idsCache = $item->get();
             }
         }
-        
-        // Si no está en caché, obtener de la base de datos
-        if ($todosExamenes === null) {
+
+        $conAudiencia = static function (QueryBuilder $qb): QueryBuilder {
+            return $qb
+                ->leftJoin('e.alumno', 'alumno')->addSelect('alumno')
+                ->leftJoin('e.grupo', 'grupo')->addSelect('grupo');
+        };
+
+        if (is_array($idsCache)) {
+            $todosExamenes = $idsCache === [] ? [] : $conAudiencia($this->examenSemanalRepository->createQueryBuilder('e'))
+                ->where('e.id IN (:ids)')
+                ->setParameter('ids', $idsCache)
+                ->orderBy('e.fechaApertura', 'DESC')
+                ->getQuery()
+                ->getResult();
+        } else {
             // Sin audiencia: todos. Con grupo: el grupo. Con alumno: solo esa persona.
-            $qb = $this->examenSemanalRepository->createQueryBuilder('e')
+            $qb = $conAudiencia($this->examenSemanalRepository->createQueryBuilder('e'))
                 ->where('e.activo = :activo')
                 ->andWhere('e.fechaCierre >= :ahora')
                 ->andWhere('(e.alumno = :alumnoId) OR (e.alumno IS NULL AND (e.grupo IS NULL OR e.grupo IN (:gruposIds)))')
@@ -93,13 +107,12 @@ class ExamenSemanalAlumnoController extends AbstractController
                 ->setParameter('alumnoId', $alumno->getId())
                 ->setParameter('gruposIds', !empty($gruposIds) ? $gruposIds : [-1])
                 ->orderBy('e.fechaApertura', 'DESC');
-            
+
             $todosExamenes = $qb->getQuery()->getResult();
-            
-            // Guardar en caché (5 minutos)
-            if ($this->cache) {
-                $item->set($todosExamenes);
-                $item->expiresAfter(300); // 5 minutos
+
+            if ($this->cache && $item) {
+                $item->set(array_values(array_map(static fn (ExamenSemanal $examen): int => (int) $examen->getId(), $todosExamenes)));
+                $item->expiresAfter(300);
                 $this->cache->save($item);
             }
         }

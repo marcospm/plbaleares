@@ -1058,8 +1058,15 @@ class ExamenController extends AbstractController
         // Si no existe, será null y el JavaScript lo manejará
         $tiempoInicioSesion = $session->get('examen_tiempo_inicio');
 
+        $examenSemanal = null;
+        $examenSemanalId = (int) ($config['examen_semanal_id'] ?? 0);
+        if ($examenSemanalId > 0) {
+            $examenSemanal = $this->entityManager->getRepository(\App\Entity\ExamenSemanal::class)->find($examenSemanalId);
+        }
+
         return $this->render('examen/pregunta.html.twig', [
             'pregunta' => $pregunta,
+            'examenSemanal' => $examenSemanal,
             'numero' => $numero,
             'total' => count($preguntasIds),
             'preguntasIds' => $preguntasIds,

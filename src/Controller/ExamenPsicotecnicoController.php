@@ -412,7 +412,14 @@ class ExamenPsicotecnicoController extends AbstractController
             }
         }
 
+        $examenSemanal = null;
+        $examenSemanalId = (int) ($datos['examen_semanal_id'] ?? 0);
+        if ($examenSemanalId > 0) {
+            $examenSemanal = $this->entityManager->find(ExamenSemanal::class, $examenSemanalId);
+        }
+
         return $this->render('examen_psicotecnico/pregunta.html.twig', [
+            'examenSemanal' => $examenSemanal,
             'numero' => $numero,
             'total' => $total,
             'ejercicio' => $ejercicio,

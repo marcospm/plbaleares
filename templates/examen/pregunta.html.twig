@@ -25,6 +25,9 @@
     </div>
     <turbo-frame id="examen-pregunta">
     <div class="card-body">
+        {% if examenSemanal is defined %}
+            {% include 'examen_semanal_alumno/_marca_especifica.html.twig' with {examen: examenSemanal} %}
+        {% endif %}
         {# Listado de preguntas - Navegación rápida #}
         <div style="background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 0.75rem; margin-bottom: 1.5rem;">
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">

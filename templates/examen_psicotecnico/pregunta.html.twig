@@ -28,6 +28,9 @@
         </div>
     </div>
     <div class="card-body">
+        {% if examenSemanal is defined %}
+            {% include 'examen_semanal_alumno/_marca_especifica.html.twig' with {examen: examenSemanal} %}
+        {% endif %}
         <form method="post" action="{{ path('app_examen_psicotecnico_pregunta', {numero: numero}) }}" id="formPregunta" data-turbo="false">
             <input type="hidden" name="_token" value="{{ csrf_token('examen_psicotecnico_respuesta') }}">
             <input type="hidden" name="tiempo_restante" id="tiempo-restante" value="">
