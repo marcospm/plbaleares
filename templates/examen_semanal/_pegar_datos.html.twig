@@ -26,7 +26,7 @@
             <input type="datetime-local" class="form-control" name="fechaCierre" id="examen-cierre" required value="{{ datosExamen.fechaCierreIso|default('') }}">
         </div>
     </div>
-    <div class="mb-0">
+    <div class="mb-3">
         <label class="form-label" for="examen-grupo">Grupo</label>
         <select class="form-control" name="grupo" id="examen-grupo">
             <option value="0">Todos los alumnos</option>
@@ -36,4 +36,15 @@
         </select>
         <small class="text-muted">Si eliges un grupo, solo los alumnos de ese grupo verán el examen.</small>
     </div>
+    <div class="mb-0">
+        <label class="form-label" for="examen-alumno">Alumno</label>
+        <select class="form-control" name="alumno" id="examen-alumno">
+            <option value="0">Ningún alumno en concreto</option>
+            {% for alumno in alumnos|default([]) %}
+                <option value="{{ alumno.id }}"{% if datosExamen.alumnoId|default(0) == alumno.id %} selected{% endif %}>{{ alumno.nombreDisplay }} ({{ alumno.username }})</option>
+            {% endfor %}
+        </select>
+        <small class="text-muted">Si eliges un alumno, el examen será solo para esa persona y se ignorará el grupo.</small>
+    </div>
 </div>
+{% include 'examen_semanal/_audiencia_exclusiva.html.twig' with {grupoId: 'examen-grupo', alumnoId: 'examen-alumno'} %}

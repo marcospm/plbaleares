@@ -1,0 +1,7 @@
+{% if examen.alumno %}
+    Solo {{ examen.alumno.nombreDisplay }}
+{% elseif examen.grupo %}
+    Grupo {{ examen.grupo.nombre }}
+{% else %}
+    Todos los alumnos
+{% endif %}

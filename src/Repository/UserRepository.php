@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
@@ -378,6 +379,43 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $user->setPassword($newHashedPassword);
         $this->getEntityManager()->persist($user);
         $this->getEntityManager()->flush();
+    }
+
+    public function alumnosActivosQueryBuilder(): QueryBuilder
+    {
+        return $this->createQueryBuilder('u')
+            ->where('u.activo = :activo')
+            ->andWhere('u.eliminado = :no')
+            ->andWhere('u.suprimido = :no')
+            ->andWhere('u.roles NOT LIKE :roleProfesor')
+            ->andWhere('u.roles NOT LIKE :roleAdmin')
+            ->setParameter('activo', true)
+            ->setParameter('no', false)
+            ->setParameter('roleProfesor', '%"ROLE_PROFESOR"%')
+            ->setParameter('roleAdmin', '%"ROLE_ADMIN"%');
+    }
+
+    /**
+     * @return list<User>
+     */
+    public function findAlumnosActivos(): array
+    {
+        return $this->alumnosActivosQueryBuilder()
+            ->orderBy('u.nombre', 'ASC')
+            ->addOrderBy('u.username', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function esAlumnoAsignable(User $user): bool
+    {
+        if (!$user->isActivo() || $user->isEliminado() || $user->isSuprimido()) {
+            return false;
+        }
+
+        $roles = $user->getRoles();
+
+        return !in_array('ROLE_PROFESOR', $roles, true) && !in_array('ROLE_ADMIN', $roles, true);
     }
 
     //    /**

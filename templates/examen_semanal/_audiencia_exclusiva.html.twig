@@ -1,0 +1,26 @@
+<script>
+(function () {
+    var grupoId = {{ grupoId|json_encode|raw }};
+    var alumnoId = {{ alumnoId|json_encode|raw }};
+    function enlazarAudiencia() {
+        var grupo = document.getElementById(grupoId);
+        var alumno = document.getElementById(alumnoId);
+        if (!grupo || !alumno || grupo.dataset.audienciaLigada === '1') {
+            return;
+        }
+        grupo.dataset.audienciaLigada = '1';
+        grupo.addEventListener('change', function () {
+            if (grupo.value !== '' && grupo.value !== '0') {
+                alumno.value = alumno.querySelector('option[value=""]') ? '' : '0';
+            }
+        });
+        alumno.addEventListener('change', function () {
+            if (alumno.value !== '' && alumno.value !== '0') {
+                grupo.value = grupo.querySelector('option[value=""]') ? '' : '0';
+            }
+        });
+    }
+    enlazarAudiencia();
+    document.addEventListener('turbo:load', enlazarAudiencia);
+})();
+</script>

@@ -4,7 +4,7 @@
         <li><strong>Nombre:</strong> {{ examenPegado.nombre }}</li>
         <li><strong>Apertura:</strong> {{ examenPegado.fechaApertura }}</li>
         <li><strong>Cierre:</strong> {{ examenPegado.fechaCierre }}</li>
-        <li><strong>Grupo:</strong> {{ examenPegado.grupoNombre|default('Todos los alumnos') }}</li>
+        <li><strong>Para:</strong> {% if examenPegado.alumnoNombre|default('') %}Solo {{ examenPegado.alumnoNombre }}{% elseif examenPegado.grupoNombre|default('') %}Grupo {{ examenPegado.grupoNombre }}{% else %}Todos los alumnos{% endif %}</li>
         {% if examenPegado.descripcion|default('') %}
             <li><strong>Descripción:</strong> {{ examenPegado.descripcion }}</li>
         {% endif %}

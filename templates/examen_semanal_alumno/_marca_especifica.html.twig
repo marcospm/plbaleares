@@ -1,0 +1,18 @@
+{% if examen.alumno or examen.grupo %}
+    {% if compacta|default(false) %}
+        <span class="marca-especifica-compacta">{% if examen.alumno %}Específico para ti{% else %}De tu grupo{% endif %}</span>
+    {% else %}
+        <div class="marca-especifica">
+            <span class="marca-especifica-titulo">
+                {% if examen.alumno %}Examen específico para ti{% else %}Examen específico para tu grupo{% endif %}
+            </span>
+            <span class="marca-especifica-detalle">
+                {% if examen.alumno %}
+                    Tu profesor lo ha preparado solo para ti.
+                {% else %}
+                    Preparado para {{ examen.grupo.nombre }}.
+                {% endif %}
+            </span>
+        </div>
+    {% endif %}
+{% endif %}

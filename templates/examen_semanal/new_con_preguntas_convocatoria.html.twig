@@ -309,6 +309,28 @@
                             <input type="datetime-local" id="fechaCierre" class="form-control" required>
                         </div>
                     </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="grupoExamen">Grupo</label>
+                            <select id="grupoExamen" class="form-control">
+                                <option value="">Todos los alumnos</option>
+                                {% for grupo in grupos|default([]) %}
+                                    <option value="{{ grupo.id }}">{{ grupo.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="alumnoExamen">Alumno</label>
+                            <select id="alumnoExamen" class="form-control">
+                                <option value="">Ningún alumno en concreto</option>
+                                {% for alumno in alumnos|default([]) %}
+                                    <option value="{{ alumno.id }}">{{ alumno.nombreDisplay }} ({{ alumno.username }})</option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Si eliges un alumno, el examen será solo para esa persona.</small>
+                        </div>
+                    </div>
+                    {% include 'examen_semanal/_audiencia_exclusiva.html.twig' with {grupoId: 'grupoExamen', alumnoId: 'alumnoExamen'} %}
                     <div class="form-group">
                         <label>Convocatoria *</label>
                         <select id="convocatoriaSelect" class="form-control" required>
@@ -515,7 +537,9 @@ function crearExamen() {
         fechaApertura: document.getElementById('fechaApertura').value,
         fechaCierre: document.getElementById('fechaCierre').value,
         dificultad: document.getElementById('dificultadExamen').value,
-        convocatoriaId: document.getElementById('convocatoriaSelect').value
+        convocatoriaId: document.getElementById('convocatoriaSelect').value,
+        grupoId: document.getElementById('grupoExamen').value,
+        alumnoId: document.getElementById('alumnoExamen').value
     };
 
     console.log('Datos del examen:', datos);

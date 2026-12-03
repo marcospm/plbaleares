@@ -323,7 +323,10 @@
             <tbody>
                 {% for examen in examenes %}
                     <tr>
-                        <td><strong>{{ examen.nombre }}</strong></td>
+                        <td>
+                            <strong>{{ examen.nombre }}</strong>
+                            <div class="text-muted" style="font-size: 0.8rem;">{% include 'examen_semanal/_audiencia.html.twig' with {examen: examen} %}</div>
+                        </td>
                         <td><span class="badge badge-{{ examen.dificultad }}">{{ examen.getDificultadLabel() }}</span></td>
                         <td>
                             {% if examen.borrador %}
@@ -403,6 +406,10 @@
                     {% endif %}
                 </div>
                 <div class="examen-card-meta">
+                    <div>
+                        <span class="examen-card-label">Para</span>
+                        <span class="examen-card-value">{% include 'examen_semanal/_audiencia.html.twig' with {examen: examen} %}</span>
+                    </div>
                     <div>
                         <span class="examen-card-label">Dificultad</span>
                         <span class="examen-card-value"><span class="badge badge-{{ examen.dificultad }}">{{ examen.getDificultadLabel() }}</span></span>

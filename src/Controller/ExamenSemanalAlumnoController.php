@@ -83,15 +83,15 @@ class ExamenSemanalAlumnoController extends AbstractController
         
         // Si no está en caché, obtener de la base de datos
         if ($todosExamenes === null) {
-            // Obtener todos los exámenes semanales activos que aún no han cerrado
-            // Filtrar: mostrar exámenes sin grupo (para todos) o exámenes del grupo del alumno
+            // Sin audiencia: todos. Con grupo: el grupo. Con alumno: solo esa persona.
             $qb = $this->examenSemanalRepository->createQueryBuilder('e')
                 ->where('e.activo = :activo')
                 ->andWhere('e.fechaCierre >= :ahora')
-                ->andWhere('(e.grupo IS NULL OR e.grupo IN (:gruposIds))')
+                ->andWhere('(e.alumno = :alumnoId) OR (e.alumno IS NULL AND (e.grupo IS NULL OR e.grupo IN (:gruposIds)))')
                 ->setParameter('activo', true)
                 ->setParameter('ahora', $ahora)
-                ->setParameter('gruposIds', !empty($gruposIds) ? $gruposIds : [-1]) // Si no tiene grupos, usar ID inexistente
+                ->setParameter('alumnoId', $alumno->getId())
+                ->setParameter('gruposIds', !empty($gruposIds) ? $gruposIds : [-1])
                 ->orderBy('e.fechaApertura', 'DESC');
             
             $todosExamenes = $qb->getQuery()->getResult();
@@ -219,6 +219,9 @@ class ExamenSemanalAlumnoController extends AbstractController
         }
 
         $alumno = $this->getUser();
+        if (!$alumno instanceof User || !$examenSemanal->visiblePara($alumno)) {
+            throw $this->createAccessDeniedException('Este examen no está asignado a tu usuario.');
+        }
 
         if ($examenSemanal->isPsicotecnico()) {
             return $this->redirectToRoute('app_examen_psicotecnico_semanal', ['id' => $examenSemanal->getId()]);
@@ -411,8 +414,11 @@ class ExamenSemanalAlumnoController extends AbstractController
             ->getQuery()
             ->getResult();
 
-        // Calcular posición del alumno actual
         $alumno = $this->getUser();
+        if (!$alumno instanceof User || !$examenSemanal->visiblePara($alumno)) {
+            throw $this->createAccessDeniedException('Este examen no está asignado a tu usuario.');
+        }
+
         $posicion = null;
         $miExamen = null;
         
@@ -442,6 +448,9 @@ class ExamenSemanalAlumnoController extends AbstractController
         }
 
         $alumno = $this->getUser();
+        if (!$alumno instanceof User || !$examenSemanal->visiblePara($alumno)) {
+            throw $this->createAccessDeniedException('Este examen no está asignado a tu usuario.');
+        }
 
         // Verificar que el examen esté disponible
         if (!$examenSemanal->estaDisponible()) {

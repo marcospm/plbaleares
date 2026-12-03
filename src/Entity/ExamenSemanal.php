@@ -78,6 +78,10 @@ class ExamenSemanal
     #[ORM\JoinColumn(nullable: true)]
     private ?Grupo $grupo = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $alumno = null;
+
     #[ORM\Column(options: ['default' => false])]
     private bool $borrador = false;
 
@@ -478,6 +482,47 @@ class ExamenSemanal
         $this->grupo = $grupo;
 
         return $this;
+    }
+
+    public function getAlumno(): ?User
+    {
+        return $this->alumno;
+    }
+
+    public function setAlumno(?User $alumno): static
+    {
+        $this->alumno = $alumno;
+
+        return $this;
+    }
+
+    /**
+     * Un alumno concreto excluye al grupo: el examen queda solo para esa persona.
+     */
+    public function dejarSoloAlumnoSiHay(): void
+    {
+        if ($this->alumno !== null) {
+            $this->grupo = null;
+        }
+    }
+
+    public function visiblePara(User $usuario): bool
+    {
+        if ($this->alumno !== null) {
+            return $this->alumno->getId() === $usuario->getId();
+        }
+
+        if ($this->grupo === null) {
+            return true;
+        }
+
+        foreach ($usuario->getGrupos() as $grupoAlumno) {
+            if ($grupoAlumno->getId() === $this->grupo->getId()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function isBorrador(): bool

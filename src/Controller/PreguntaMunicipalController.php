@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Repository\ExamenSemanalRepository;
 use App\Form\PreguntaMunicipalType;
 use App\Repository\GrupoRepository;
+use App\Repository\UserRepository;
 use App\Repository\PreguntaMunicipalRepository;
 use App\Repository\MunicipioRepository;
 use App\Repository\TemaMunicipalRepository;
@@ -354,9 +355,10 @@ class PreguntaMunicipalController extends AbstractController
     public function pegarExamenSemanal(
         MunicipioRepository $municipioRepository,
         GrupoRepository $grupoRepository,
+        UserRepository $userRepository,
         Request $request
     ): Response {
-        return $this->renderPegarMunicipal($municipioRepository, $request, true, $grupoRepository);
+        return $this->renderPegarMunicipal($municipioRepository, $request, true, $grupoRepository, $userRepository);
     }
 
     #[Route('/continuar-borrador-examen/{id}', name: 'app_pregunta_municipal_continuar_borrador_examen', methods: ['GET'], requirements: ['id' => '\d+'])]
@@ -1646,7 +1648,8 @@ class PreguntaMunicipalController extends AbstractController
         MunicipioRepository $municipioRepository,
         Request $request,
         bool $paraExamen,
-        ?GrupoRepository $grupoRepository = null
+        ?GrupoRepository $grupoRepository = null,
+        ?UserRepository $userRepository = null
     ): Response {
         $municipios = $municipioRepository->createQueryBuilder('m')
             ->orderBy('m.nombre', 'ASC')
@@ -1663,6 +1666,7 @@ class PreguntaMunicipalController extends AbstractController
             'tituloPagina' => $paraExamen ? 'Examen semanal municipal desde el prompt' : 'Pegar preguntas municipales',
             'rutaCancelar' => $paraExamen ? 'app_examen_semanal_new' : 'app_pregunta_municipal_index',
             'grupos' => $paraExamen && $grupoRepository ? $grupoRepository->findBy([], ['nombre' => 'ASC']) : [],
+            'alumnos' => $paraExamen && $userRepository ? $userRepository->findAlumnosActivos() : [],
             'datosExamen' => $datosExamen,
             'bloqueInicial' => $paraExamen ? (string) $request->getSession()->get('examen_semanal_bloque', '') : '',
         ]);
@@ -1689,6 +1693,7 @@ class PreguntaMunicipalController extends AbstractController
             'fechaApertura' => (string) $request->request->get('fechaApertura', ''),
             'fechaCierre' => (string) $request->request->get('fechaCierre', ''),
             'grupoId' => $this->grupoIdDesdeRequest($request),
+            'alumnoId' => $this->alumnoIdDesdeRequest($request),
             'dificultad' => (string) $request->request->get('dificultad', ''),
         ]);
         $borradorId = $request->request->getInt('borrador_id');
@@ -1725,6 +1730,13 @@ class PreguntaMunicipalController extends AbstractController
         $grupo = $request->request->get('grupo');
 
         return is_numeric($grupo) ? (int) $grupo : 0;
+    }
+
+    private function alumnoIdDesdeRequest(Request $request): int
+    {
+        $alumno = $request->request->get('alumno');
+
+        return is_numeric($alumno) ? (int) $alumno : 0;
     }
 
     private function maximoPegadoMunicipal(): int

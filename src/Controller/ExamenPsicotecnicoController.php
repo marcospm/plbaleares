@@ -63,18 +63,8 @@ class ExamenPsicotecnicoController extends AbstractController
         }
 
         $usuario = $this->usuario();
-        $grupo = $examenSemanal->getGrupo();
-        if ($grupo !== null) {
-            $pertenece = false;
-            foreach ($usuario->getGrupos() as $grupoAlumno) {
-                if ($grupoAlumno->getId() === $grupo->getId()) {
-                    $pertenece = true;
-                    break;
-                }
-            }
-            if (!$pertenece) {
-                throw $this->createAccessDeniedException();
-            }
+        if (!$examenSemanal->visiblePara($usuario)) {
+            throw $this->createAccessDeniedException('Este examen no está asignado a tu usuario.');
         }
 
         $hecho = $this->examenes->findOneBy(['usuario' => $usuario, 'examenSemanal' => $examenSemanal]);

@@ -31,7 +31,7 @@ class ExamenSemanalDesdePegado
     }
 
     /**
-     * @param array{nombre?: string, descripcion?: string, fechaApertura?: string, fechaCierre?: string, grupoId?: int, dificultad?: string} $entrada
+     * @param array{nombre?: string, descripcion?: string, fechaApertura?: string, fechaCierre?: string, grupoId?: int, alumnoId?: int, dificultad?: string} $entrada
      * @return array{error: ?string, datos: array<string, mixed>}
      */
     public function validar(string $tipo, array $entrada): array
@@ -41,9 +41,23 @@ class ExamenSemanalDesdePegado
         $apertura = $this->fecha((string) ($entrada['fechaApertura'] ?? ''));
         $cierre = $this->fecha((string) ($entrada['fechaCierre'] ?? ''));
         $grupoId = (int) ($entrada['grupoId'] ?? 0);
+        $alumnoId = (int) ($entrada['alumnoId'] ?? 0);
         $dificultad = (string) ($entrada['dificultad'] ?? '');
         $grupoNombre = null;
         $grupoInvalido = false;
+        $alumnoNombre = null;
+        $alumnoInvalido = false;
+
+        if ($alumnoId > 0) {
+            $alumno = $this->userRepository->find($alumnoId);
+            if (!$alumno instanceof User || !$this->userRepository->esAlumnoAsignable($alumno)) {
+                $alumnoInvalido = true;
+                $alumnoId = 0;
+            } else {
+                $alumnoNombre = $alumno->getNombreDisplay();
+                $grupoId = 0;
+            }
+        }
 
         if ($grupoId > 0) {
             $grupo = $this->grupoRepository->find($grupoId);
@@ -64,6 +78,8 @@ class ExamenSemanalDesdePegado
             'fechaCierre' => $cierre?->format('d/m/Y H:i') ?? '',
             'grupoId' => $grupoInvalido ? 0 : $grupoId,
             'grupoNombre' => $grupoNombre,
+            'alumnoId' => $alumnoId,
+            'alumnoNombre' => $alumnoNombre,
             'dificultad' => $dificultad,
         ];
 
@@ -78,6 +94,8 @@ class ExamenSemanalDesdePegado
             $error = 'La fecha de cierre debe ser posterior a la fecha de apertura.';
         } elseif (!$this->dificultadExamenService->acepta($dificultad, true)) {
             $error = 'Esa dificultad no está disponible.';
+        } elseif ($alumnoInvalido) {
+            $error = 'El alumno seleccionado no es válido.';
         } elseif ($grupoInvalido) {
             $error = 'El grupo seleccionado no es válido.';
         }
@@ -116,9 +134,7 @@ class ExamenSemanalDesdePegado
         $examen->setBorrador(false);
         $examen->setBloqueBorrador(null);
         $examen->setBorradorMeta(null);
-
-        $grupoId = (int) ($datos['grupoId'] ?? 0);
-        $examen->setGrupo($grupoId > 0 ? $this->grupoRepository->find($grupoId) : null);
+        $this->asignarAudiencia($examen, $datos);
 
         if (($datos['tipo'] ?? '') === 'municipal') {
             if ($preguntasMunicipales === []) {
@@ -195,8 +211,7 @@ class ExamenSemanalDesdePegado
         $examen->setBorradorMeta($meta);
         $examen->setNumeroPreguntas($preguntasValidas);
 
-        $grupoId = (int) ($datos['grupoId'] ?? 0);
-        $examen->setGrupo($grupoId > 0 ? $this->grupoRepository->find($grupoId) : null);
+        $this->asignarAudiencia($examen, $datos);
 
         if (($datos['tipo'] ?? '') === 'municipal') {
             $municipioId = (int) ($meta['municipioId'] ?? 0);
@@ -232,6 +247,8 @@ class ExamenSemanalDesdePegado
             'fechaCierre' => $cierre?->format('d/m/Y H:i') ?? '',
             'grupoId' => (int) ($examen->getGrupo()?->getId() ?? 0),
             'grupoNombre' => $examen->getGrupo()?->getNombre(),
+            'alumnoId' => (int) ($examen->getAlumno()?->getId() ?? 0),
+            'alumnoNombre' => $examen->getAlumno()?->getNombreDisplay(),
             'dificultad' => (string) $examen->getDificultad(),
             'borradorId' => (int) $examen->getId(),
         ];
@@ -277,15 +294,38 @@ class ExamenSemanalDesdePegado
         }
     }
 
+    /**
+     * @param array<string, mixed> $datos
+     */
+    public function asignarAudiencia(ExamenSemanal $examen, array $datos): void
+    {
+        $alumnoId = (int) ($datos['alumnoId'] ?? 0);
+        $alumno = $alumnoId > 0 ? $this->userRepository->find($alumnoId) : null;
+        if ($alumno instanceof User && $this->userRepository->esAlumnoAsignable($alumno)) {
+            $examen->setAlumno($alumno);
+            $examen->setGrupo(null);
+
+            return;
+        }
+
+        $examen->setAlumno(null);
+        $grupoId = (int) ($datos['grupoId'] ?? 0);
+        $grupo = $grupoId > 0 ? $this->grupoRepository->find($grupoId) : null;
+        $examen->setGrupo($grupo);
+    }
+
     public function notificar(ExamenSemanal $examenSemanal): void
     {
-        $grupoExamen = $examenSemanal->getGrupo();
         $profesor = $examenSemanal->getCreadoPor();
         if ($profesor === null) {
             return;
         }
 
-        $alumnos = $grupoExamen
+        $alumnoExamen = $examenSemanal->getAlumno();
+        $grupoExamen = $examenSemanal->getGrupo();
+        $alumnos = $alumnoExamen instanceof User
+            ? [$alumnoExamen]
+            : ($grupoExamen
             ? $grupoExamen->getAlumnos()
             : $this->userRepository->createQueryBuilder('u')
                 ->where('u.roles LIKE :role')
@@ -293,7 +333,7 @@ class ExamenSemanalDesdePegado
                 ->setParameter('role', '%ROLE_USER%')
                 ->setParameter('activo', true)
                 ->getQuery()
-                ->getResult();
+                ->getResult());
 
         foreach ($alumnos as $alumno) {
             if (!$alumno instanceof User) {

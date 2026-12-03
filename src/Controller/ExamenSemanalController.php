@@ -202,14 +202,9 @@ class ExamenSemanalController extends AbstractController
                 $examenSemanal->setCreadoPor($this->getUser());
                 $examenSemanal->setModoCreacion('preguntas_especificas');
                 $examenSemanal->setActivo(true);
-                
-                // Asignar grupo si se ha proporcionado
-                if (!empty($datos['grupoId'])) {
-                    $grupoRepository = $this->entityManager->getRepository(\App\Entity\Grupo::class);
-                    $grupo = $grupoRepository->find($datos['grupoId']);
-                    if ($grupo) {
-                        $examenSemanal->setGrupo($grupo);
-                    }
+                $errorAudiencia = $this->asignarAudienciaDesdeDatos($examenSemanal, $datos);
+                if ($errorAudiencia !== null) {
+                    return new JsonResponse(['error' => $errorAudiencia], 400);
                 }
 
                 if ($tipoExamen === 'municipal') {
@@ -250,6 +245,8 @@ class ExamenSemanalController extends AbstractController
             'temas' => $temas,
             'leyes' => $leyes,
             'municipios' => $municipios,
+            'grupos' => $this->entityManager->getRepository(\App\Entity\Grupo::class)->findBy([], ['nombre' => 'ASC']),
+            'alumnos' => $this->userRepository->findAlumnosActivos(),
         ]);
     }
 
@@ -289,14 +286,9 @@ class ExamenSemanalController extends AbstractController
                 $examenSemanal->setModoCreacion('preguntas_especificas');
                 $examenSemanal->setActivo(true);
                 $examenSemanal->setConvocatoria($convocatoria);
-                
-                // Asignar grupo si se ha proporcionado
-                if (!empty($datos['grupoId'])) {
-                    $grupoRepository = $this->entityManager->getRepository(\App\Entity\Grupo::class);
-                    $grupo = $grupoRepository->find($datos['grupoId']);
-                    if ($grupo) {
-                        $examenSemanal->setGrupo($grupo);
-                    }
+                $errorAudiencia = $this->asignarAudienciaDesdeDatos($examenSemanal, $datos);
+                if ($errorAudiencia !== null) {
+                    return new JsonResponse(['error' => $errorAudiencia], 400);
                 }
 
                 $this->entityManager->persist($examenSemanal);
@@ -321,6 +313,8 @@ class ExamenSemanalController extends AbstractController
 
         return $this->render('examen_semanal/new_con_preguntas_convocatoria.html.twig', [
             'convocatorias' => $convocatorias,
+            'grupos' => $this->entityManager->getRepository(\App\Entity\Grupo::class)->findBy([], ['nombre' => 'ASC']),
+            'alumnos' => $this->userRepository->findAlumnosActivos(),
         ]);
     }
 
@@ -490,6 +484,7 @@ class ExamenSemanalController extends AbstractController
                 ]);
             }
 
+            $examenSemanal->dejarSoloAlumnoSiHay();
             $examenSemanal->setActivo(true);
             $this->entityManager->persist($examenSemanal);
             $this->entityManager->flush();
@@ -568,6 +563,7 @@ class ExamenSemanalController extends AbstractController
                 }
             }
 
+            $examenSemanal->dejarSoloAlumnoSiHay();
             $examenSemanal->setActivo(true);
             $this->entityManager->persist($examenSemanal);
             $this->entityManager->flush();
@@ -635,6 +631,7 @@ class ExamenSemanalController extends AbstractController
                 $examenSemanal->addTemasMunicipale($temaMunicipal);
             }
 
+            $examenSemanal->dejarSoloAlumnoSiHay();
             $examenSemanal->setActivo(true);
             $this->entityManager->persist($examenSemanal);
             $this->entityManager->flush();
@@ -655,27 +652,79 @@ class ExamenSemanalController extends AbstractController
     }
 
     /**
+     * @param array<string, mixed> $datos
+     */
+    private function asignarAudienciaDesdeDatos(ExamenSemanal $examen, array $datos): ?string
+    {
+        $alumnoId = (int) ($datos['alumnoId'] ?? 0);
+        if ($alumnoId > 0) {
+            $alumno = $this->userRepository->find($alumnoId);
+            if (!$alumno instanceof User || !$this->userRepository->esAlumnoAsignable($alumno)) {
+                return 'El alumno seleccionado no es válido.';
+            }
+            $examen->setAlumno($alumno);
+            $examen->setGrupo(null);
+
+            return null;
+        }
+
+        $examen->setAlumno(null);
+        $grupoId = (int) ($datos['grupoId'] ?? 0);
+        if ($grupoId > 0) {
+            $grupo = $this->entityManager->getRepository(\App\Entity\Grupo::class)->find($grupoId);
+            $examen->setGrupo($grupo instanceof \App\Entity\Grupo ? $grupo : null);
+        }
+
+        return null;
+    }
+
+    private function asignarAudienciaDesdeFormulario(ExamenSemanal $examen, \Symfony\Component\Form\FormInterface $form): void
+    {
+        $alumno = $form->has('alumno') ? $form->get('alumno')->getData() : null;
+        if ($alumno instanceof User) {
+            $examen->setAlumno($alumno);
+            $examen->setGrupo(null);
+
+            return;
+        }
+
+        $examen->setAlumno(null);
+        $grupo = $form->has('grupo') ? $form->get('grupo')->getData() : null;
+        $examen->setGrupo($grupo instanceof \App\Entity\Grupo ? $grupo : null);
+    }
+
+    /**
+     * @return iterable<User>
+     */
+    private function destinatarios(ExamenSemanal $examen): iterable
+    {
+        $alumno = $examen->getAlumno();
+        if ($alumno instanceof User) {
+            return [$alumno];
+        }
+
+        $grupo = $examen->getGrupo();
+        if ($grupo !== null) {
+            return $grupo->getAlumnos();
+        }
+
+        return $this->userRepository->createQueryBuilder('u')
+            ->where('u.roles LIKE :role')
+            ->andWhere('u.activo = :activo')
+            ->setParameter('role', '%ROLE_USER%')
+            ->setParameter('activo', true)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Método auxiliar para crear notificaciones
      */
     private function crearNotificaciones(ExamenSemanal $examenSemanal): void
     {
         try {
-            $grupoExamen = $examenSemanal->getGrupo();
             $profesor = $examenSemanal->getCreadoPor();
-            
-            if ($grupoExamen) {
-                // Si el examen tiene grupo, solo notificar a alumnos de ese grupo
-                $alumnos = $grupoExamen->getAlumnos();
-            } else {
-                // Si no tiene grupo, notificar a todos los alumnos
-                $alumnos = $this->userRepository->createQueryBuilder('u')
-                    ->where('u.roles LIKE :role')
-                    ->andWhere('u.activo = :activo')
-                    ->setParameter('role', '%ROLE_USER%')
-                    ->setParameter('activo', true)
-                    ->getQuery()
-                    ->getResult();
-            }
+            $alumnos = $this->destinatarios($examenSemanal);
 
             foreach ($alumnos as $alumno) {
                 // Verificar que no sea profesor ni admin, y que no sea el mismo que el profesor que crea el examen
@@ -866,12 +915,7 @@ class ExamenSemanalController extends AbstractController
                 
                 $examenGeneral->setCreadoPor($profesor);
                 $examenGeneral->setActivo(true);
-                
-                // Asignar grupo si se ha seleccionado
-                $grupo = $form->get('grupo')->getData();
-                if ($grupo) {
-                    $examenGeneral->setGrupo($grupo);
-                }
+                $this->asignarAudienciaDesdeFormulario($examenGeneral, $form);
                 
                 foreach ($examenSemanal->getTemas() as $tema) {
                     $examenGeneral->addTema($tema);
@@ -941,12 +985,7 @@ class ExamenSemanalController extends AbstractController
                 $examenMunicipal->setCreadoPor($profesor);
                 $examenMunicipal->setActivo(true);
                 $examenMunicipal->setMunicipio($examenSemanal->getMunicipio());
-                
-                // Asignar grupo si se ha seleccionado
-                $grupo = $form->get('grupo')->getData();
-                if ($grupo) {
-                    $examenMunicipal->setGrupo($grupo);
-                }
+                $this->asignarAudienciaDesdeFormulario($examenMunicipal, $form);
                 
                 foreach ($examenSemanal->getTemasMunicipales() as $temaMunicipal) {
                     $examenMunicipal->addTemasMunicipale($temaMunicipal);
@@ -1016,12 +1055,7 @@ class ExamenSemanalController extends AbstractController
                 $examenConvocatoria->setCreadoPor($profesor);
                 $examenConvocatoria->setActivo(true);
                 $examenConvocatoria->setConvocatoria($examenSemanal->getConvocatoria());
-                
-                // Asignar grupo si se ha seleccionado
-                $grupo = $form->get('grupo')->getData();
-                if ($grupo) {
-                    $examenConvocatoria->setGrupo($grupo);
-                }
+                $this->asignarAudienciaDesdeFormulario($examenConvocatoria, $form);
                 
                 // Añadir todos los temas municipales de todos los municipios de la convocatoria
                 // Obtener todos los municipios de la convocatoria
@@ -1055,21 +1089,7 @@ class ExamenSemanalController extends AbstractController
             // Crear notificaciones para todos los alumnos (filtrando por grupo si el examen tiene uno)
             try {
                 foreach ($examenesCreados as $examenCreado) {
-                    $grupoExamen = $examenCreado->getGrupo();
-                    
-                    if ($grupoExamen) {
-                        // Si el examen tiene grupo, solo notificar a alumnos de ese grupo
-                        $alumnos = $grupoExamen->getAlumnos();
-                    } else {
-                        // Si no tiene grupo, notificar a todos los alumnos
-                        $alumnos = $this->userRepository->createQueryBuilder('u')
-                            ->where('u.roles LIKE :role')
-                            ->andWhere('u.activo = :activo')
-                            ->setParameter('role', '%ROLE_USER%')
-                            ->setParameter('activo', true)
-                            ->getQuery()
-                            ->getResult();
-                    }
+                    $alumnos = $this->destinatarios($examenCreado);
 
                     foreach ($alumnos as $alumno) {
                         // Verificar que no sea profesor ni admin, y que no sea el mismo que el profesor que crea el examen
@@ -1118,6 +1138,7 @@ class ExamenSemanalController extends AbstractController
                 return $this->renderEditar($examenSemanal, $form);
             }
 
+            $examenSemanal->dejarSoloAlumnoSiHay();
             $this->entityManager->flush();
 
             $this->invalidarCacheExamenesSemanales();
@@ -1477,21 +1498,7 @@ class ExamenSemanalController extends AbstractController
 
         // Crear notificaciones para todos los alumnos (filtrando por grupo si el examen tiene uno)
         try {
-            $grupoExamen = $examenSemanal->getGrupo();
-            
-            if ($grupoExamen) {
-                // Si el examen tiene grupo, solo notificar a alumnos de ese grupo
-                $alumnos = $grupoExamen->getAlumnos();
-            } else {
-                // Si no tiene grupo, notificar a todos los alumnos
-                $alumnos = $this->userRepository->createQueryBuilder('u')
-                    ->where('u.roles LIKE :role')
-                    ->andWhere('u.activo = :activo')
-                    ->setParameter('role', '%ROLE_USER%')
-                    ->setParameter('activo', true)
-                    ->getQuery()
-                    ->getResult();
-            }
+            $alumnos = $this->destinatarios($examenSemanal);
 
             $profesor = $this->getUser();
             foreach ($alumnos as $alumno) {

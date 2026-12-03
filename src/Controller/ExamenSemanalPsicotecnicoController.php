@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Repository\DificultadPsicotecnicoRepository;
 use App\Repository\EjercicioPsicotecnicoRepository;
 use App\Repository\GrupoRepository;
+use App\Repository\UserRepository;
 use App\Service\BloqueEjerciciosPsicotecnico;
 use App\Service\ExamenSemanalDesdePegado;
 use App\Service\ExtractorPdfPsicotecnico;
@@ -35,6 +36,7 @@ class ExamenSemanalPsicotecnicoController extends AbstractController
         private EjercicioPsicotecnicoRepository $ejercicios,
         private DificultadPsicotecnicoRepository $dificultades,
         private GrupoRepository $grupos,
+        private UserRepository $usuarios,
         private TiposEjercicioPsicotecnico $tipos,
         private SeleccionEjerciciosPsicotecnico $seleccion,
         private BloqueEjerciciosPsicotecnico $parser,
@@ -54,6 +56,7 @@ class ExamenSemanalPsicotecnicoController extends AbstractController
             'dificultades' => $this->dificultades->findActivas(),
             'tipos' => $this->tipos->todos(),
             'grupos' => $this->grupos->findBy([], ['nombre' => 'ASC']),
+            'alumnos' => $this->usuarios->findAlumnosActivos(),
             'datos' => [],
             'seleccionados' => array_keys($this->tipos->todos()),
             'numero' => 20,
@@ -246,6 +249,7 @@ class ExamenSemanalPsicotecnicoController extends AbstractController
                 'dificultades' => $this->dificultades->findActivas(),
                 'tipos' => $this->tipos->todos(),
                 'grupos' => $this->grupos->findBy([], ['nombre' => 'ASC']),
+            'alumnos' => $this->usuarios->findAlumnosActivos(),
                 'datos' => $datos,
                 'seleccionados' => $tipos,
                 'numero' => $numero > 0 ? $numero : 20,
@@ -266,6 +270,7 @@ class ExamenSemanalPsicotecnicoController extends AbstractController
                 'dificultades' => $this->dificultades->findActivas(),
                 'tipos' => $this->tipos->todos(),
                 'grupos' => $this->grupos->findBy([], ['nombre' => 'ASC']),
+            'alumnos' => $this->usuarios->findAlumnosActivos(),
                 'datos' => $datos,
                 'seleccionados' => $tipos,
                 'numero' => $numero,
@@ -482,8 +487,7 @@ class ExamenSemanalPsicotecnicoController extends AbstractController
         if ($examen->getCreadoPor() === null) {
             $examen->setCreadoPor($usuario);
         }
-        $grupoId = (int) ($datos['grupoId'] ?? 0);
-        $examen->setGrupo($grupoId > 0 ? $this->grupos->find($grupoId) : null);
+        $this->examenes->asignarAudiencia($examen, $datos);
         $examen->setMunicipio(null);
         $examen->setConvocatoria(null);
         $examen->setModoCreacion('preguntas_especificas');
@@ -524,6 +528,7 @@ class ExamenSemanalPsicotecnicoController extends AbstractController
             'fechaApertura' => $request->request->getString('fechaApertura'),
             'fechaCierre' => $request->request->getString('fechaCierre'),
             'grupoId' => $request->request->getInt('grupo'),
+            'alumnoId' => $request->request->getInt('alumno'),
             'dificultad' => 'indeterminado',
         ];
     }
@@ -537,6 +542,7 @@ class ExamenSemanalPsicotecnicoController extends AbstractController
         return [
             'dificultades' => $this->dificultades->findActivas(),
             'grupos' => $this->grupos->findBy([], ['nombre' => 'ASC']),
+            'alumnos' => $this->usuarios->findAlumnosActivos(),
             'datos' => $datos,
             'pdfObligatorio' => $pdfObligatorio,
         ];

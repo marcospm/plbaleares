@@ -284,6 +284,13 @@
                         {{ form_errors(form.grupo) }}
                         {{ form_help(form.grupo) }}
                     </div>
+                    <div class="form-group">
+                        {{ form_label(form.alumno) }}
+                        {{ form_widget(form.alumno, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.alumno) }}
+                        {{ form_help(form.alumno) }}
+                    </div>
+                    {% include 'examen_semanal/_audiencia_exclusiva.html.twig' with {grupoId: form.grupo.vars.id, alumnoId: form.alumno.vars.id} %}
                 </div>
                 
                 <div class="form-actions">

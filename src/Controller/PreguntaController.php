@@ -13,6 +13,7 @@ use App\Form\PreguntaType;
 use App\Http\Consulta;
 use App\Repository\PreguntaRepository;
 use App\Repository\GrupoRepository;
+use App\Repository\UserRepository;
 use App\Repository\MensajePreguntaRepository;
 use App\Repository\TemaRepository;
 use App\Repository\LeyRepository;
@@ -404,9 +405,10 @@ class PreguntaController extends AbstractController
     public function pegarExamenSemanal(
         TemaRepository $temaRepository,
         GrupoRepository $grupoRepository,
+        UserRepository $userRepository,
         Request $request
     ): Response {
-        return $this->renderPegar($temaRepository, $request, true, $grupoRepository);
+        return $this->renderPegar($temaRepository, $request, true, $grupoRepository, $userRepository);
     }
 
     #[Route('/continuar-borrador-examen/{id}', name: 'app_pregunta_continuar_borrador_examen', methods: ['GET'], requirements: ['id' => '\d+'])]
@@ -2235,7 +2237,8 @@ class PreguntaController extends AbstractController
         TemaRepository $temaRepository,
         Request $request,
         bool $paraExamen,
-        ?GrupoRepository $grupoRepository = null
+        ?GrupoRepository $grupoRepository = null,
+        ?UserRepository $userRepository = null
     ): Response {
         $temas = $temaRepository->createQueryBuilder('t')
             ->leftJoin('t.leyes', 'l')
@@ -2280,6 +2283,7 @@ class PreguntaController extends AbstractController
             'tituloPagina' => $paraExamen ? 'Examen semanal desde el prompt' : 'Pegar preguntas',
             'rutaCancelar' => $paraExamen ? 'app_examen_semanal_new' : 'app_pregunta_index',
             'grupos' => $paraExamen && $grupoRepository ? $grupoRepository->findBy([], ['nombre' => 'ASC']) : [],
+            'alumnos' => $paraExamen && $userRepository ? $userRepository->findAlumnosActivos() : [],
             'datosExamen' => $datosExamen,
             'bloqueInicial' => $paraExamen ? (string) $request->getSession()->get('examen_semanal_bloque', '') : '',
         ]);
@@ -2309,6 +2313,7 @@ class PreguntaController extends AbstractController
             'fechaApertura' => (string) $request->request->get('fechaApertura', ''),
             'fechaCierre' => (string) $request->request->get('fechaCierre', ''),
             'grupoId' => $this->grupoIdDesdeRequest($request),
+            'alumnoId' => $this->alumnoIdDesdeRequest($request),
             'dificultad' => (string) $request->request->get('dificultad', ''),
         ]);
         $borradorId = $request->request->getInt('borrador_id');
@@ -2345,6 +2350,13 @@ class PreguntaController extends AbstractController
         $grupo = $request->request->get('grupo');
 
         return is_numeric($grupo) ? (int) $grupo : 0;
+    }
+
+    private function alumnoIdDesdeRequest(Request $request): int
+    {
+        $alumno = $request->request->get('alumno');
+
+        return is_numeric($alumno) ? (int) $alumno : 0;
     }
 
     private function maximoPegado(): int

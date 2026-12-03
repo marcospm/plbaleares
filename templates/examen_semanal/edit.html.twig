@@ -20,6 +20,8 @@
                 </div>
             </div>
             {{ form_row(form.grupo) }}
+            {{ form_row(form.alumno) }}
+            {% include 'examen_semanal/_audiencia_exclusiva.html.twig' with {grupoId: form.grupo.vars.id, alumnoId: form.alumno.vars.id} %}
             
             <div class="d-flex gap-2 mt-4">
                 <button type="submit" class="btn btn-primary">Guardar Cambios</button>

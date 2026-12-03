@@ -117,9 +117,10 @@ class ExamenSemanalMunicipalType extends AbstractType
                 'required' => false,
                 'label' => 'Grupo (opcional)',
                 'placeholder' => 'Todos los alumnos',
-                'help' => 'Si seleccionas un grupo, solo los alumnos de ese grupo podrán ver y realizar este examen.',
+                'help' => 'Si seleccionas un grupo, solo los alumnos de ese grupo podrán ver y realizar este examen. Si eliges un alumno, el grupo se ignora.',
                 'attr' => ['class' => 'form-control'],
             ])
+            ->add('alumno', EntityType::class, AlumnoExamenField::opciones())
         ;
         
         // Agregar listener para permitir cualquier valor en temasMunicipales antes de la validación
