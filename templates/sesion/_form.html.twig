@@ -12,8 +12,6 @@
                 </div>
             {% endif %}
 
-            {% include 'sesion/_campo_psicotecnico.html.twig' %}
-
             {{ form_row(form.nombre) }}
             {{ form_row(form.descripcion) }}
             
@@ -288,7 +286,7 @@
                 
                 // Si no tiene valor, determinar según los datos
                 if (!tipoTemaValue) {
-                    {% if sesion.temas|length > 0 or (sesion.esPsicotecnico and sesion.temasMunicipales|length == 0 and sesion.convocatorias|length == 0 and sesion.municipios|length == 0) %}
+                    {% if sesion.temas|length > 0 %}
                         tipoTemaValue = 'general';
                     {% elseif sesion.temasMunicipales|length > 0 or sesion.convocatorias|length > 0 or sesion.municipios|length > 0 %}
                         tipoTemaValue = 'municipal';

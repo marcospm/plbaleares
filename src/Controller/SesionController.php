@@ -128,7 +128,8 @@ final class SesionController extends AbstractController
             $sesion->setMunicipio(null);
             $sesion->setConvocatoria(null);
             
-            if ($sesion->getTemas()->count() === 0 && !$sesion->isEsPsicotecnico()) {
+            $sesion->setEsPsicotecnico(false);
+            if ($sesion->getTemas()->count() === 0) {
                 $this->addFlash('error', 'Debes seleccionar al menos un tema general.');
                 return $this->render('sesion/new_general.html.twig', [
                     'sesion' => $sesion,
@@ -179,6 +180,7 @@ final class SesionController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             // Asegurar que solo hay temas municipales
             $sesion->getTemas()->clear();
+            $sesion->setEsPsicotecnico(false);
 
             $entityManager->persist($sesion);
             $entityManager->flush();
@@ -188,6 +190,32 @@ final class SesionController extends AbstractController
         }
 
         return $this->render('sesion/new_municipal.html.twig', [
+            'sesion' => $sesion,
+            'form' => $form,
+        ]);
+    }
+
+    #[Route('/new/psicotecnico', name: 'app_sesion_new_psicotecnico', methods: ['GET', 'POST'])]
+    public function newPsicotecnico(Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $sesion = new Sesion();
+        $sesion->setCreadoPor($this->getUser());
+        $sesion->setEsPsicotecnico(true);
+
+        $form = $this->createForm(SesionType::class, $sesion, ['tipo' => 'psicotecnico']);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->dejarSoloPsicotecnico($sesion);
+            $entityManager->persist($sesion);
+            $entityManager->flush();
+
+            $this->addFlash('success', 'Sesión de psicotécnicos creada correctamente.');
+
+            return $this->redirectToRoute('app_sesion_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('sesion/new_psicotecnico.html.twig', [
             'sesion' => $sesion,
             'form' => $form,
         ]);
@@ -222,9 +250,8 @@ final class SesionController extends AbstractController
             }
         }
         
-        // Al editar, siempre mostrar todos los campos (tipo = null)
-        // Esto permite editar todos los campos como cuando se crea una sesión
-        $form = $this->createForm(SesionType::class, $sesion, ['tipo' => null]);
+        $tipoForm = $sesion->isEsPsicotecnico() ? 'psicotecnico' : null;
+        $form = $this->createForm(SesionType::class, $sesion, ['tipo' => $tipoForm]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
@@ -237,41 +264,33 @@ final class SesionController extends AbstractController
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Obtener el tipo seleccionado del formulario
-            $tipo = null;
-            if ($form->has('tipoTema')) {
-                $tipo = $form->get('tipoTema')->getData();
-            }
-            
-            // Si no hay tipoTema en el formulario, determinar según los datos existentes
-            if (!$tipo) {
-                if ($sesion->getTemas()->count() > 0) {
-                    $tipo = 'general';
-                } elseif ($sesion->getTemasMunicipales()->count() > 0) {
-                    $tipo = 'municipal';
-                } elseif ($sesion->isEsPsicotecnico()) {
-                    $tipo = 'general';
+            if ($tipoForm === 'psicotecnico') {
+                $this->dejarSoloPsicotecnico($sesion);
+            } else {
+                $tipo = $form->has('tipoTema') ? $form->get('tipoTema')->getData() : null;
+                if (!$tipo) {
+                    $tipo = $sesion->getTemas()->count() > 0 ? 'general' : 'municipal';
                 }
-            }
-            
-            // Validar según el tipo de sesión
-            if ($tipo === 'general') {
-                // Asegurar que solo hay temas generales
-                $sesion->getTemasMunicipales()->clear();
-                $sesion->getMunicipios()->clear();
-                $sesion->getConvocatorias()->clear();
-                
-                if ($sesion->getTemas()->count() === 0 && !$sesion->isEsPsicotecnico()) {
-                    $this->addFlash('error', 'Debes seleccionar al menos un tema general.');
-                    return $this->render('sesion/edit.html.twig', [
-                        'sesion' => $sesion,
-                        'form' => $form,
-                        'tipo' => null,
-                    ]);
+
+                if ($tipo === 'general') {
+                    $sesion->setEsPsicotecnico(false);
+                    $sesion->getTemasMunicipales()->clear();
+                    $sesion->getMunicipios()->clear();
+                    $sesion->getConvocatorias()->clear();
+
+                    if ($sesion->getTemas()->count() === 0) {
+                        $this->addFlash('error', 'Debes seleccionar al menos un tema general.');
+
+                        return $this->render('sesion/edit.html.twig', [
+                            'sesion' => $sesion,
+                            'form' => $form,
+                            'tipo' => null,
+                        ]);
+                    }
+                } else {
+                    $sesion->setEsPsicotecnico(false);
+                    $sesion->getTemas()->clear();
                 }
-            } elseif ($tipo === 'municipal') {
-                // Asegurar que solo hay temas municipales
-                $sesion->getTemas()->clear();
             }
 
             $entityManager->flush();
@@ -283,7 +302,7 @@ final class SesionController extends AbstractController
         return $this->render('sesion/edit.html.twig', [
             'sesion' => $sesion,
             'form' => $form,
-            'tipo' => null, // Siempre null para mostrar todos los campos
+            'tipo' => $tipoForm,
         ]);
     }
 
@@ -341,5 +360,14 @@ final class SesionController extends AbstractController
         }
 
         return $this->json(['temasMunicipales' => $temasMunicipales]);
+    }
+
+    private function dejarSoloPsicotecnico(Sesion $sesion): void
+    {
+        $sesion->setEsPsicotecnico(true);
+        $sesion->getTemas()->clear();
+        $sesion->getTemasMunicipales()->clear();
+        $sesion->getMunicipios()->clear();
+        $sesion->getConvocatorias()->clear();
     }
 }

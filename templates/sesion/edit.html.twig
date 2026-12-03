@@ -23,6 +23,8 @@
     {{ include('sesion/_form_general.html.twig', {'button_label': 'Actualizar Sesión'}) }}
 {% elseif tipo == 'municipal' %}
     {{ include('sesion/_form_municipal.html.twig', {'button_label': 'Actualizar Sesión'}) }}
+{% elseif tipo == 'psicotecnico' %}
+    {{ include('sesion/_form_psicotecnico.html.twig', {'button_label': 'Actualizar Sesión'}) }}
 {% else %}
     {{ include('sesion/_form.html.twig', {'button_label': 'Actualizar Sesión'}) }}
 {% endif %}

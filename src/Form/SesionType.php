@@ -10,7 +10,6 @@ use App\Entity\Municipio;
 use App\Entity\Convocatoria;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -63,6 +62,8 @@ class SesionType extends AbstractType
             $this->addGeneralFields($builder, $options);
         } elseif ($tipo === 'municipal') {
             $this->addMunicipalFields($builder, $options);
+        } elseif ($tipo === 'psicotecnico') {
+            // Solo nombre, descripción y vídeo. El tipo lo fija el controlador.
         } else {
             // Si no hay tipo, mostrar todos los campos (para edición)
             // Determinar el valor por defecto según los datos existentes
@@ -73,8 +74,6 @@ class SesionType extends AbstractType
                     $tipoDefault = 'general';
                 } elseif ($sesion->getTemasMunicipales()->count() > 0 || $sesion->getMunicipios()->count() > 0 || $sesion->getConvocatorias()->count() > 0) {
                     $tipoDefault = 'municipal';
-                } elseif ($sesion->isEsPsicotecnico()) {
-                    $tipoDefault = 'general';
                 }
             }
             
@@ -97,11 +96,6 @@ class SesionType extends AbstractType
         }
         
         $builder
-            ->add('esPsicotecnico', CheckboxType::class, [
-                'label' => 'Sesión de psicotécnicos',
-                'required' => false,
-                'help' => 'Márcala para poder filtrar este vídeo aparte del resto de sesiones.',
-            ])
             ->add('enlaceVideo', TextareaType::class, [
             'label' => 'Código de Video (Vimeo)',
             'required' => true,
@@ -126,8 +120,6 @@ class SesionType extends AbstractType
                             $form->get('tipoTema')->setData('general');
                         } elseif ($sesion->getTemasMunicipales()->count() > 0 || $sesion->getMunicipios()->count() > 0 || $sesion->getConvocatorias()->count() > 0) {
                             $form->get('tipoTema')->setData('municipal');
-                        } elseif ($sesion->isEsPsicotecnico()) {
-                            $form->get('tipoTema')->setData('general');
                         } else {
                             $form->get('tipoTema')->setData('municipal');
                         }
@@ -334,7 +326,7 @@ class SesionType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Sesion::class,
-            'tipo' => null, // 'general', 'municipal', o null para ambos
+            'tipo' => null, // 'general', 'municipal', 'psicotecnico', o null para editar temario
         ]);
     }
 }

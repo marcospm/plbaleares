@@ -81,11 +81,13 @@
             <h3 style="color: var(--color-primary); margin-bottom: 1rem;">Información</h3>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
                 <div>
-                    <strong>Tipo de Tema:</strong>
-                    {% if sesion.temas|filter(tema => tema.activo)|length > 0 %}
-                        <span class="badge bg-success">Tema General</span>
+                    <strong>Tipo:</strong>
+                    {% if sesion.esPsicotecnico %}
+                        <span class="badge" style="background-color: #6f42c1; color: white;">Psicotécnico</span>
+                    {% elseif sesion.temas|filter(tema => tema.activo)|length > 0 %}
+                        <span class="badge bg-success">Temario general</span>
                     {% elseif sesion.temasMunicipales|filter(tema => tema.activo)|length > 0 %}
-                        <span class="badge bg-warning">Tema Municipal</span>
+                        <span class="badge bg-warning">Temario municipal</span>
                     {% endif %}
                 </div>
                 
@@ -94,7 +96,9 @@
                     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
                         {% set temasActivos = sesion.temas|filter(tema => tema.activo) %}
                         {% set temasMunicipalesActivos = sesion.temasMunicipales|filter(tema => tema.activo) %}
-                        {% if temasActivos|length > 0 %}
+                        {% if sesion.esPsicotecnico %}
+                            <span style="color: #666;">-</span>
+                        {% elseif temasActivos|length > 0 %}
                             {% for tema in temasActivos %}
                                 <span class="badge bg-primary">{{ tema.nombre }}</span>
                             {% endfor %}

@@ -12,8 +12,6 @@
                 </div>
             {% endif %}
 
-            {% include 'sesion/_campo_psicotecnico.html.twig' %}
-
             {{ form_row(form.nombre) }}
             {{ form_row(form.descripcion) }}
             
@@ -21,7 +19,7 @@
                 {{ form_label(form.temas) }}
                 {{ form_widget(form.temas, {'attr': {'class': 'form-control', 'size': '10', 'multiple': 'multiple'}}) }}
                 {{ form_errors(form.temas) }}
-                <small class="form-text text-muted">Puedes seleccionar varios temas. Si la sesión es de psicotécnicos, el tema es opcional.</small>
+                <small class="form-text text-muted">Puedes seleccionar varios temas.</small>
             </div>
             
             {{ form_row(form.enlaceVideo) }}

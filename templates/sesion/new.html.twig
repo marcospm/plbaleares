@@ -30,7 +30,7 @@
         
         .choices-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 2rem;
             margin-bottom: 2rem;
         }
@@ -109,6 +109,17 @@
             background: linear-gradient(135deg, #218838 0%, #1e7e34 100%);
             transform: scale(1.02);
             box-shadow: 0 6px 12px rgba(40,167,69,0.3);
+        }
+
+        .choice-button-psico {
+            background: linear-gradient(135deg, #6f42c1 0%, #59359a 100%);
+            color: white;
+        }
+
+        .choice-button-psico:hover {
+            background: linear-gradient(135deg, #59359a 0%, #45277a 100%);
+            transform: scale(1.02);
+            box-shadow: 0 6px 12px rgba(111,66,193,0.3);
         }
         
         .back-button {
@@ -278,6 +289,18 @@
             </p>
             <a href="{{ path('app_sesion_new_municipal') }}" class="choice-button choice-button-success">
                 Crear Sesión Municipal
+            </a>
+        </div>
+
+        <div class="choice-card">
+            <div class="choice-icon">🧠</div>
+            <h2 class="choice-title">Sesión de Psicotécnicos</h2>
+            <p class="choice-description">
+                Crea una sesión de vídeo de psicotécnicos, sin temas del temario
+                ni de ningún municipio.
+            </p>
+            <a href="{{ path('app_sesion_new_psicotecnico') }}" class="choice-button choice-button-psico">
+                Crear Sesión de Psicotécnicos
             </a>
         </div>
     </div>

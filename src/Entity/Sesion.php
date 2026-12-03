@@ -285,11 +285,14 @@ class Sesion
     }
 
     /**
-     * Obtiene el tipo de tema relacionado
-     * @return string 'general'|'municipal'|null
+     * Obtiene el tipo de la sesión.
+     * @return string 'general'|'municipal'|'psicotecnico'|null
      */
     public function getTipoTema(): ?string
     {
+        if ($this->esPsicotecnico) {
+            return 'psicotecnico';
+        }
         if ($this->temas->count() > 0) {
             return 'general';
         }
