@@ -209,6 +209,10 @@
             margin-top: 0.75rem;
         }
 
+        #examenes-pdf {
+            overflow: visible;
+        }
+
         .examen-pdf-form {
             margin: 0;
         }
@@ -262,6 +266,10 @@
             flex-wrap: wrap;
             align-items: center;
             gap: 0.35rem 0.5rem;
+        }
+
+        .examen-pdf-cabecera .calc-nota-bloque {
+            margin-left: auto;
         }
 
         .examen-pdf-cabecera h3 {
@@ -598,6 +606,11 @@
                                             {% endif %}
                                             <h3>{{ examen.nombre }}</h3>
                                             <span class="examen-pdf-meta">{{ examen.fechaSubida|date('d/m/Y') }}</span>
+                                            {% include 'components/_calculadora_nota.html.twig' with {
+                                                id: 'calc-pdf-' ~ examen.id,
+                                                total: null,
+                                                fallos: fallosExamen
+                                            } %}
                                         </div>
                                         {% if examen.descripcion %}
                                             <p class="examen-pdf-desc">{{ examen.descripcion }}</p>
@@ -812,6 +825,7 @@ if (selectorRecursoEspecifico) {
     });
 }
 </script>
+{% include 'components/_calculadora_nota_assets.html.twig' %}
 
 {% endblock %}
 

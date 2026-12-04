@@ -8,250 +8,86 @@
         <h1>Exámenes Semanales</h1>
     </div>
     <div class="card-body">
-        {% set totalDisponibles = examenesGenerales|length + examenesMunicipales|length + examenesConvocatorias|length + examenesPsicotecnico|default([])|length %}
-        
-        {% if totalDisponibles > 0 %}
-            {% if examenesGenerales|length > 0 %}
-                <h2 style="margin-top: 0; margin-bottom: 1rem; color: #2E7D32; font-size: 1.5rem;">📚 Exámenes Generales</h2>
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-                    {% for examen in examenesGenerales %}
-                        <div class="card{% if examen.alumno or examen.grupo %} examen-especifico{% endif %}" style="border-left: 6px solid #4CAF50; background: linear-gradient(135deg, #f1f8f4 0%, #ffffff 100%); box-shadow: 0 4px 6px rgba(76, 175, 80, 0.1);">
-                            <div class="card-body">
-                                {% include 'examen_semanal_alumno/_marca_especifica.html.twig' with {examen: examen} %}
-                                <div style="display: flex; flex-direction: column; gap: 1rem;">
-                                    <div>
-                                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
-                                            <span class="badge" style="background-color: #4CAF50; padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: bold;">📚 TEMARIO GENERAL</span>
-                                            {% if examen.numeroPreguntas %}
-                                                <span class="badge" style="background-color: #2196F3; padding: 0.4rem 0.8rem; font-size: 0.85rem;">{{ examen.numeroPreguntas }} preguntas</span>
-                                            {% endif %}
-                                        </div>
-                                        <h3 style="margin-top: 0; color: #2E7D32; font-weight: 600; font-size: 1.2rem;">{{ examen.nombre }}</h3>
-                                        {% if examen.descripcion %}
-                                            <p style="color: #666; margin-bottom: 1rem; font-size: 0.95rem;">{{ examen.descripcion }}</p>
-                                        {% endif %}
-                                        <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
-                                            <div>
-                                                <strong>Dificultad:</strong> 
-                                                <span class="badge badge-{{ examen.dificultad }}">{{ examen.getDificultadLabel() }}</span>
-                                            </div>
-                                            <div>
-                                                <strong>Apertura:</strong> {{ examen.fechaApertura|date('d/m/Y H:i') }}
-                                            </div>
-                                            <div>
-                                                <strong>Cierre:</strong> {{ examen.fechaCierre|date('d/m/Y H:i') }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        {% if examen.estaDisponible() %}
-                                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                                                {% if borradoresSemanales[examen.id] is defined %}
-                                                    <div style="background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 0.75rem; margin-bottom: 0.5rem;">
-                                                        <small style="display: block; color: #856404;">
-                                                            <strong>📝 Examen guardado en borrador</strong><br>
-                                                            Pregunta: {{ borradoresSemanales[examen.id].preguntaActual }}/{{ borradoresSemanales[examen.id].preguntasIds|length }} | 
-                                                            Respondidas: {{ borradoresSemanales[examen.id].respuestas|length }}
-                                                            {% if borradoresSemanales[examen.id].tiempoRestante %}
-                                                                | Tiempo restante: {{ (borradoresSemanales[examen.id].tiempoRestante / 60)|round }} min
-                                                            {% endif %}
-                                                        </small>
-                                                    </div>
-                                                {% endif %}
-                                                <a href="{{ path('app_examen_semanal_alumno_realizar', {'id': examen.id}) }}" class="btn btn-success" style="font-size: 1rem; padding: 0.75rem 1.5rem; width: 100%;">{{ borradoresSemanales[examen.id] is defined ? 'Continuar examen online' : 'Realizar Examen Online' }}</a>
-                                                {% if examenesPDFPorSemanal[examen.id] is defined %}
-                                                    <a href="{{ path('app_examen_semanal_alumno_introducir_pdf', {'id': examen.id}) }}" class="btn btn-warning" style="font-size: 0.9rem; padding: 0.5rem 1rem; width: 100%;">Editar Resultados PDF</a>
-                                                {% else %}
-                                                    <a href="{{ path('app_examen_semanal_alumno_introducir_pdf', {'id': examen.id}) }}" class="btn btn-outline-secondary" style="font-size: 0.9rem; padding: 0.5rem 1rem; width: 100%;">Introducir Resultados PDF</a>
-                                                {% endif %}
-                                            </div>
-                                        {% elseif examen.estaPendiente() %}
-                                            <span class="badge" style="background-color: #ffc107; padding: 0.5rem 1rem; font-size: 1rem; width: 100%; text-align: center;">Pendiente</span>
-                                        {% else %}
-                                            <span class="badge" style="background-color: #6c757d; padding: 0.5rem 1rem; font-size: 1rem; width: 100%; text-align: center;">Cerrado</span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+        {% if examenesActuales|length > 0 or hayPasados %}
+            {% if examenesActuales|length > 0 %}
+                <h2 class="semanal-titulo">En curso</h2>
+                <div class="semanal-lista">
+                    {% for examen in examenesActuales %}
+                        {% include 'examen_semanal_alumno/_fila.html.twig' with {examen: examen} %}
                     {% endfor %}
                 </div>
             {% endif %}
-
-            {% if examenesPsicotecnico|default([])|length > 0 %}
-                <h2 style="margin-top: 1.5rem; margin-bottom: 1rem; color: #4e2d91; font-size: 1.5rem;">🧠 Exámenes psicotécnicos</h2>
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-                    {% for examen in examenesPsicotecnico %}
-                        <div class="card{% if examen.alumno or examen.grupo %} examen-especifico{% endif %}" style="border-left: 6px solid #6f42c1; background: linear-gradient(135deg, #f6f0ff 0%, #ffffff 100%);">
-                            <div class="card-body">
-                                {% include 'examen_semanal_alumno/_marca_especifica.html.twig' with {examen: examen} %}
-                                <span class="badge" style="background-color: #6f42c1;">PSICOTÉCNICO</span>
-                                <h3 style="color: #4e2d91;">{{ examen.nombre }}</h3>
-                                {% if examen.descripcion %}
-                                    <p style="color: #666;">{{ examen.descripcion }}</p>
-                                {% endif %}
-                                <p><strong>Dificultad:</strong> {{ examen.dificultadLabel }}</p>
-                                <p><strong>Ejercicios:</strong> {{ examen.numeroPreguntas }}</p>
-                                <p><strong>Apertura:</strong> {{ examen.fechaApertura|date('d/m/Y H:i') }}</p>
-                                <p><strong>Cierre:</strong> {{ examen.fechaCierre|date('d/m/Y H:i') }}</p>
-                                {% if examen.estaDisponible() %}
-                                    <a href="{{ path('app_examen_semanal_alumno_realizar', {'id': examen.id}) }}" class="btn btn-success" style="width: 100%;">{{ borradoresSemanales[examen.id] is defined ? 'Continuar examen' : 'Realizar examen' }}</a>
-                                {% elseif examen.estaPendiente() %}
-                                    <span class="badge" style="background-color: #ffc107;">Pendiente</span>
-                                {% else %}
-                                    <span class="badge" style="background-color: #6c757d;">Cerrado</span>
-                                {% endif %}
-                            </div>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-
-            {% if examenesMunicipales|length > 0 %}
-                <h2 style="margin-top: 1.5rem; margin-bottom: 1rem; color: #1565C0; font-size: 1.5rem;">🏛️ Exámenes Municipales</h2>
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-                    {% for examen in examenesMunicipales %}
-                        <div class="card{% if examen.alumno or examen.grupo %} examen-especifico{% endif %}" style="border-left: 6px solid #2196F3; background: linear-gradient(135deg, #e3f2fd 0%, #ffffff 100%); box-shadow: 0 4px 6px rgba(33, 150, 243, 0.1);">
-                            <div class="card-body">
-                                {% include 'examen_semanal_alumno/_marca_especifica.html.twig' with {examen: examen} %}
-                                <div style="display: flex; flex-direction: column; gap: 1rem;">
-                                    <div>
-                                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
-                                            <span class="badge" style="background-color: #2196F3; padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: bold;">🏛️ EXAMEN MUNICIPAL</span>
-                                            {% if examen.numeroPreguntas %}
-                                                <span class="badge" style="background-color: #4CAF50; padding: 0.4rem 0.8rem; font-size: 0.85rem;">{{ examen.numeroPreguntas }} preguntas</span>
-                                            {% endif %}
-                                        </div>
-                                        <h3 style="margin-top: 0; color: #1565C0; font-weight: 600; font-size: 1.2rem;">{{ examen.nombre }}</h3>
-                                        {% if examen.descripcion %}
-                                            <p style="color: #666; margin-bottom: 1rem; font-size: 0.95rem;">{{ examen.descripcion }}</p>
-                                        {% endif %}
-                                        <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
-                                            <div>
-                                                <strong>Dificultad:</strong> 
-                                                <span class="badge badge-{{ examen.dificultad }}">{{ examen.getDificultadLabel() }}</span>
-                                            </div>
-                                            <div>
-                                                <strong>Apertura:</strong> {{ examen.fechaApertura|date('d/m/Y H:i') }}
-                                            </div>
-                                            <div>
-                                                <strong>Cierre:</strong> {{ examen.fechaCierre|date('d/m/Y H:i') }}
-                                            </div>
-                                        </div>
-                                        <div style="margin-bottom: 1rem;">
-                                            <span class="badge" style="background-color: #1976D2; padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: bold;">📍 {{ examen.municipio.nombre }}</span>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        {% if examen.estaDisponible() %}
-                                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                                                {% if borradoresSemanales[examen.id] is defined %}
-                                                    <div style="background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 0.75rem; margin-bottom: 0.5rem;">
-                                                        <small style="display: block; color: #856404;">
-                                                            <strong>📝 Examen guardado en borrador</strong><br>
-                                                            Pregunta: {{ borradoresSemanales[examen.id].preguntaActual }}/{{ borradoresSemanales[examen.id].preguntasIds|length }} | 
-                                                            Respondidas: {{ borradoresSemanales[examen.id].respuestas|length }}
-                                                            {% if borradoresSemanales[examen.id].tiempoRestante %}
-                                                                | Tiempo restante: {{ (borradoresSemanales[examen.id].tiempoRestante / 60)|round }} min
-                                                            {% endif %}
-                                                        </small>
-                                                    </div>
-                                                {% endif %}
-                                                <a href="{{ path('app_examen_semanal_alumno_realizar', {'id': examen.id}) }}" class="btn btn-success" style="font-size: 1rem; padding: 0.75rem 1.5rem; width: 100%;">{{ borradoresSemanales[examen.id] is defined ? 'Continuar examen online' : 'Realizar Examen Online' }}</a>
-                                                {% if examenesPDFPorSemanal[examen.id] is defined %}
-                                                    <a href="{{ path('app_examen_semanal_alumno_introducir_pdf', {'id': examen.id}) }}" class="btn btn-warning" style="font-size: 0.9rem; padding: 0.5rem 1rem; width: 100%;">Editar Resultados PDF</a>
-                                                {% else %}
-                                                    <a href="{{ path('app_examen_semanal_alumno_introducir_pdf', {'id': examen.id}) }}" class="btn btn-outline-secondary" style="font-size: 0.9rem; padding: 0.5rem 1rem; width: 100%;">Introducir Resultados PDF</a>
-                                                {% endif %}
-                                            </div>
-                                        {% elseif examen.estaPendiente() %}
-                                            <span class="badge" style="background-color: #ffc107; padding: 0.5rem 1rem; font-size: 1rem; width: 100%; text-align: center;">Pendiente</span>
-                                        {% else %}
-                                            <span class="badge" style="background-color: #6c757d; padding: 0.5rem 1rem; font-size: 1rem; width: 100%; text-align: center;">Cerrado</span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-
-            {% if examenesConvocatorias|length > 0 %}
-                <h2 style="margin-top: 1.5rem; margin-bottom: 1rem; color: #7B1FA2; font-size: 1.5rem;">📋 Exámenes de Convocatoria</h2>
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
-                    {% for examen in examenesConvocatorias %}
-                        <div class="card{% if examen.alumno or examen.grupo %} examen-especifico{% endif %}" style="border-left: 6px solid #9C27B0; background: linear-gradient(135deg, #f3e5f5 0%, #ffffff 100%); box-shadow: 0 4px 6px rgba(156, 39, 176, 0.1);">
-                            <div class="card-body">
-                                {% include 'examen_semanal_alumno/_marca_especifica.html.twig' with {examen: examen} %}
-                                <div style="display: flex; flex-direction: column; gap: 1rem;">
-                                    <div>
-                                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
-                                            <span class="badge" style="background-color: #9C27B0; padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: bold;">📋 EXAMEN DE CONVOCATORIA</span>
-                                            {% if examen.numeroPreguntas %}
-                                                <span class="badge" style="background-color: #4CAF50; padding: 0.4rem 0.8rem; font-size: 0.85rem;">{{ examen.numeroPreguntas }} preguntas</span>
-                                            {% endif %}
-                                        </div>
-                                        <h3 style="margin-top: 0; color: #7B1FA2; font-weight: 600; font-size: 1.2rem;">{{ examen.nombre }}</h3>
-                                        {% if examen.descripcion %}
-                                            <p style="color: #666; margin-bottom: 1rem; font-size: 0.95rem;">{{ examen.descripcion }}</p>
-                                        {% endif %}
-                                        <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
-                                            <div>
-                                                <strong>Dificultad:</strong> 
-                                                <span class="badge badge-{{ examen.dificultad }}">{{ examen.getDificultadLabel() }}</span>
-                                            </div>
-                                            <div>
-                                                <strong>Apertura:</strong> {{ examen.fechaApertura|date('d/m/Y H:i') }}
-                                            </div>
-                                            <div>
-                                                <strong>Cierre:</strong> {{ examen.fechaCierre|date('d/m/Y H:i') }}
-                                            </div>
-                                        </div>
-                                        <div style="margin-bottom: 1rem;">
-                                            <span class="badge" style="background-color: #7B1FA2; padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: bold;">📋 {{ examen.convocatoria.nombre }}</span>
-                                            {% if examen.convocatoria.municipios|length > 0 %}
-                                                <div style="margin-top: 0.5rem;">
-                                                    {% for municipio in examen.convocatoria.municipios %}
-                                                        <span class="badge" style="background-color: #2196F3; padding: 0.4rem 0.8rem; font-size: 0.85rem; margin-right: 0.5rem; margin-bottom: 0.25rem;">📍 {{ municipio.nombre }}</span>
-                                                    {% endfor %}
-                                                </div>
-                                            {% endif %}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        {% if examen.estaDisponible() %}
-                                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                                                {% if borradoresSemanales[examen.id] is defined %}
-                                                    <div style="background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 0.75rem; margin-bottom: 0.5rem;">
-                                                        <small style="display: block; color: #856404;">
-                                                            <strong>📝 Examen guardado en borrador</strong><br>
-                                                            Pregunta: {{ borradoresSemanales[examen.id].preguntaActual }}/{{ borradoresSemanales[examen.id].preguntasIds|length }} | 
-                                                            Respondidas: {{ borradoresSemanales[examen.id].respuestas|length }}
-                                                            {% if borradoresSemanales[examen.id].tiempoRestante %}
-                                                                | Tiempo restante: {{ (borradoresSemanales[examen.id].tiempoRestante / 60)|round }} min
-                                                            {% endif %}
-                                                        </small>
-                                                    </div>
-                                                {% endif %}
-                                                <a href="{{ path('app_examen_semanal_alumno_realizar', {'id': examen.id}) }}" class="btn btn-success" style="font-size: 1rem; padding: 0.75rem 1.5rem; width: 100%;">{{ borradoresSemanales[examen.id] is defined ? 'Continuar examen online' : 'Realizar Examen Online' }}</a>
-                                                {% if examenesPDFPorSemanal[examen.id] is defined %}
-                                                    <a href="{{ path('app_examen_semanal_alumno_introducir_pdf', {'id': examen.id}) }}" class="btn btn-warning" style="font-size: 0.9rem; padding: 0.5rem 1rem; width: 100%;">Editar Resultados PDF</a>
-                                                {% else %}
-                                                    <a href="{{ path('app_examen_semanal_alumno_introducir_pdf', {'id': examen.id}) }}" class="btn btn-outline-secondary" style="font-size: 0.9rem; padding: 0.5rem 1rem; width: 100%;">Introducir Resultados PDF</a>
-                                                {% endif %}
-                                            </div>
-                                        {% elseif examen.estaPendiente() %}
-                                            <span class="badge" style="background-color: #ffc107; padding: 0.5rem 1rem; font-size: 1rem; width: 100%; text-align: center;">Pendiente</span>
-                                        {% else %}
-                                            <span class="badge" style="background-color: #6c757d; padding: 0.5rem 1rem; font-size: 1rem; width: 100%; text-align: center;">Cerrado</span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    {% endfor %}
-                </div>
+            {% if hayPasados %}
+                {% set filtrosPasados = {} %}
+                {% if busquedaPasados %}{% set filtrosPasados = filtrosPasados|merge({q: busquedaPasados}) %}{% endif %}
+                {% if estadoPasados %}{% set filtrosPasados = filtrosPasados|merge({estado: estadoPasados}) %}{% endif %}
+                <h2 class="semanal-titulo" id="pasados">Ya pasados</h2>
+                <p class="semanal-ayuda">Estos exámenes ya no se pueden hacer online. Puedes descargar el examen y la hoja de soluciones.</p>
+                <form method="get" action="{{ path('app_examen_semanal_alumno_index') }}#pasados" class="semanal-pasados-buscar">
+                    <div>
+                        <label for="semanal-pasados-q">Buscar</label>
+                        <input id="semanal-pasados-q" class="form-control" type="search" name="q" value="{{ busquedaPasados }}" placeholder="Nombre del examen" enterkeyhint="search">
+                    </div>
+                    <div>
+                        <label for="semanal-pasados-estado">Estado</label>
+                        <select id="semanal-pasados-estado" class="form-control" name="estado" onchange="this.form.requestSubmit()">
+                            <option value="">Todos</option>
+                            <option value="pendiente"{% if estadoPasados == 'pendiente' %} selected{% endif %}>Pendientes</option>
+                            <option value="realizado"{% if estadoPasados == 'realizado' %} selected{% endif %}>Realizados</option>
+                        </select>
+                    </div>
+                    <div class="semanal-pasados-acciones">
+                        <button type="submit" class="btn btn-primary">Buscar</button>
+                        {% if busquedaPasados or estadoPasados %}
+                            <a href="{{ path('app_examen_semanal_alumno_index') }}#pasados" class="btn btn-secondary">Limpiar</a>
+                        {% endif %}
+                    </div>
+                </form>
+                {% if totalPasados > 0 %}
+                    {% if totalPaginasPasados > 1 or busquedaPasados or estadoPasados %}
+                        <p class="semanal-pagina-info">
+                            {% if totalPaginasPasados > 1 %}
+                                {{ (paginaPasados - 1) * 10 + 1 }}–{{ min(paginaPasados * 10, totalPasados) }} de {{ totalPasados }}.
+                            {% else %}
+                                {{ totalPasados }} examen{{ totalPasados == 1 ? '' : 'es' }} con estos filtros.
+                            {% endif %}
+                        </p>
+                    {% endif %}
+                    <div class="semanal-lista">
+                        {% for examen in examenesPasados %}
+                            {% include 'examen_semanal_alumno/_fila.html.twig' with {examen: examen} %}
+                        {% endfor %}
+                    </div>
+                    {% if totalPaginasPasados > 1 %}
+                        {% set inicio = max(1, paginaPasados - 2) %}
+                        {% set fin = min(totalPaginasPasados, paginaPasados + 2) %}
+                        <nav class="semanal-paginacion" aria-label="Páginas de exámenes pasados">
+                            <a class="semanal-pagina{% if paginaPasados == 1 %} is-disabled{% endif %}" href="{% if paginaPasados > 1 %}{{ path('app_examen_semanal_alumno_index', filtrosPasados|merge({page: paginaPasados - 1})) }}#pasados{% else %}#pasados{% endif %}" {% if paginaPasados == 1 %}aria-disabled="true"{% endif %}>Anterior</a>
+                            {% if inicio > 1 %}
+                                <a class="semanal-pagina" href="{{ path('app_examen_semanal_alumno_index', filtrosPasados|merge({page: 1})) }}#pasados">1</a>
+                                {% if inicio > 2 %}<span class="semanal-pagina is-hueco">…</span>{% endif %}
+                            {% endif %}
+                            {% for numero in inicio..fin %}
+                                <a class="semanal-pagina{% if numero == paginaPasados %} is-activa{% endif %}" href="{{ path('app_examen_semanal_alumno_index', filtrosPasados|merge({page: numero})) }}#pasados"{% if numero == paginaPasados %} aria-current="page"{% endif %}>{{ numero }}</a>
+                            {% endfor %}
+                            {% if fin < totalPaginasPasados %}
+                                {% if fin < totalPaginasPasados - 1 %}<span class="semanal-pagina is-hueco">…</span>{% endif %}
+                                <a class="semanal-pagina" href="{{ path('app_examen_semanal_alumno_index', filtrosPasados|merge({page: totalPaginasPasados})) }}#pasados">{{ totalPaginasPasados }}</a>
+                            {% endif %}
+                            <a class="semanal-pagina{% if paginaPasados == totalPaginasPasados %} is-disabled{% endif %}" href="{% if paginaPasados < totalPaginasPasados %}{{ path('app_examen_semanal_alumno_index', filtrosPasados|merge({page: paginaPasados + 1})) }}#pasados{% else %}#pasados{% endif %}" {% if paginaPasados == totalPaginasPasados %}aria-disabled="true"{% endif %}>Siguiente</a>
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <p class="semanal-pasados-vacio">
+                        {% if estadoPasados == 'realizado' %}
+                            Todavía no has marcado ningún examen pasado como realizado.
+                        {% elseif estadoPasados == 'pendiente' %}
+                            No te queda ningún examen pasado pendiente con estos filtros.
+                        {% else %}
+                            Ningún examen coincide con la búsqueda.
+                        {% endif %}
+                    </p>
+                {% endif %}
             {% endif %}
         {% else %}
             <div class="alert alert-info" style="text-align: center; padding: 2rem;">
@@ -319,11 +155,250 @@
         {% endif %}
     </div>
 </div>
+{% include 'components/_calculadora_nota_assets.html.twig' %}
 {% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
     <style>
+        .semanal-titulo {
+            margin: 0 0 0.75rem;
+            font-size: 1.25rem;
+        }
+
+        .semanal-titulo + .semanal-titulo,
+        .semanal-lista + .semanal-titulo {
+            margin-top: 1.5rem;
+        }
+
+        .semanal-ayuda {
+            margin: -0.35rem 0 0.75rem;
+            color: #666;
+            font-size: 0.92rem;
+        }
+
+        .semanal-pagina-info {
+            margin: -0.35rem 0 0.65rem;
+            color: #666;
+            font-size: 0.88rem;
+        }
+
+        .semanal-pasados-buscar {
+            display: grid;
+            gap: 0.75rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .semanal-pasados-buscar label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .semanal-pasados-buscar .form-control {
+            width: 100%;
+            min-height: 44px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .semanal-pasados-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .semanal-pasados-acciones .btn {
+            min-height: 44px;
+        }
+
+        .semanal-pasados-vacio {
+            margin: 0.5rem 0 0;
+            color: #666;
+            text-align: center;
+        }
+
+        @media (min-width: 769px) {
+            .semanal-pasados-buscar {
+                grid-template-columns: minmax(0, 1fr) 11rem auto;
+                align-items: end;
+                gap: 0.5rem;
+            }
+
+            .semanal-pasados-buscar .form-control,
+            .semanal-pasados-acciones .btn {
+                min-height: 36px;
+                font-size: 0.9rem;
+            }
+        }
+
+        .semanal-paginacion {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.4rem;
+            margin-top: 0.85rem;
+        }
+
+        .semanal-pagina {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 44px;
+            min-height: 44px;
+            padding: 0.35rem 0.75rem;
+            border: 1px solid #d9d6e3;
+            border-radius: 8px;
+            background: #fff;
+            color: var(--color-primary);
+            font-weight: 700;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+
+        .semanal-pagina.is-activa {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+        }
+
+        .semanal-pagina.is-disabled {
+            color: #999;
+            pointer-events: none;
+            background: #f6f6f8;
+        }
+
+        .semanal-pagina.is-hueco {
+            min-width: 0;
+            padding: 0 0.15rem;
+            border: 0;
+            background: transparent;
+            color: #777;
+        }
+
+        .semanal-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card:has(.semanal-lista) {
+            overflow: visible;
+        }
+
+        .semanal-fila:has(.calc-nota:not([hidden])),
+        .examen-pdf-ficha:has(.calc-nota:not([hidden])) {
+            position: relative;
+            z-index: 5;
+        }
+
+        .semanal-fila {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 0.9rem;
+            border: 1px solid #e4e2ea;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .semanal-fila-texto {
+            min-width: 0;
+        }
+
+        .semanal-fila-texto h3 {
+            margin: 0.3rem 0 0.15rem;
+            font-size: 1.02rem;
+        }
+
+        .semanal-fila-etiquetas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        .semanal-meta,
+        .semanal-borrador {
+            margin: 0.15rem 0 0;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .semanal-borrador {
+            color: #856404;
+        }
+
+        .semanal-fila-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .semanal-fila-lado {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .semanal-fila.is-hecho {
+            border-color: #1e8449;
+            background: #f3fbf6;
+        }
+
+        .semanal-realizado-form {
+            margin: 0;
+        }
+
+        .semanal-realizado {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            min-height: 32px;
+            padding: 0.2rem 0.55rem;
+            border: 1px solid #c5d4c8;
+            border-radius: 6px;
+            background: #fff;
+            color: #1e5c38;
+            font-weight: 700;
+            font-size: 0.82rem;
+            line-height: 1.2;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .semanal-realizado.is-hecho {
+            background: #e7f6ee;
+            border-color: #1e8449;
+            color: #1e8449;
+        }
+
+        .semanal-realizado-caja {
+            width: 0.95rem;
+            height: 0.95rem;
+            flex-shrink: 0;
+            border: 2px solid currentColor;
+            border-radius: 3px;
+            background: #fff;
+        }
+
+        .semanal-realizado.is-hecho .semanal-realizado-caja {
+            background: #1e8449;
+            box-shadow: inset 0 0 0 2px #fff;
+        }
+
+        .semanal-realizado-largo {
+            display: none;
+        }
+
         .examen-especifico {
             position: relative;
             outline: 2px solid #d4a017;
@@ -384,6 +459,27 @@
                 padding: 1rem !important;
             }
             
+            .semanal-fila {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .semanal-pasados-acciones .btn,
+            .semanal-fila-acciones .btn,
+            .semanal-realizado-form,
+            .semanal-realizado {
+                width: 100%;
+                min-height: 44px;
+            }
+
+            .semanal-realizado-largo {
+                display: inline;
+            }
+
+            .semanal-realizado-corto {
+                display: none;
+            }
+
             h2 {
                 font-size: 1.3rem !important;
             }

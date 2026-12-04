@@ -91,6 +91,12 @@ class InformeUsoPlataformaService
                 'notaMediaPsicotecnico' => null,
                 'aperturasPsicotecnico' => 0,
                 'alumnosPsicotecnico' => 0,
+                'marcadosPsicotecnico' => 0,
+                'alumnosMarcadosPsicotecnico' => 0,
+                'marcadosPdf' => 0,
+                'alumnosMarcadosPdf' => 0,
+                'marcadosSemanal' => 0,
+                'alumnosMarcadosSemanal' => 0,
             ];
             $cursor = $cursor->modify('+1 month');
         }
@@ -210,6 +216,45 @@ class InformeUsoPlataformaService
             $params
         ), 'aperturasPsicotecnico', 'alumnosPsicotecnico');
 
+        if ($this->tablaExiste('realizacion_archivo_psicotecnico')) {
+            $this->volcarConteo($filas, $this->connection->fetchAllAssociative(
+                "SELECT DATE_FORMAT(r.fecha, '%Y-%m') AS mes,
+                        COUNT(*) AS total,
+                        COUNT(DISTINCT r.usuario_id) AS alumnos
+                 FROM realizacion_archivo_psicotecnico r
+                 INNER JOIN `user` u ON u.id = r.usuario_id
+                 WHERE r.fecha >= :desde AND r.fecha <= :hasta AND $alumno
+                 GROUP BY mes",
+                $params
+            ), 'marcadosPsicotecnico', 'alumnosMarcadosPsicotecnico');
+        }
+
+        if ($this->tablaExiste('realizacion_examen_pdf')) {
+            $this->volcarConteo($filas, $this->connection->fetchAllAssociative(
+                "SELECT DATE_FORMAT(r.fecha, '%Y-%m') AS mes,
+                        COUNT(*) AS total,
+                        COUNT(DISTINCT r.usuario_id) AS alumnos
+                 FROM realizacion_examen_pdf r
+                 INNER JOIN `user` u ON u.id = r.usuario_id
+                 WHERE r.fecha >= :desde AND r.fecha <= :hasta AND $alumno
+                 GROUP BY mes",
+                $params
+            ), 'marcadosPdf', 'alumnosMarcadosPdf');
+        }
+
+        if ($this->tablaExiste('realizacion_examen_semanal')) {
+            $this->volcarConteo($filas, $this->connection->fetchAllAssociative(
+                "SELECT DATE_FORMAT(r.fecha, '%Y-%m') AS mes,
+                        COUNT(*) AS total,
+                        COUNT(DISTINCT r.usuario_id) AS alumnos
+                 FROM realizacion_examen_semanal r
+                 INNER JOIN `user` u ON u.id = r.usuario_id
+                 WHERE r.fecha >= :desde AND r.fecha <= :hasta AND $alumno
+                 GROUP BY mes",
+                $params
+            ), 'marcadosSemanal', 'alumnosMarcadosSemanal');
+        }
+
         $asignadas = $this->connection->fetchAllAssociative(
             "SELECT DATE_FORMAT(ta.fecha_asignacion, '%Y-%m') AS mes, COUNT(*) AS total
              FROM tarea_asignada ta
@@ -256,6 +301,21 @@ class InformeUsoPlataformaService
             }
         }
 
+        $marcasParticipantes = '';
+        $marcasDias = '';
+        if ($this->tablaExiste('realizacion_archivo_psicotecnico')) {
+            $marcasParticipantes .= " UNION SELECT DATE_FORMAT(rp.fecha, '%Y-%m'), rp.usuario_id FROM realizacion_archivo_psicotecnico rp INNER JOIN `user` u ON u.id = rp.usuario_id WHERE rp.fecha >= :desde AND rp.fecha <= :hasta AND $alumno";
+            $marcasDias .= " UNION SELECT DATE_FORMAT(rp.fecha, '%Y-%m'), DATE(rp.fecha) FROM realizacion_archivo_psicotecnico rp INNER JOIN `user` u ON u.id = rp.usuario_id WHERE rp.fecha >= :desde AND rp.fecha <= :hasta AND $alumno";
+        }
+        if ($this->tablaExiste('realizacion_examen_pdf')) {
+            $marcasParticipantes .= " UNION SELECT DATE_FORMAT(re.fecha, '%Y-%m'), re.usuario_id FROM realizacion_examen_pdf re INNER JOIN `user` u ON u.id = re.usuario_id WHERE re.fecha >= :desde AND re.fecha <= :hasta AND $alumno";
+            $marcasDias .= " UNION SELECT DATE_FORMAT(re.fecha, '%Y-%m'), DATE(re.fecha) FROM realizacion_examen_pdf re INNER JOIN `user` u ON u.id = re.usuario_id WHERE re.fecha >= :desde AND re.fecha <= :hasta AND $alumno";
+        }
+        if ($this->tablaExiste('realizacion_examen_semanal')) {
+            $marcasParticipantes .= " UNION SELECT DATE_FORMAT(rs.fecha, '%Y-%m'), rs.usuario_id FROM realizacion_examen_semanal rs INNER JOIN `user` u ON u.id = rs.usuario_id WHERE rs.fecha >= :desde AND rs.fecha <= :hasta AND $alumno";
+            $marcasDias .= " UNION SELECT DATE_FORMAT(rs.fecha, '%Y-%m'), DATE(rs.fecha) FROM realizacion_examen_semanal rs INNER JOIN `user` u ON u.id = rs.usuario_id WHERE rs.fecha >= :desde AND rs.fecha <= :hasta AND $alumno";
+        }
+
         $participantes = $this->connection->fetchAllAssociative(
             "SELECT mes, COUNT(DISTINCT usuario_id) AS total
              FROM (
@@ -295,6 +355,7 @@ class InformeUsoPlataformaService
                  FROM apertura_archivo_psicotecnico ap
                  INNER JOIN `user` u ON u.id = ap.usuario_id
                  WHERE ap.fecha >= :desde AND ap.fecha <= :hasta AND $alumno
+                 $marcasParticipantes
              ) actividad
              GROUP BY mes",
             $params
@@ -337,6 +398,7 @@ class InformeUsoPlataformaService
                  FROM apertura_archivo_psicotecnico ap
                  INNER JOIN `user` u ON u.id = ap.usuario_id
                  WHERE ap.fecha >= :desde AND ap.fecha <= :hasta AND $alumno
+                 $marcasDias
              ) actividad
              GROUP BY mes",
             $params
@@ -720,6 +782,12 @@ class InformeUsoPlataformaService
             'tareasCompletadas',
             'aperturasPsicotecnico',
             'alumnosPsicotecnico',
+            'marcadosPsicotecnico',
+            'alumnosMarcadosPsicotecnico',
+            'marcadosPdf',
+            'alumnosMarcadosPdf',
+            'marcadosSemanal',
+            'alumnosMarcadosSemanal',
             'notaMedia',
             'notaMediaPsicotecnico',
         ];
@@ -757,6 +825,14 @@ class InformeUsoPlataformaService
             'rolProfesor' => '%"ROLE_PROFESOR"%',
             'rolAdmin' => '%"ROLE_ADMIN"%',
         ];
+    }
+
+    private function tablaExiste(string $tabla): bool
+    {
+        return (int) $this->connection->fetchOne(
+            'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = :tabla',
+            ['tabla' => $tabla]
+        ) > 0;
     }
 
     private function filtroAlumno(string $alias): string

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mostrarRespuestas %}Respuestas - {% endif %}{{ examenSemanal.nombre }}</title>
+    <style>
+        :root { --marino: #2a2744; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            color: #1c1c1c;
+            font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+            font-size: 10.5pt;
+            line-height: 1.35;
+        }
+        .barra-acciones {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 14px 20px;
+            background: var(--marino);
+            color: #fff;
+        }
+        .barra-acciones button {
+            border: 0;
+            border-radius: 6px;
+            background: #fff;
+            color: var(--marino);
+            font-size: 14px;
+            font-weight: 700;
+            padding: 10px 16px;
+            cursor: pointer;
+        }
+        .barra-acciones p { margin: 0; font-size: 13px; }
+        .hoja { padding: 18mm 14mm 16mm; }
+        .cabecera, .pie {
+            position: fixed;
+            left: 14mm;
+            right: 14mm;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #6d6a78;
+            font-size: 8pt;
+            letter-spacing: 0.08em;
+        }
+        .cabecera { top: 6mm; padding-bottom: 4px; border-bottom: 1px solid #e4e2ea; }
+        .pie { bottom: 6mm; padding-top: 4px; border-top: 1px solid #e4e2ea; }
+        .marca {
+            color: var(--marino);
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            font-size: 8pt;
+        }
+        .pagina::after { content: counter(page) " / " counter(pages); }
+        .portada {
+            min-height: 240mm;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 28mm;
+            page-break-after: always;
+        }
+        .portada-caja {
+            width: 100%;
+            background: #111;
+            color: #fff;
+            border-radius: 18px;
+            text-align: center;
+            padding: 28px 24px 32px;
+        }
+        .portada-caja img { width: min(420px, 88%); height: auto; }
+        .portada-caja h1 {
+            margin: 8px 0 0;
+            font-size: 20pt;
+            font-weight: 750;
+            letter-spacing: -0.02em;
+        }
+        .portada-caja p {
+            margin: 10px 0 0;
+            letter-spacing: 0.28em;
+            font-size: 9pt;
+            color: #c8c6d2;
+        }
+        .franja {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 8px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            background: var(--marino);
+            color: #fff;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            font-size: 11pt;
+        }
+        .circulo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.05rem;
+            height: 1.05rem;
+            margin-right: 0.15rem;
+            border: 1.4px solid #222;
+            border-radius: 50%;
+            font-size: 7.5pt;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .pregunta {
+            break-inside: avoid;
+            padding: 8px 0 10px;
+            border-bottom: 1px solid #eceaf1;
+        }
+        .pregunta-cuerpo { display: flex; gap: 8px; }
+        .num { font-weight: 800; min-width: 1.4rem; }
+        .enunciado { margin-bottom: 4px; }
+        .figura { margin: 4px 0 8px; }
+        .figura svg, .figura img { max-width: 100%; height: auto; }
+        .opciones { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+        .opcion { display: flex; gap: 4px; align-items: flex-start; }
+        .solucion { margin: 0 0 7px; break-inside: avoid; }
+        .solucion strong { color: var(--marino); }
+        @page { size: A4; margin: 16mm 0 14mm; }
+        @media print {
+            .barra-acciones { display: none !important; }
+            .hoja { padding-top: 16mm; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="barra-acciones">
+        <button type="button" onclick="descargarPdf()">Descargar PDF</button>
+        <p>El examen ya está abierto. En el cuadro de impresión elige «Guardar como PDF».</p>
+    </div>
+    <header class="cabecera">
+        <span class="marca">★ ★ BISPOL ★ ★</span>
+        <span>TEST OPOSICIÓN · POLICÍA LOCAL</span>
+    </header>
+    <footer class="pie">
+        <span>bispol.es · info@bispol.es · 620 17 62 59</span>
+        <span class="pagina"></span>
+    </footer>
+    <main class="hoja">
+        {% if not mostrarRespuestas %}
+            <section class="portada">
+                <div class="portada-caja">
+                    <img src="{{ absolute_url(asset('images/logo-bispol.png')) }}" alt="BISPOL Centre de Formació">
+                    <h1>{{ examenSemanal.nombre }}</h1>
+                    <p>{{ subtitulo|upper }}</p>
+                </div>
+            </section>
+            <section style="page-break-before: always;">
+                <div class="franja">★ PREGUNTAS</div>
+                {% for item in items %}
+                    <article class="pregunta">
+                        <div class="pregunta-cuerpo">
+                            <span class="num">{{ item.numero }}</span>
+                            <div>
+                                <div class="enunciado">{{ item.texto|raw }}</div>
+                                {% if item.figura %}
+                                    <div class="figura">{{ item.figura|raw }}</div>
+                                {% endif %}
+                                <div class="opciones">
+                                    {% for letra, texto in item.opciones %}
+                                        <div class="opcion"><span class="circulo">{{ letra }}</span><span>{{ texto|raw }}</span></div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <section>
+                <div class="franja">★ SOLUCIONES</div>
+                {% for item in items %}
+                    <p class="solucion"><strong>{{ item.numero }}. {{ item.correcta }}</strong>{% if item.solucion %} — {{ item.solucion|raw }}{% endif %}</p>
+                {% endfor %}
+            </section>
+        {% endif %}
+    </main>
+    <script>
+        function descargarPdf() {
+            const titulo = document.title;
+            document.title = '{{ nombreArchivo|e('js') }}';
+            window.addEventListener('afterprint', function restaurar() {
+                document.title = titulo;
+                window.removeEventListener('afterprint', restaurar);
+            });
+            window.print();
+        }
+    </script>
+</body>
+</html>

@@ -16,6 +16,7 @@ use App\Repository\MunicipioRepository;
 use App\Entity\RecursoEspecifico;
 use App\Repository\RecursoEspecificoRepository;
 use App\Repository\CategoriaPsicotecnicoRepository;
+use App\Service\CalculoNota;
 use App\Repository\ConvocatoriaRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -38,7 +39,8 @@ class RecursoPublicoController extends AbstractController
         MunicipioRepository $municipioRepository,
         RecursoEspecificoRepository $recursoEspecificoRepository,
         ConvocatoriaRepository $convocatoriaRepository,
-        CategoriaPsicotecnicoRepository $categoriaPsicotecnicoRepository
+        CategoriaPsicotecnicoRepository $categoriaPsicotecnicoRepository,
+        CalculoNota $calculoNota,
     ): Response {
         $user = $this->getUser();
         $categoria = $user instanceof User ? $user->getCategoria() : CategoriaOposicion::POLICIA;
@@ -166,6 +168,7 @@ class RecursoPublicoController extends AbstractController
             'hayFiltroPdf' => $hayFiltroPdf,
             'esAlumno' => $esAlumno,
             'realizadosPdf' => $realizadosPdf,
+            'fallosExamen' => $calculoNota->fallosExamen(),
             'examenesConvocatorias' => $examenesConvocatorias,
             'recursosEspecificos' => $recursosEspecificos,
             'temas' => $temas,

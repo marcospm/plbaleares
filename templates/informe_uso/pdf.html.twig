@@ -103,7 +103,13 @@
             {clave: 'mensajes', etiqueta: 'Mensajes de chat'},
             {clave: 'tareasCompletadas', etiqueta: 'Tareas completadas'},
             {clave: 'aperturasPsicotecnico', etiqueta: 'Aperturas de psicotécnicos'},
-            {clave: 'alumnosPsicotecnico', etiqueta: 'Alumnos que abrieron un psicotécnico'}
+            {clave: 'alumnosPsicotecnico', etiqueta: 'Alumnos que abrieron un psicotécnico'},
+            {clave: 'marcadosPsicotecnico', etiqueta: 'Psicotécnicos marcados como realizados'},
+            {clave: 'alumnosMarcadosPsicotecnico', etiqueta: 'Alumnos que marcaron un psicotécnico'},
+            {clave: 'marcadosPdf', etiqueta: 'Exámenes PDF marcados como realizados'},
+            {clave: 'alumnosMarcadosPdf', etiqueta: 'Alumnos que marcaron un examen PDF'},
+            {clave: 'marcadosSemanal', etiqueta: 'Exámenes semanales pasados marcados como realizados'},
+            {clave: 'alumnosMarcadosSemanal', etiqueta: 'Alumnos que marcaron un examen semanal pasado'}
         ] %}
         {% for fila in filas %}
             {% set v = variacion[fila.clave] %}
@@ -220,8 +226,23 @@
             <td class="num">{{ actual.enPdf }}</td>
             <td class="num"></td>
         </tr>
+        <tr class="alt">
+            <td>Exámenes PDF marcados como realizados</td>
+            <td class="num">{{ actual.marcadosPdf }}</td>
+            <td class="num">{{ actual.alumnosMarcadosPdf }}</td>
+        </tr>
+        <tr>
+            <td>Psicotécnicos marcados como realizados</td>
+            <td class="num">{{ actual.marcadosPsicotecnico }}</td>
+            <td class="num">{{ actual.alumnosMarcadosPsicotecnico }}</td>
+        </tr>
+        <tr class="alt">
+            <td>Semanales pasados marcados como realizados</td>
+            <td class="num">{{ actual.marcadosSemanal }}</td>
+            <td class="num">{{ actual.alumnosMarcadosSemanal }}</td>
+        </tr>
     </table>
-    <p style="font-size: 8pt; color: #555; margin-bottom: 6px;">Los exámenes hechos sobre un PDF ya están incluidos en el tipo que corresponda. Los tests psicotécnicos van aparte.</p>
+    <p style="font-size: 8pt; color: #555; margin-bottom: 6px;">Los exámenes hechos sobre un PDF ya están incluidos en el tipo que corresponda. Los tests psicotécnicos van aparte. Las tres últimas filas son las marcas de realizado que pone el alumno en los exámenes PDF, en los archivos de psicotécnicos y en los exámenes semanales ya pasados.</p>
 
     {% if dificultades is not empty %}
         <table>
@@ -305,7 +326,7 @@
     {% endif %}
 
     <h2>Archivos de psicotécnicos</h2>
-    <p style="font-size: 8pt; color: #555; margin-bottom: 6px;">Cada pulsación del botón Abrir de un alumno cuenta una vez. En {{ nombreMes }} hubo {{ actual.aperturasPsicotecnico }} aperturas, hechas por {{ actual.alumnosPsicotecnico }} {{ actual.alumnosPsicotecnico == 1 ? 'alumno' : 'alumnos' }}.</p>
+    <p style="font-size: 8pt; color: #555; margin-bottom: 6px;">Cada pulsación del botón Abrir de un alumno cuenta una vez. En {{ nombreMes }} hubo {{ actual.aperturasPsicotecnico }} aperturas, hechas por {{ actual.alumnosPsicotecnico }} {{ actual.alumnosPsicotecnico == 1 ? 'alumno' : 'alumnos' }}. Marcados como realizados: {{ actual.marcadosPsicotecnico }}, por {{ actual.alumnosMarcadosPsicotecnico }} {{ actual.alumnosMarcadosPsicotecnico == 1 ? 'alumno' : 'alumnos' }}.</p>
     {% if psicotecnicos is empty %}
         <p>Nadie abrió un archivo de psicotécnicos en este mes.</p>
     {% else %}

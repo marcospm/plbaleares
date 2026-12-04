@@ -1,0 +1,477 @@
+<style>
+    .examen-pdf-ficha:has(.calc-nota:not([hidden])) {
+        position: relative;
+        z-index: 5;
+    }
+
+    .calc-nota-bloque {
+        position: relative;
+        display: inline-flex;
+        flex: 0 0 auto;
+        width: auto;
+        align-self: center;
+    }
+
+    .calc-nota-abrir {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+        border: 1px solid #c8c4d4;
+        border-radius: 8px;
+        background: #fff;
+        color: #3d3a4a;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    .calc-nota-abrir:hover,
+    .calc-nota-abrir[aria-expanded="true"] {
+        border-color: #6f42c1;
+        background: #f3eefb;
+        color: #6f42c1;
+    }
+
+    .calc-nota {
+        position: absolute;
+        z-index: 30;
+        top: calc(100% + 0.35rem);
+        right: 0;
+        width: min(26rem, calc(100vw - 1.5rem));
+        margin-top: 0;
+        padding: 0.75rem;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+        border: 1px solid #d9d6e3;
+        border-radius: 8px;
+        background: #f7f6fb;
+        box-sizing: border-box;
+    }
+
+    .calc-nota-ayuda,
+    .calc-aviso,
+    .calc-nota-total-fijo,
+    .calc-nota-resultado p,
+    .calc-nota-barra {
+        margin: 0;
+    }
+
+    .calc-nota-barra {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .calc-nota-barra strong {
+        font-size: 1rem;
+    }
+
+    .calc-nota-cerrar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        margin: -0.35rem -0.2rem -0.35rem 0;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #3d3a4a;
+        font-size: 1.7rem;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .calc-nota-fondo {
+        position: fixed;
+        inset: 0;
+        z-index: 1100;
+        background: rgba(22, 16, 40, 0.45);
+    }
+
+    body.calc-nota-abierta {
+        overflow: hidden;
+    }
+
+    @media (max-width: 768px) {
+        .calc-nota {
+            border-radius: 14px;
+            padding: 0.85rem 0.85rem 1rem;
+        }
+    }
+
+    .calc-nota-ayuda {
+        margin-bottom: 0.55rem;
+        color: #555;
+        font-size: 0.85rem;
+        line-height: 1.35;
+    }
+
+    .calc-nota-campos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+    }
+
+    .calc-nota-total {
+        grid-column: 1 / -1;
+    }
+
+    .calc-nota label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+    .calc-nota-tipo {
+        display: block;
+        margin-bottom: 0.55rem;
+    }
+
+    .calc-nota input,
+    .calc-nota select {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        margin-top: 0.2rem;
+        padding: 0.4rem 0.65rem;
+        border: 1px solid #c8c4d4;
+        border-radius: 6px;
+        font-size: 16px;
+        box-sizing: border-box;
+        background: #fff;
+    }
+
+    .calc-nota-total-fijo {
+        grid-column: 1 / -1;
+        color: #444;
+    }
+
+    .calc-nota-resultado {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 0.7rem;
+        font-size: 0.95rem;
+    }
+
+    .calc-nota-resultado strong {
+        display: block;
+        font-size: 1.45rem;
+        line-height: 1.1;
+    }
+
+    .calc-aviso {
+        margin-top: 0.45rem;
+        color: #9a3412;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+    @media (max-width: 768px) {
+        .semanal-fila {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+            column-gap: 0.65rem;
+        }
+
+        .semanal-fila-texto {
+            grid-column: 1;
+            grid-row: 1;
+            min-width: 0;
+        }
+
+        .semanal-fila-lado {
+            display: contents;
+        }
+
+        .semanal-fila-acciones {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            width: 100%;
+        }
+
+        .semanal-fila-lado > .calc-nota-bloque {
+            grid-column: 2;
+            grid-row: 1;
+            align-self: start;
+            margin-top: 0.1rem;
+        }
+
+        .examen-pdf-cabecera {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+            column-gap: 0.65rem;
+        }
+
+        .examen-pdf-cabecera .examen-pdf-estado,
+        .examen-pdf-cabecera h3,
+        .examen-pdf-cabecera .examen-pdf-meta {
+            grid-column: 1;
+            min-width: 0;
+        }
+
+        .examen-pdf-cabecera h3 {
+            overflow-wrap: anywhere;
+        }
+
+        .examen-pdf-cabecera .calc-nota-bloque {
+            grid-column: 2;
+            grid-row: 1 / span 3;
+            margin-left: 0;
+            align-self: start;
+        }
+
+        .calc-nota-abrir,
+        .calc-nota-cerrar {
+            width: 44px !important;
+            height: 44px !important;
+            min-width: 44px !important;
+            min-height: 44px !important;
+            max-width: 44px !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+        }
+
+        .calc-nota-campos {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+<script>
+    (function () {
+        if (window.__calcNota) {
+            return;
+        }
+        window.__calcNota = true;
+
+        function esTelefono() {
+            return window.matchMedia('(max-width: 768px)').matches;
+        }
+
+        function fondo() {
+            let capa = document.querySelector('.calc-nota-fondo');
+            if (!capa) {
+                capa = document.createElement('div');
+                capa.className = 'calc-nota-fondo';
+                capa.hidden = true;
+                document.body.appendChild(capa);
+            }
+            return capa;
+        }
+
+        function limpiarHoja(panel) {
+            panel.style.position = '';
+            panel.style.left = '';
+            panel.style.right = '';
+            panel.style.top = '';
+            panel.style.bottom = '';
+            panel.style.width = '';
+            panel.style.maxHeight = '';
+            panel.style.zIndex = '';
+            panel.style.transform = '';
+            panel.style.overflow = '';
+            if (panel._calcHome && panel.parentElement !== panel._calcHome) {
+                panel._calcHome.appendChild(panel);
+            }
+        }
+
+        function actualizarFondo() {
+            const abierto = document.querySelector('.calc-nota-abrir[aria-expanded="true"]');
+            fondo().hidden = !abierto || !esTelefono();
+            document.body.classList.toggle('calc-nota-abierta', Boolean(abierto) && esTelefono());
+        }
+
+        function ajustarTeclado(panel) {
+            const vista = window.visualViewport;
+            const margen = 12;
+            const teclado = vista ? Math.max(0, window.innerHeight - vista.height - vista.offsetTop) : 0;
+            panel.style.bottom = 'calc(' + teclado + 'px + max(0.75rem, env(safe-area-inset-bottom)))';
+            const alto = vista ? vista.height : window.innerHeight;
+            panel.style.maxHeight = Math.max(220, alto - margen * 2) + 'px';
+        }
+
+        function cerrarCalculadora(boton) {
+            const panel = document.getElementById(boton.getAttribute('aria-controls'));
+            if (panel) {
+                panel.hidden = true;
+                limpiarHoja(panel);
+            }
+            boton.setAttribute('aria-expanded', 'false');
+            actualizarFondo();
+        }
+
+        function colocar(boton, panel) {
+            if (esTelefono()) {
+                if (!panel._calcHome) {
+                    panel._calcHome = panel.parentElement;
+                }
+                document.body.appendChild(panel);
+                panel.style.position = 'fixed';
+                panel.style.left = '0.75rem';
+                panel.style.right = '0.75rem';
+                panel.style.top = 'auto';
+                panel.style.width = 'auto';
+                panel.style.zIndex = '1200';
+                panel.style.transform = '';
+                panel.style.overflow = 'auto';
+                ajustarTeclado(panel);
+                actualizarFondo();
+                return;
+            }
+            limpiarHoja(panel);
+            actualizarFondo();
+            panel.style.top = 'calc(100% + 0.35rem)';
+            panel.style.bottom = 'auto';
+            panel.style.transform = '';
+            const abajo = panel.getBoundingClientRect();
+            const icono = boton.getBoundingClientRect();
+            if (abajo.bottom > window.innerHeight - 8 && icono.top > abajo.height + 8) {
+                panel.style.top = 'auto';
+                panel.style.bottom = 'calc(100% + 0.35rem)';
+            }
+            const rect = panel.getBoundingClientRect();
+            if (rect.left < 8) {
+                panel.style.transform = 'translateX(' + (8 - rect.left) + 'px)';
+            } else if (rect.right > window.innerWidth - 8) {
+                panel.style.transform = 'translateX(' + (window.innerWidth - 8 - rect.right) + 'px)';
+            }
+        }
+
+        document.addEventListener('click', function (event) {
+            const cerrar = event.target.closest('.calc-nota-cerrar');
+            if (cerrar) {
+                const panel = cerrar.closest('.calc-nota');
+                const boton = panel && document.querySelector('.calc-nota-abrir[aria-controls="' + panel.id + '"]');
+                if (boton) {
+                    cerrarCalculadora(boton);
+                }
+                return;
+            }
+            const boton = event.target.closest('.calc-nota-abrir');
+            if (boton) {
+                const panel = document.getElementById(boton.getAttribute('aria-controls'));
+                if (!panel) {
+                    return;
+                }
+                const abrir = panel.hasAttribute('hidden');
+                document.querySelectorAll('.calc-nota-abrir[aria-expanded="true"]').forEach(function (otro) {
+                    if (otro !== boton) {
+                        cerrarCalculadora(otro);
+                    }
+                });
+                panel.toggleAttribute('hidden', !abrir);
+                boton.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+                if (abrir) {
+                    colocar(boton, panel);
+                    const campo = panel.querySelector('input');
+                    if (campo) {
+                        campo.focus({ preventScroll: true });
+                    }
+                } else {
+                    limpiarHoja(panel);
+                    actualizarFondo();
+                }
+                return;
+            }
+            if (!event.target.closest('.calc-nota')) {
+                document.querySelectorAll('.calc-nota-abrir[aria-expanded="true"]').forEach(cerrarCalculadora);
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.calc-nota-abrir[aria-expanded="true"]').forEach(cerrarCalculadora);
+            }
+        });
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', function () {
+                document.querySelectorAll('.calc-nota:not([hidden])').forEach(function (panel) {
+                    if (esTelefono()) {
+                        ajustarTeclado(panel);
+                    }
+                });
+            });
+        }
+
+        document.addEventListener('input', function (event) {
+            const panel = event.target.closest('.calc-nota');
+            if (panel) {
+                calcular(panel);
+            }
+        });
+
+        document.addEventListener('change', function (event) {
+            const tipo = event.target.closest('.calc-tipo');
+            if (!tipo) {
+                return;
+            }
+            const panel = tipo.closest('.calc-nota');
+            if (!panel) {
+                return;
+            }
+            panel.dataset.fallos = tipo.value;
+            const regla = panel.querySelector('.calc-nota-regla');
+            const n = Math.max(1, Number.parseInt(tipo.value, 10) || 4);
+            if (regla) {
+                regla.textContent = 'Cada ' + n + (n === 1 ? ' error resta' : ' errores restan') + ' un acierto.';
+            }
+            calcular(panel);
+        });
+
+        function numero(valor) {
+            if (valor.trim() === '') {
+                return null;
+            }
+            const n = Number.parseInt(valor, 10);
+            return Number.isFinite(n) ? n : null;
+        }
+
+        function calcular(panel) {
+            const fallos = Math.max(1, Number.parseInt(panel.dataset.fallos, 10) || 4);
+            const totalFijo = panel.dataset.total;
+            const totalCampo = panel.querySelector('.calc-total');
+            const aciertosCampo = panel.querySelector('.calc-aciertos');
+            const erroresCampo = panel.querySelector('.calc-errores');
+            const blanco = panel.querySelector('.calc-blanco');
+            const nota = panel.querySelector('.calc-nota-valor');
+            const aviso = panel.querySelector('.calc-aviso');
+            const total = totalFijo ? Number.parseInt(totalFijo, 10) : numero(totalCampo ? totalCampo.value : '');
+            const aciertosEscrito = numero(aciertosCampo.value);
+            const erroresEscrito = numero(erroresCampo.value);
+            const vacio = function () {
+                blanco.textContent = '—';
+                nota.textContent = '—';
+                aviso.hidden = true;
+            };
+            if (!total || total < 1 || (aciertosEscrito === null && erroresEscrito === null)) {
+                vacio();
+                return;
+            }
+            const aciertos = Math.max(0, aciertosEscrito === null ? 0 : aciertosEscrito);
+            const errores = Math.max(0, erroresEscrito === null ? 0 : erroresEscrito);
+            if (aciertos + errores > total) {
+                blanco.textContent = '—';
+                nota.textContent = '—';
+                aviso.hidden = false;
+                return;
+            }
+            aviso.hidden = true;
+            blanco.textContent = String(total - aciertos - errores);
+            let resultado = 0;
+            if (aciertos + errores > 0) {
+                const porAcierto = 20 / total;
+                resultado = (aciertos * porAcierto) - (errores * (porAcierto / fallos));
+                resultado = Math.max(0, Math.min(20, Math.round(resultado * 100) / 100));
+            }
+            nota.textContent = resultado.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+    })();
+</script>

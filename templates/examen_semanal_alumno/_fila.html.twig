@@ -1,0 +1,83 @@
+{% set nota = notasSemanal[examen.id]|default(null) %}
+{% set hechoOnline = nota and not nota.pdf %}
+{% set hechoMarca = examen.estaCerrado() and realizadosSemanal[examen.id] is defined %}
+<article class="semanal-fila{% if hechoMarca %} is-hecho{% endif %}">
+    <div class="semanal-fila-texto">
+        <div class="semanal-fila-etiquetas">
+            {% if examen.psicotecnico %}
+                <span class="badge" style="background:#6f42c1;">Psicotécnico</span>
+            {% elseif examen.convocatoria %}
+                <span class="badge" style="background:#9C27B0;">Convocatoria</span>
+            {% elseif examen.municipio %}
+                <span class="badge" style="background:#2196F3;">{{ examen.municipio.nombre }}</span>
+            {% else %}
+                <span class="badge" style="background:#4CAF50;">Temario</span>
+            {% endif %}
+            {% if examen.estaDisponible() %}
+                <span class="badge" style="background:#2e7d32;">Abierto</span>
+            {% elseif examen.estaPendiente() %}
+                <span class="badge" style="background:#ffc107; color:#333;">Pendiente</span>
+            {% else %}
+                <span class="badge" style="background:#6c757d;">Pasado</span>
+            {% endif %}
+            {% if hechoMarca %}
+                <span class="badge" style="background:#1e8449;">Realizado</span>
+            {% endif %}
+            {% if nota %}
+                <span class="badge" style="background:{{ nota.pdf ? '#ff9800' : '#4caf50' }};">{{ nota.pdf ? 'Hecho en PDF' : 'Hecho online' }} · {{ nota.nota|number_format(2, ',', '.') }}</span>
+            {% endif %}
+        </div>
+        <h3>{{ examen.nombre }}</h3>
+        {% include 'examen_semanal_alumno/_marca_especifica.html.twig' with {examen: examen, compacta: true} %}
+        <p class="semanal-meta">
+            {% if examen.numeroPreguntas %}{{ examen.numeroPreguntas }} preguntas · {% endif %}
+            {{ examen.fechaApertura|date('d/m/Y') }} – {{ examen.fechaCierre|date('d/m/Y H:i') }}
+            {% if examen.dificultadLabel %} · {{ examen.dificultadLabel }}{% endif %}
+        </p>
+        {% if examen.estaDisponible() and borradoresSemanales[examen.id] is defined and not hechoOnline %}
+            <p class="semanal-borrador">Borrador en la pregunta {{ borradoresSemanales[examen.id].preguntaActual }}.</p>
+        {% endif %}
+    </div>
+    <div class="semanal-fila-lado">
+        <div class="semanal-fila-acciones">
+        {% if examen.estaDisponible() and not hechoOnline %}
+            <a href="{{ path('app_examen_semanal_alumno_realizar', {id: examen.id}) }}" class="btn btn-success btn-sm">{{ borradoresSemanales[examen.id] is defined ? 'Continuar' : 'Hacer online' }}</a>
+            <a href="{{ path('app_examen_semanal_alumno_introducir_pdf', {id: examen.id}) }}" class="btn {{ nota and nota.pdf ? 'btn-warning' : 'btn-outline-secondary' }} btn-sm">{{ nota and nota.pdf ? 'Editar resultado' : 'Anotar resultado' }}</a>
+        {% endif %}
+        {% if not examen.estaPendiente() %}
+            <a href="{{ path('app_examen_semanal_alumno_pdf', {id: examen.id}) }}" class="btn btn-primary btn-sm" target="_blank">PDF</a>
+        {% endif %}
+        {% if examen.estaCerrado() %}
+            <a href="{{ path('app_examen_semanal_alumno_respuestas', {id: examen.id}) }}" class="btn btn-info btn-sm" target="_blank">Soluciones</a>
+            <form method="post" action="{{ path('app_examen_semanal_alumno_realizado', {id: examen.id}) }}" class="semanal-realizado-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('realizar_examen_semanal' ~ examen.id) }}">
+                {% if busquedaPasados %}
+                    <input type="hidden" name="q" value="{{ busquedaPasados }}">
+                {% endif %}
+                {% if estadoPasados %}
+                    <input type="hidden" name="estado" value="{{ estadoPasados }}">
+                {% endif %}
+                {% if paginaPasados > 1 %}
+                    <input type="hidden" name="page" value="{{ paginaPasados }}">
+                {% endif %}
+                <button type="submit" class="semanal-realizado{% if hechoMarca %} is-hecho{% endif %}" aria-pressed="{{ hechoMarca ? 'true' : 'false' }}">
+                    <span class="semanal-realizado-caja" aria-hidden="true"></span>
+                    <span class="semanal-realizado-largo">{{ hechoMarca ? 'Quitar realizado' : 'Marcar como realizado' }}</span>
+                    <span class="semanal-realizado-corto">{{ hechoMarca ? 'Hecho' : 'Marcar realizado' }}</span>
+                </button>
+            </form>
+        {% endif %}
+        {% if nota %}
+            <a href="{{ nota.detalle }}" class="btn btn-secondary btn-sm">Ver resultado</a>
+            {% if nota.ranking %}
+                <a href="{{ nota.ranking }}" class="btn btn-secondary btn-sm">Ranking</a>
+            {% endif %}
+        {% endif %}
+        </div>
+        {% include 'components/_calculadora_nota.html.twig' with {
+            id: 'calc-semanal-' ~ examen.id,
+            total: examen.numeroPreguntas ?: null,
+            fallos: examen.psicotecnico ? fallosPsicotecnico : fallosExamen
+        } %}
+    </div>
+</article>

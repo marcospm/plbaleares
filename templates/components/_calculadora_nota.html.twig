@@ -1,0 +1,52 @@
+{% set calcId = id %}
+{% set totalConocido = total is not null and total > 0 %}
+{% set tienePsico = fallosPsico is defined and fallosPsico %}
+<div class="calc-nota-bloque">
+<button type="button" class="calc-nota-abrir" aria-expanded="false" aria-controls="{{ calcId }}" aria-label="Calculadora" title="Calculadora">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <rect x="4" y="2.5" width="16" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <rect x="7" y="5" width="10" height="3.2" rx="0.6" fill="currentColor"/>
+        <circle cx="8.2" cy="12.1" r="1.05" fill="currentColor"/>
+        <circle cx="12" cy="12.1" r="1.05" fill="currentColor"/>
+        <circle cx="15.8" cy="12.1" r="1.05" fill="currentColor"/>
+        <circle cx="8.2" cy="16.3" r="1.05" fill="currentColor"/>
+        <circle cx="12" cy="16.3" r="1.05" fill="currentColor"/>
+        <circle cx="15.8" cy="16.3" r="1.05" fill="currentColor"/>
+    </svg>
+</button>
+<div id="{{ calcId }}" class="calc-nota" hidden data-fallos="{{ fallos }}"{% if totalConocido %} data-total="{{ total }}"{% endif %}>
+    <div class="calc-nota-barra">
+        <strong>Calculadora</strong>
+        <button type="button" class="calc-nota-cerrar" aria-label="Cerrar">×</button>
+    </div>
+    <p class="calc-nota-ayuda"><span class="calc-nota-regla">Cada {{ fallos }} {{ fallos == 1 ? 'error resta' : 'errores restan' }} un acierto.</span> La nota es sobre 20. Las respuestas en blanco no suman ni restan.</p>
+    {% if tienePsico %}
+        <label class="calc-nota-tipo">Tipo de examen
+            <select class="calc-tipo">
+                <option value="{{ fallos }}">Temario</option>
+                <option value="{{ fallosPsico }}">Psicotécnico</option>
+            </select>
+        </label>
+    {% endif %}
+    <div class="calc-nota-campos">
+        {% if not totalConocido %}
+            <label class="calc-nota-total">Preguntas
+                <input class="calc-total" type="number" min="1" inputmode="numeric" enterkeyhint="done" placeholder="Total">
+            </label>
+        {% else %}
+            <p class="calc-nota-total-fijo"><strong>{{ total }}</strong> preguntas</p>
+        {% endif %}
+        <label>Aciertos
+            <input class="calc-aciertos" type="number" min="0" inputmode="numeric" enterkeyhint="done" placeholder="0">
+        </label>
+        <label>Errores
+            <input class="calc-errores" type="number" min="0" inputmode="numeric" enterkeyhint="done" placeholder="0">
+        </label>
+    </div>
+    <div class="calc-nota-resultado">
+        <p>En blanco <strong class="calc-blanco">—</strong></p>
+        <p>Nota <strong class="calc-nota-valor">—</strong><span> / 20</span></p>
+    </div>
+    <p class="calc-aviso" hidden>Los aciertos más los errores no pueden pasar del número de preguntas.</p>
+</div>
+</div>

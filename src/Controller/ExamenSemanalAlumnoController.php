@@ -3,17 +3,21 @@
 namespace App\Controller;
 
 use App\Entity\Examen;
+use App\Entity\ExamenPsicotecnico;
 use App\Entity\ExamenSemanal;
+use App\Entity\RealizacionExamenSemanal;
 use App\Entity\User;
 use App\Repository\ExamenSemanalRepository;
 use App\Repository\ExamenRepository;
 use App\Repository\ExamenBorradorRepository;
+use App\Repository\RealizacionExamenSemanalRepository;
 use App\Repository\TemaRepository;
 use App\Repository\TemaMunicipalRepository;
 use App\Repository\MunicipioRepository;
 use App\Entity\ExamenBorrador;
 use App\Form\ExamenSemanalPDFType;
 use App\Service\CalculoNota;
+use App\Service\ExamenSemanalImpresion;
 use App\Service\NotificacionService;
 use App\Service\ExamenSemanalPreguntasService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -45,7 +49,7 @@ class ExamenSemanalAlumnoController extends AbstractController
     }
 
     #[Route('/', name: 'app_examen_semanal_alumno_index', methods: ['GET'])]
-    public function index(): Response
+    public function index(Request $request, CalculoNota $calculoNota, RealizacionExamenSemanalRepository $realizacionSemanalRepository): Response
     {
         // Verificar que no sea profesor ni admin
         if ($this->isGranted('ROLE_PROFESOR') || $this->isGranted('ROLE_ADMIN')) {
@@ -53,8 +57,7 @@ class ExamenSemanalAlumnoController extends AbstractController
         }
 
         $alumno = $this->getUser();
-        $ahora = new \DateTime();
-        
+
         // Obtener grupos del alumno
         $gruposAlumno = $alumno->getGrupos();
         $gruposIds = array_map(fn($g) => $g->getId(), $gruposAlumno->toArray());
@@ -72,7 +75,7 @@ class ExamenSemanalAlumnoController extends AbstractController
         // Se guardan solo los ids: cachear las entidades perdía alumno y grupo.
         $gruposIdsSorted = $gruposIds;
         sort($gruposIdsSorted);
-        $cacheKey = 'examenes_semanales_alumno_' . $alumno->getId() . '_grupos_' . md5(implode(',', $gruposIdsSorted)) . '_v' . $version . '_audiencia';
+        $cacheKey = 'examenes_semanales_alumno_' . $alumno->getId() . '_grupos_' . md5(implode(',', $gruposIdsSorted)) . '_v' . $version . '_lista';
 
         $idsCache = null;
         $item = null;
@@ -100,10 +103,10 @@ class ExamenSemanalAlumnoController extends AbstractController
             // Sin audiencia: todos. Con grupo: el grupo. Con alumno: solo esa persona.
             $qb = $conAudiencia($this->examenSemanalRepository->createQueryBuilder('e'))
                 ->where('e.activo = :activo')
-                ->andWhere('e.fechaCierre >= :ahora')
+                ->andWhere('e.borrador = :borrador')
                 ->andWhere('(e.alumno = :alumnoId) OR (e.alumno IS NULL AND (e.grupo IS NULL OR e.grupo IN (:gruposIds)))')
                 ->setParameter('activo', true)
-                ->setParameter('ahora', $ahora)
+                ->setParameter('borrador', false)
                 ->setParameter('alumnoId', $alumno->getId())
                 ->setParameter('gruposIds', !empty($gruposIds) ? $gruposIds : [-1])
                 ->orderBy('e.fechaApertura', 'DESC');
@@ -117,71 +120,96 @@ class ExamenSemanalAlumnoController extends AbstractController
             }
         }
 
-        // Obtener exámenes semanales ya realizados por el alumno
+        $examenesActuales = [];
+        $examenesPasados = [];
+        foreach ($todosExamenes as $examen) {
+            if ($examen->isBorrador()) {
+                continue;
+            }
+            if ($examen->estaCerrado()) {
+                $examenesPasados[] = $examen;
+            } else {
+                $examenesActuales[] = $examen;
+            }
+        }
+        usort($examenesActuales, fn (ExamenSemanal $a, ExamenSemanal $b) => $b->getFechaApertura() <=> $a->getFechaApertura());
+        usort($examenesPasados, fn (ExamenSemanal $a, ExamenSemanal $b) => $b->getFechaCierre() <=> $a->getFechaCierre());
+
+        $realizadosSemanal = $realizacionSemanalRepository->idsPorUsuario((int) $alumno->getId());
+        $busquedaPasados = trim($request->query->getString('q'));
+        $estadoPasados = $request->query->getString('estado');
+        if (!in_array($estadoPasados, ['pendiente', 'realizado'], true)) {
+            $estadoPasados = '';
+        }
+        $hayPasados = $examenesPasados !== [];
+        if ($busquedaPasados !== '') {
+            $buscado = mb_strtolower($busquedaPasados);
+            $examenesPasados = array_values(array_filter(
+                $examenesPasados,
+                static fn (ExamenSemanal $examen): bool => str_contains(mb_strtolower((string) $examen->getNombre()), $buscado)
+            ));
+        }
+        if ($estadoPasados !== '') {
+            $soloRealizados = $estadoPasados === 'realizado';
+            $examenesPasados = array_values(array_filter(
+                $examenesPasados,
+                static fn (ExamenSemanal $examen): bool => isset($realizadosSemanal[(int) $examen->getId()]) === $soloRealizados
+            ));
+        }
+
+        $porPagina = 10;
+        $totalPasados = count($examenesPasados);
+        $totalPaginasPasados = max(1, (int) ceil($totalPasados / $porPagina));
+        $paginaPasados = min($totalPaginasPasados, max(1, $request->query->getInt('page', 1)));
+        $examenesPasados = array_slice($examenesPasados, ($paginaPasados - 1) * $porPagina, $porPagina);
+
+        $notasSemanal = [];
         $examenesCompletados = $this->examenRepository->createQueryBuilder('e')
             ->where('e.usuario = :usuario')
             ->andWhere('e.examenSemanal IS NOT NULL')
             ->setParameter('usuario', $alumno)
             ->getQuery()
             ->getResult();
-        
-        $examenesRealizadosIds = [];
-        $examenesPDFPorSemanal = []; // Mapa de examenSemanalId => Examen (si es PDF)
         foreach ($examenesCompletados as $examen) {
-            if ($examen->getExamenSemanal()) {
-                $examenSemanalId = $examen->getExamenSemanal()->getId();
-                // Solo considerar como "realizado" si NO es PDF (los PDF se pueden editar)
-                if (!$examen->isRealizadoEnPDF()) {
-                    $examenesRealizadosIds[] = $examenSemanalId;
-                } else {
-                    // Guardar el examen PDF para poder editarlo
-                    $examenesPDFPorSemanal[$examenSemanalId] = $examen;
-                }
+            $semanal = $examen->getExamenSemanal();
+            if ($semanal === null || $semanal->getId() === null || $examen->getId() === null) {
+                continue;
             }
+            $notasSemanal[$semanal->getId()] = [
+                'nota' => $examen->getNota(),
+                'aciertos' => $examen->getAciertos(),
+                'errores' => $examen->getErrores(),
+                'pdf' => $examen->isRealizadoEnPDF(),
+                'detalle' => $this->generateUrl('app_examen_detalle', ['id' => $examen->getId()]),
+                'ranking' => $this->generateUrl('app_examen_semanal_alumno_ranking', ['id' => $semanal->getId()]),
+            ];
         }
 
-        $psicoHechos = $this->entityManager->getRepository(\App\Entity\ExamenPsicotecnico::class)->createQueryBuilder('e')
-            ->select('IDENTITY(e.examenSemanal)')
+        $psicotecnicosHechos = $this->entityManager->getRepository(ExamenPsicotecnico::class)->createQueryBuilder('e')
             ->where('e.usuario = :usuario')
             ->andWhere('e.examenSemanal IS NOT NULL')
             ->setParameter('usuario', $alumno)
             ->getQuery()
-            ->getSingleColumnResult();
-        $psicoHechos = array_map(static fn ($id): int => (int) $id, $psicoHechos);
-
-        // Filtrar solo exámenes pendientes (no realizados online)
-        $examenesDisponibles = array_filter($todosExamenes, function($examen) use ($examenesRealizadosIds, $psicoHechos) {
-            return !in_array($examen->getId(), $examenesRealizadosIds, true)
-                && !in_array($examen->getId(), $psicoHechos, true);
-        });
-
-        // Separar TODOS los exámenes por tipo (no solo uno de cada tipo)
-        $examenesGenerales = [];
-        $examenesMunicipales = [];
-        $examenesConvocatorias = [];
-        $examenesPsicotecnico = [];
-
-        foreach ($examenesDisponibles as $examen) {
-            if ($examen->isPsicotecnico()) {
-                $examenesPsicotecnico[] = $examen;
-            } elseif ($examen->getConvocatoria() !== null) {
-                $examenesConvocatorias[] = $examen;
-            } elseif ($examen->getMunicipio() !== null) {
-                $examenesMunicipales[] = $examen;
-            } else {
-                $examenesGenerales[] = $examen;
+            ->getResult();
+        foreach ($psicotecnicosHechos as $psico) {
+            $semanal = $psico->getExamenSemanal();
+            if ($semanal === null || $semanal->getId() === null || $psico->getId() === null) {
+                continue;
             }
+            $origenPdf = ($psico->getRespuestas()['_origen'] ?? null) === 'pdf';
+            $notasSemanal[$semanal->getId()] = [
+                'nota' => $psico->getNota(),
+                'aciertos' => $psico->getAciertos(),
+                'errores' => $psico->getErrores(),
+                'pdf' => $origenPdf,
+                'detalle' => $this->generateUrl('app_examen_psicotecnico_resultado', ['id' => $psico->getId()]),
+                'ranking' => null,
+            ];
         }
 
-        // Ordenar por fecha de apertura descendente (más recientes primero)
-        usort($examenesGenerales, fn($a, $b) => $b->getFechaApertura() <=> $a->getFechaApertura());
-        usort($examenesMunicipales, fn($a, $b) => $b->getFechaApertura() <=> $a->getFechaApertura());
-        usort($examenesConvocatorias, fn($a, $b) => $b->getFechaApertura() <=> $a->getFechaApertura());
-        usort($examenesPsicotecnico, fn($a, $b) => $b->getFechaApertura() <=> $a->getFechaApertura());
-
-        // Obtener todos los borradores del alumno para los exámenes disponibles
+        // Obtener todos los borradores del alumno para los exámenes que sigue pudiendo hacer
         $borradoresSemanales = [];
-        $examenesIds = array_map(fn($e) => $e->getId(), $examenesDisponibles);
+        $examenesIds = array_map(fn($e) => $e->getId(), $examenesActuales);
         if (!empty($examenesIds)) {
             $borradores = $this->examenBorradorRepository->createQueryBuilder('b')
                 ->where('b.usuario = :usuario')
@@ -203,24 +231,114 @@ class ExamenSemanalAlumnoController extends AbstractController
             }
         }
 
-        // Obtener histórico de exámenes semanales realizados
-        $examenesRealizados = $this->examenRepository->createQueryBuilder('e')
-            ->where('e.usuario = :usuario')
-            ->andWhere('e.examenSemanal IS NOT NULL')
-            ->setParameter('usuario', $alumno)
-            ->orderBy('e.fecha', 'DESC')
-            ->getQuery()
-            ->getResult();
+        usort($examenesCompletados, static fn (Examen $a, Examen $b) => $b->getFecha() <=> $a->getFecha());
 
         return $this->render('examen_semanal_alumno/index.html.twig', [
-            'examenesGenerales' => $examenesGenerales,
-            'examenesMunicipales' => $examenesMunicipales,
-            'examenesConvocatorias' => $examenesConvocatorias,
-            'examenesPsicotecnico' => $examenesPsicotecnico,
-            'examenesRealizados' => $examenesRealizados,
-            'examenesPDFPorSemanal' => $examenesPDFPorSemanal,
+            'examenesActuales' => $examenesActuales,
+            'examenesPasados' => $examenesPasados,
+            'paginaPasados' => $paginaPasados,
+            'totalPaginasPasados' => $totalPaginasPasados,
+            'totalPasados' => $totalPasados,
+            'hayPasados' => $hayPasados,
+            'busquedaPasados' => $busquedaPasados,
+            'estadoPasados' => $estadoPasados,
+            'notasSemanal' => $notasSemanal,
+            'examenesRealizados' => $examenesCompletados,
             'borradoresSemanales' => $borradoresSemanales,
+            'fallosExamen' => $calculoNota->fallosExamen(),
+            'fallosPsicotecnico' => $calculoNota->fallosPsicotecnico(),
+            'realizadosSemanal' => $realizadosSemanal,
         ]);
+    }
+
+    #[Route('/{id}/realizado', name: 'app_examen_semanal_alumno_realizado', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function realizado(
+        Request $request,
+        ExamenSemanal $examenSemanal,
+        RealizacionExamenSemanalRepository $realizacionRepository,
+    ): Response {
+        $this->exigirAlumnoDelExamen($examenSemanal);
+        $volver = $this->redirect($this->generateUrl('app_examen_semanal_alumno_index', $this->filtrosPasados($request)).'#pasados');
+        if (!$examenSemanal->estaCerrado()) {
+            $this->addFlash('error', 'Solo puedes marcar los exámenes que ya han pasado.');
+
+            return $volver;
+        }
+        if (!$this->isCsrfTokenValid('realizar_examen_semanal'.$examenSemanal->getId(), $request->getPayload()->getString('_token'))) {
+            $this->addFlash('error', 'No se pudo guardar el cambio. Vuelve a intentarlo.');
+
+            return $volver;
+        }
+
+        $usuario = $this->getUser();
+        if (!$usuario instanceof User) {
+            throw $this->createAccessDeniedException('Esta ruta es solo para alumnos.');
+        }
+        $realizacion = $realizacionRepository->findOneBy([
+            'usuario' => $usuario,
+            'examen' => $examenSemanal,
+        ]);
+        if ($realizacion instanceof RealizacionExamenSemanal) {
+            $this->entityManager->remove($realizacion);
+            $this->addFlash('success', 'El examen vuelve a estar pendiente.');
+        } else {
+            $realizacion = new RealizacionExamenSemanal();
+            $realizacion->setExamen($examenSemanal);
+            $realizacion->setUsuario($usuario);
+            $this->entityManager->persist($realizacion);
+            $this->addFlash('success', 'Examen marcado como realizado.');
+        }
+        $this->entityManager->flush();
+
+        return $volver;
+    }
+
+    /**
+     * @return array<string, int|string>
+     */
+    private function filtrosPasados(Request $request): array
+    {
+        $params = [];
+        $busqueda = trim($request->getPayload()->getString('q'));
+        if ($busqueda !== '') {
+            $params['q'] = $busqueda;
+        }
+        $estado = $request->getPayload()->getString('estado');
+        if ($estado === 'pendiente' || $estado === 'realizado') {
+            $params['estado'] = $estado;
+        }
+        $pagina = $request->getPayload()->getInt('page');
+        if ($pagina > 1) {
+            $params['page'] = $pagina;
+        }
+
+        return $params;
+    }
+
+    #[Route('/{id}/pdf', name: 'app_examen_semanal_alumno_pdf', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function pdf(ExamenSemanal $examenSemanal, ExamenSemanalImpresion $impresion): Response
+    {
+        $this->exigirAlumnoDelExamen($examenSemanal);
+        if ($examenSemanal->estaPendiente()) {
+            $this->addFlash('error', 'Este examen todavía no está abierto.');
+
+            return $this->redirectToRoute('app_examen_semanal_alumno_index');
+        }
+
+        return $this->vistaPdf($examenSemanal, false, $impresion);
+    }
+
+    #[Route('/{id}/respuestas', name: 'app_examen_semanal_alumno_respuestas', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function respuestas(ExamenSemanal $examenSemanal, ExamenSemanalImpresion $impresion): Response
+    {
+        $this->exigirAlumnoDelExamen($examenSemanal);
+        if (!$examenSemanal->estaCerrado()) {
+            $this->addFlash('error', 'Las soluciones se pueden ver cuando el examen ya ha cerrado.');
+
+            return $this->redirectToRoute('app_examen_semanal_alumno_index');
+        }
+
+        return $this->vistaPdf($examenSemanal, true, $impresion);
     }
 
     #[Route('/{id}/realizar', name: 'app_examen_semanal_alumno_realizar', methods: ['GET', 'POST'])]
@@ -471,6 +589,10 @@ class ExamenSemanalAlumnoController extends AbstractController
             return $this->redirectToRoute('app_examen_semanal_alumno_index');
         }
 
+        if ($examenSemanal->isPsicotecnico()) {
+            return $this->introducirPdfPsicotecnico($request, $examenSemanal, $calculoNota, $alumno);
+        }
+
         // Verificar si ya existe un examen para este alumno y examen semanal
         $examenExistente = $this->examenRepository->createQueryBuilder('e')
             ->where('e.usuario = :usuario')
@@ -546,6 +668,91 @@ class ExamenSemanalAlumnoController extends AbstractController
             'form' => $form,
             'esEdicion' => $examenExistente !== null,
         ]);
+    }
+
+    private function introducirPdfPsicotecnico(Request $request, ExamenSemanal $examenSemanal, CalculoNota $calculoNota, User $alumno): Response
+    {
+        $existente = $this->entityManager->getRepository(ExamenPsicotecnico::class)->findOneBy([
+            'usuario' => $alumno,
+            'examenSemanal' => $examenSemanal,
+        ]);
+        $esPdf = $existente instanceof ExamenPsicotecnico && (($existente->getRespuestas()['_origen'] ?? null) === 'pdf');
+        if ($existente instanceof ExamenPsicotecnico && !$esPdf) {
+            $this->addFlash('error', 'Ya has realizado este examen online. No puedes introducir datos de PDF.');
+
+            return $this->redirectToRoute('app_examen_semanal_alumno_index');
+        }
+
+        $examen = new Examen();
+        if ($esPdf && $existente instanceof ExamenPsicotecnico) {
+            $examen->setAciertos((int) $existente->getAciertos());
+            $examen->setErrores((int) $existente->getErrores());
+            $examen->setEnBlanco($existente->getEnBlanco());
+        }
+        $form = $this->createForm(ExamenSemanalPDFType::class, $examen, [
+            'examen_semanal' => $examenSemanal,
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $total = $examenSemanal->getNumeroPreguntas() ?? count($examenSemanal->getEjerciciosIds());
+            $nota = $calculoNota->notaPsicotecnico((int) $examen->getAciertos(), (int) $examen->getErrores(), max(1, $total));
+            $registro = $esPdf ? $existente : new ExamenPsicotecnico();
+            if (!$esPdf) {
+                $registro->setUsuario($alumno);
+                $registro->setExamenSemanal($examenSemanal);
+                $registro->setPreguntasIds([]);
+                $registro->setTipos([]);
+            }
+            $dificultad = $examenSemanal->getDificultadPsicotecnico();
+            if ($dificultad !== null) {
+                $registro->setDificultad($dificultad);
+            }
+            $registro->setDificultadNombre($examenSemanal->getDificultadLabel() !== '' ? $examenSemanal->getDificultadLabel() : 'Psicotécnico');
+            $registro->setNumeroPreguntas(max(1, $total));
+            $registro->setFecha(new \DateTime());
+            $registro->setAciertos((int) $examen->getAciertos());
+            $registro->setErrores((int) $examen->getErrores());
+            $registro->setEnBlanco((int) $examen->getEnBlanco());
+            $registro->setNota(number_format($nota, 2, '.', ''));
+            $registro->setRespuestas(['_origen' => 'pdf']);
+            if (!$esPdf) {
+                $this->entityManager->persist($registro);
+            }
+            $this->entityManager->flush();
+            $this->addFlash('success', 'Resultados del examen PDF guardados correctamente.');
+
+            return $this->redirectToRoute('app_examen_semanal_alumno_index');
+        }
+
+        return $this->render('examen_semanal_alumno/introducir_pdf.html.twig', [
+            'examenSemanal' => $examenSemanal,
+            'form' => $form,
+            'esEdicion' => $esPdf,
+        ]);
+    }
+
+    private function exigirAlumnoDelExamen(ExamenSemanal $examenSemanal): void
+    {
+        if ($this->isGranted('ROLE_PROFESOR') || $this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException('Esta ruta es solo para alumnos.');
+        }
+        $alumno = $this->getUser();
+        if (!$alumno instanceof User || !$examenSemanal->visiblePara($alumno) || !$examenSemanal->isActivo() || $examenSemanal->isBorrador()) {
+            throw $this->createAccessDeniedException('Este examen no está asignado a tu usuario.');
+        }
+    }
+
+    private function vistaPdf(ExamenSemanal $examenSemanal, bool $mostrarRespuestas, ExamenSemanalImpresion $impresion): Response
+    {
+        $parametros = $impresion->parametros($examenSemanal, $mostrarRespuestas);
+        if ($parametros === null) {
+            $this->addFlash('error', 'No hay preguntas disponibles para este examen.');
+
+            return $this->redirectToRoute('app_examen_semanal_alumno_index');
+        }
+
+        return $this->render('examen_semanal/pdf_bispol.html.twig', $parametros);
     }
 }
 
