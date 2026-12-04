@@ -132,7 +132,24 @@ class ExamenSemanalAlumnoController extends AbstractController
                 $examenesActuales[] = $examen;
             }
         }
-        usort($examenesActuales, fn (ExamenSemanal $a, ExamenSemanal $b) => $b->getFechaApertura() <=> $a->getFechaApertura());
+        usort($examenesActuales, static function (ExamenSemanal $a, ExamenSemanal $b): int {
+            $tipo = static function (ExamenSemanal $examen): int {
+                if ($examen->isPsicotecnico()) {
+                    return 3;
+                }
+                if ($examen->getConvocatoria() !== null) {
+                    return 2;
+                }
+                if ($examen->getMunicipio() !== null) {
+                    return 1;
+                }
+
+                return 0;
+            };
+            $orden = $tipo($a) <=> $tipo($b);
+
+            return $orden !== 0 ? $orden : $b->getFechaApertura() <=> $a->getFechaApertura();
+        });
         usort($examenesPasados, fn (ExamenSemanal $a, ExamenSemanal $b) => $b->getFechaCierre() <=> $a->getFechaCierre());
 
         $realizadosSemanal = $realizacionSemanalRepository->idsPorUsuario((int) $alumno->getId());
