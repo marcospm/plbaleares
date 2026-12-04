@@ -26,6 +26,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/recursos')]
 class RecursoPublicoController extends AbstractController
 {
+    private const EXAMENES_PDF_POR_PAGINA = 10;
     #[Route('/', name: 'app_recurso_publico_index', methods: ['GET'])]
     public function index(
         Request $request,
@@ -69,25 +70,32 @@ class RecursoPublicoController extends AbstractController
         if (!in_array($estadoPdf, ['pendiente', 'realizado'], true)) {
             $estadoPdf = '';
         }
-        $todosPdf = $request->query->getBoolean('todos');
+        $cantidadPdf = $request->query->getInt('n');
+        if ($cantidadPdf < self::EXAMENES_PDF_POR_PAGINA) {
+            $cantidadPdf = self::EXAMENES_PDF_POR_PAGINA;
+        }
+        $cantidadPdf = min($cantidadPdf, 1000);
         $esAlumno = $user instanceof User && !$this->isGranted('ROLE_PROFESOR');
         if (!$esAlumno) {
             $estadoPdf = '';
         }
-        $hayFiltroPdf = $busquedaPdf !== '' || $estadoPdf !== '' || $todosPdf;
-        $examenes = $hayFiltroPdf
-            ? $examenPDFRepository->buscar($busquedaPdf)
-            : $examenPDFRepository->findUltimos(10);
+        $hayFiltroPdf = $busquedaPdf !== '' || $estadoPdf !== '';
         $realizadosPdf = $esAlumno && $user instanceof User && $user->getId() !== null
             ? $realizacionExamenPDFRepository->idsPorUsuario($user->getId())
             : [];
         if ($estadoPdf !== '') {
             $esperado = $estadoPdf === 'realizado';
             $examenes = array_values(array_filter(
-                $examenes,
+                $examenPDFRepository->buscar($busquedaPdf),
                 static fn (ExamenPDF $examen): bool => isset($realizadosPdf[(int) $examen->getId()]) === $esperado
             ));
+            $totalPdf = count($examenes);
+            $examenes = array_slice($examenes, 0, $cantidadPdf);
+        } else {
+            $totalPdf = $examenPDFRepository->contar($busquedaPdf);
+            $examenes = $examenPDFRepository->buscar($busquedaPdf, $cantidadPdf);
         }
+        $hayMasPdf = $totalPdf > count($examenes);
         
         // Obtener todos los exámenes de otras convocatorias ordenados por fecha de subida descendente
         $examenesConvocatorias = $examenConvocatoriaRepository->createQueryBuilder('e')
@@ -152,7 +160,9 @@ class RecursoPublicoController extends AbstractController
             'examenes' => $examenes,
             'busquedaPdf' => $busquedaPdf,
             'estadoPdf' => $estadoPdf,
-            'todosPdf' => $todosPdf,
+            'cantidadPdf' => $cantidadPdf,
+            'totalPdf' => $totalPdf,
+            'hayMasPdf' => $hayMasPdf,
             'hayFiltroPdf' => $hayFiltroPdf,
             'esAlumno' => $esAlumno,
             'realizadosPdf' => $realizadosPdf,
@@ -247,8 +257,9 @@ class RecursoPublicoController extends AbstractController
         if ($estado === 'pendiente' || $estado === 'realizado') {
             $params['estado'] = $estado;
         }
-        if ($payload->getBoolean('todos')) {
-            $params['todos'] = 1;
+        $cantidad = $payload->getInt('n');
+        if ($cantidad > self::EXAMENES_PDF_POR_PAGINA) {
+            $params['n'] = min($cantidad, 1000);
         }
 
         return $params;

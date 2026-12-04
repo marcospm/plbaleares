@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\ExamenPDF;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -32,22 +33,40 @@ class ExamenPDFRepository extends ServiceEntityRepository
         return $this->porIds($ids);
     }
 
+    public function contar(string $texto): int
+    {
+        $qb = $this->createQueryBuilder('e')
+            ->select('COUNT(e.id)');
+        $this->filtrarTexto($qb, $texto);
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
     /**
      * @return ExamenPDF[]
      */
-    public function buscar(string $texto): array
+    public function buscar(string $texto, ?int $limite = null): array
     {
         $qb = $this->createQueryBuilder('e')
             ->orderBy('e.fechaSubida', 'DESC')
             ->addOrderBy('e.id', 'DESC');
-
-        $texto = trim($texto);
-        if ($texto !== '') {
-            $qb->andWhere('e.nombre LIKE :texto OR e.descripcion LIKE :texto')
-                ->setParameter('texto', '%'.addcslashes($texto, '%_').'%');
+        $this->filtrarTexto($qb, $texto);
+        if ($limite !== null) {
+            $qb->setMaxResults(max(0, $limite));
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    private function filtrarTexto(QueryBuilder $qb, string $texto): void
+    {
+        $texto = trim($texto);
+        if ($texto === '') {
+            return;
+        }
+
+        $qb->andWhere('e.nombre LIKE :texto OR e.descripcion LIKE :texto')
+            ->setParameter('texto', '%'.addcslashes($texto, '%_').'%');
     }
 
     /**

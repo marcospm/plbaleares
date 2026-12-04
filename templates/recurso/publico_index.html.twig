@@ -156,6 +156,16 @@
             gap: 0.5rem;
         }
 
+        .examenes-pdf-mas {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 0.75rem;
+            min-height: 44px;
+            box-sizing: border-box;
+        }
+
         .examenes-pdf-lista {
             display: grid;
             gap: 1rem;
@@ -240,6 +250,125 @@
         .examen-pdf-realizado.is-hecho .examen-pdf-caja {
             background: #1e8449;
             box-shadow: inset 0 0 0 2px #fff;
+        }
+
+        .examen-pdf-realizado-corto,
+        .examen-pdf-respuesta-corta {
+            display: none;
+        }
+
+        .examen-pdf-cabecera {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem 0.5rem;
+        }
+
+        .examen-pdf-cabecera h3 {
+            margin: 0;
+            color: var(--color-primary);
+            font-size: 1rem;
+        }
+
+        .examen-pdf-meta,
+        .examen-pdf-desc {
+            margin: 0;
+            color: var(--color-text-light);
+        }
+
+        .examen-pdf-meta {
+            font-size: 0.8rem;
+        }
+
+        .examen-pdf-desc {
+            margin-top: 0.2rem;
+            font-size: 0.85rem;
+        }
+
+        @media (min-width: 769px) {
+            .examenes-pdf-buscar {
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: end;
+                gap: 0.5rem;
+                margin-bottom: 0.65rem;
+            }
+
+            .examenes-pdf-buscar:has(#examen-pdf-estado) {
+                grid-template-columns: minmax(0, 1fr) 9.5rem auto;
+            }
+
+            .examenes-pdf-buscar label {
+                margin-bottom: 0.15rem;
+                font-size: 0.78rem;
+            }
+
+            .examenes-pdf-buscar .form-control {
+                min-height: 34px;
+                font-size: 0.9rem;
+            }
+
+            .examenes-pdf-acciones .btn {
+                min-height: 34px;
+                padding: 0.3rem 0.7rem;
+            }
+
+            #examenes-pdf > .card-body > p {
+                margin-bottom: 0.55rem;
+                font-size: 0.82rem;
+            }
+
+            .examenes-pdf-lista {
+                gap: 0.4rem;
+            }
+
+            .examen-pdf-ficha {
+                padding: 0.5rem 0.65rem;
+            }
+
+            .examen-pdf-cabecera h3 {
+                flex: 1;
+                min-width: 8rem;
+                font-size: 0.92rem;
+            }
+
+            .examen-pdf-estado {
+                margin-bottom: 0;
+            }
+
+            .examen-pdf-desc {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .examen-pdf-botones {
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+                margin-top: 0.35rem;
+                gap: 0.35rem;
+            }
+
+            .examen-pdf-botones .btn {
+                width: auto;
+            }
+
+            .examen-pdf-realizado {
+                width: auto;
+                min-height: 32px;
+                padding: 0.2rem 0.55rem;
+                font-size: 0.82rem;
+            }
+
+            .examen-pdf-realizado-largo,
+            .examen-pdf-respuesta-larga {
+                display: none;
+            }
+
+            .examen-pdf-realizado-corto,
+            .examen-pdf-respuesta-corta {
+                display: inline;
+            }
         }
 
         /* Estilos específicos para iPhone (pantallas muy pequeñas) */
@@ -428,10 +557,12 @@
                     </div>
                     <div class="card-body">
                         <p style="margin-bottom: 1rem; color: var(--color-text-light); font-size: 0.9rem;">
-                            {% if hayFiltroPdf %}
-                                {{ examenes|length }} examen{{ examenes|length == 1 ? '' : 'es' }} con estos filtros.
+                            {% if hayMasPdf %}
+                                Mostrando {{ examenes|length }} de {{ totalPdf }}.
+                            {% elseif hayFiltroPdf %}
+                                {{ totalPdf }} examen{{ totalPdf == 1 ? '' : 'es' }} con estos filtros.
                             {% else %}
-                                Se muestran los 10 últimos. Busca por nombre para encontrar cualquiera.
+                                Se muestran los {{ examenes|length }} últimos. Busca por nombre para encontrar cualquiera.
                             {% endif %}
                         </p>
                         <form method="get" action="{{ path('app_recurso_publico_index') }}#examenes-pdf" class="examenes-pdf-buscar">
@@ -451,9 +582,7 @@
                             {% endif %}
                             <div class="examenes-pdf-acciones">
                                 <button type="submit" class="btn btn-primary">Buscar</button>
-                                {% if not hayFiltroPdf %}
-                                    <a href="{{ path('app_recurso_publico_index', {todos: 1}) }}#examenes-pdf" class="btn btn-secondary">Ver todos</a>
-                                {% else %}
+                                {% if hayFiltroPdf %}
                                     <a href="{{ path('app_recurso_publico_index') }}#examenes-pdf" class="btn btn-secondary">Limpiar</a>
                                 {% endif %}
                             </div>
@@ -463,27 +592,24 @@
                                 {% for examen in examenes %}
                                     {% set hecho = esAlumno and realizadosPdf[examen.id] is defined %}
                                     <article class="examen-pdf-ficha{% if hecho %} is-hecho{% endif %}">
-                                        {% if esAlumno %}
-                                            <span class="examen-pdf-estado {{ hecho ? 'hecho' : 'pendiente' }}">{{ hecho ? 'Realizado' : 'Pendiente' }}</span>
-                                        {% endif %}
-                                        <h3 style="color: var(--color-primary); margin: 0 0 0.5rem; font-size: 1rem;">
-                                            {{ examen.nombre }}
-                                        </h3>
+                                        <div class="examen-pdf-cabecera">
+                                            {% if esAlumno %}
+                                                <span class="examen-pdf-estado {{ hecho ? 'hecho' : 'pendiente' }}">{{ hecho ? 'Realizado' : 'Pendiente' }}</span>
+                                            {% endif %}
+                                            <h3>{{ examen.nombre }}</h3>
+                                            <span class="examen-pdf-meta">{{ examen.fechaSubida|date('d/m/Y') }}</span>
+                                        </div>
                                         {% if examen.descripcion %}
-                                            <p style="margin: 0.25rem 0; color: var(--color-text-light); font-size: 0.85rem;">
-                                                {{ examen.descripcion|slice(0, 80) }}{% if examen.descripcion|length > 80 %}...{% endif %}
-                                            </p>
+                                            <p class="examen-pdf-desc">{{ examen.descripcion }}</p>
                                         {% endif %}
-                                        <p style="margin: 0.25rem 0 0; color: var(--color-text-light); font-size: 0.8rem;">
-                                            <strong>Publicado:</strong> {{ examen.fechaSubida|date('d/m/Y') }}
-                                        </p>
                                         <div class="examen-pdf-botones">
                                             <a href="{{ examen.rutaArchivo }}" target="_blank" class="btn btn-sm btn-primary" rel="noopener noreferrer">
                                                 Ver PDF
                                             </a>
                                             {% if examen.rutaArchivoRespuestas %}
                                                 <a href="{{ examen.rutaArchivoRespuestas }}" target="_blank" class="btn btn-sm btn-success" rel="noopener noreferrer" download>
-                                                    Descargar respuestas
+                                                    <span class="examen-pdf-respuesta-larga">Descargar respuestas</span>
+                                                    <span class="examen-pdf-respuesta-corta">Respuestas</span>
                                                 </a>
                                             {% endif %}
                                             {% if esAlumno %}
@@ -495,12 +621,13 @@
                                                     {% if estadoPdf %}
                                                         <input type="hidden" name="estado" value="{{ estadoPdf }}">
                                                     {% endif %}
-                                                    {% if todosPdf %}
-                                                        <input type="hidden" name="todos" value="1">
+                                                    {% if cantidadPdf > 10 %}
+                                                        <input type="hidden" name="n" value="{{ cantidadPdf }}">
                                                     {% endif %}
                                                     <button type="submit" class="examen-pdf-realizado{% if hecho %} is-hecho{% endif %}" aria-pressed="{{ hecho ? 'true' : 'false' }}">
                                                         <span class="examen-pdf-caja" aria-hidden="true"></span>
-                                                        <span>{{ hecho ? 'Quitar realizado' : 'Marcar como realizado' }}</span>
+                                                        <span class="examen-pdf-realizado-largo">{{ hecho ? 'Quitar realizado' : 'Marcar como realizado' }}</span>
+                                                        <span class="examen-pdf-realizado-corto">{{ hecho ? 'Hecho' : 'Marcar' }}</span>
                                                     </button>
                                                 </form>
                                             {% endif %}
@@ -508,6 +635,12 @@
                                     </article>
                                 {% endfor %}
                             </div>
+                            {% if hayMasPdf %}
+                                {% set masPdf = {n: cantidadPdf + 10} %}
+                                {% if busquedaPdf %}{% set masPdf = masPdf|merge({q: busquedaPdf}) %}{% endif %}
+                                {% if estadoPdf %}{% set masPdf = masPdf|merge({estado: estadoPdf}) %}{% endif %}
+                                <a href="{{ path('app_recurso_publico_index', masPdf) }}#examenes-pdf" class="btn btn-secondary examenes-pdf-mas">Cargar más</a>
+                            {% endif %}
                         {% else %}
                             <p style="text-align: center; color: #666; margin: 1rem 0;">
                                 {% if esAlumno and estadoPdf == 'realizado' %}
