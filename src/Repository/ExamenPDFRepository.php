@@ -22,9 +22,49 @@ class ExamenPDFRepository extends ServiceEntityRepository
      */
     public function findUltimos(int $limit = 10): array
     {
-        return $this->createQueryBuilder('e')
+        $ids = $this->createQueryBuilder('e')
+            ->select('e.id')
             ->orderBy('e.fechaSubida', 'DESC')
             ->setMaxResults($limit)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return $this->porIds($ids);
+    }
+
+    /**
+     * @return ExamenPDF[]
+     */
+    public function buscar(string $texto): array
+    {
+        $qb = $this->createQueryBuilder('e')
+            ->orderBy('e.fechaSubida', 'DESC')
+            ->addOrderBy('e.id', 'DESC');
+
+        $texto = trim($texto);
+        if ($texto !== '') {
+            $qb->andWhere('e.nombre LIKE :texto OR e.descripcion LIKE :texto')
+                ->setParameter('texto', '%'.addcslashes($texto, '%_').'%');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * @param list<int|string> $ids
+     * @return ExamenPDF[]
+     */
+    private function porIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('e')
+            ->where('e.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->orderBy('e.fechaSubida', 'DESC')
+            ->addOrderBy('e.id', 'DESC')
             ->getQuery()
             ->getResult();
     }

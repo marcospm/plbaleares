@@ -3,10 +3,13 @@
 namespace App\Controller;
 
 use App\Entity\CategoriaOposicion;
+use App\Entity\ExamenPDF;
+use App\Entity\RealizacionExamenPDF;
 use App\Entity\User;
 use App\Repository\RecursoRepository;
 use App\Repository\ExamenPDFRepository;
 use App\Repository\ExamenConvocatoriaRepository;
+use App\Repository\RealizacionExamenPDFRepository;
 use App\Repository\TemaRepository;
 use App\Repository\TemaMunicipalRepository;
 use App\Repository\MunicipioRepository;
@@ -14,7 +17,9 @@ use App\Entity\RecursoEspecifico;
 use App\Repository\RecursoEspecificoRepository;
 use App\Repository\CategoriaPsicotecnicoRepository;
 use App\Repository\ConvocatoriaRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -23,7 +28,9 @@ class RecursoPublicoController extends AbstractController
 {
     #[Route('/', name: 'app_recurso_publico_index', methods: ['GET'])]
     public function index(
+        Request $request,
         ExamenPDFRepository $examenPDFRepository,
+        RealizacionExamenPDFRepository $realizacionExamenPDFRepository,
         ExamenConvocatoriaRepository $examenConvocatoriaRepository,
         TemaRepository $temaRepository,
         TemaMunicipalRepository $temaMunicipalRepository,
@@ -57,8 +64,30 @@ class RecursoPublicoController extends AbstractController
             ]);
         }
 
-        // Obtener solo los 10 últimos exámenes PDF ordenados por fecha de subida descendente
-        $examenes = $examenPDFRepository->findUltimos(10);
+        $busquedaPdf = trim($request->query->getString('q'));
+        $estadoPdf = $request->query->getString('estado');
+        if (!in_array($estadoPdf, ['pendiente', 'realizado'], true)) {
+            $estadoPdf = '';
+        }
+        $todosPdf = $request->query->getBoolean('todos');
+        $esAlumno = $user instanceof User && !$this->isGranted('ROLE_PROFESOR');
+        if (!$esAlumno) {
+            $estadoPdf = '';
+        }
+        $hayFiltroPdf = $busquedaPdf !== '' || $estadoPdf !== '' || $todosPdf;
+        $examenes = $hayFiltroPdf
+            ? $examenPDFRepository->buscar($busquedaPdf)
+            : $examenPDFRepository->findUltimos(10);
+        $realizadosPdf = $esAlumno && $user instanceof User && $user->getId() !== null
+            ? $realizacionExamenPDFRepository->idsPorUsuario($user->getId())
+            : [];
+        if ($estadoPdf !== '') {
+            $esperado = $estadoPdf === 'realizado';
+            $examenes = array_values(array_filter(
+                $examenes,
+                static fn (ExamenPDF $examen): bool => isset($realizadosPdf[(int) $examen->getId()]) === $esperado
+            ));
+        }
         
         // Obtener todos los exámenes de otras convocatorias ordenados por fecha de subida descendente
         $examenesConvocatorias = $examenConvocatoriaRepository->createQueryBuilder('e')
@@ -121,6 +150,12 @@ class RecursoPublicoController extends AbstractController
         
         return $this->render('recurso/publico_index.html.twig', [
             'examenes' => $examenes,
+            'busquedaPdf' => $busquedaPdf,
+            'estadoPdf' => $estadoPdf,
+            'todosPdf' => $todosPdf,
+            'hayFiltroPdf' => $hayFiltroPdf,
+            'esAlumno' => $esAlumno,
+            'realizadosPdf' => $realizadosPdf,
             'examenesConvocatorias' => $examenesConvocatorias,
             'recursosEspecificos' => $recursosEspecificos,
             'temas' => $temas,
@@ -159,6 +194,64 @@ class RecursoPublicoController extends AbstractController
         }
 
         return $resultado;
+    }
+
+    #[Route('/examen-pdf/{id}/realizado', name: 'app_recurso_publico_examen_pdf_realizado', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function realizado(
+        Request $request,
+        ExamenPDF $examen,
+        RealizacionExamenPDFRepository $realizacionRepository,
+        EntityManagerInterface $entityManager,
+    ): Response {
+        $usuario = $this->getUser();
+        if (!$usuario instanceof User || $this->isGranted('ROLE_PROFESOR')) {
+            throw $this->createAccessDeniedException();
+        }
+        if (!$this->isCsrfTokenValid('realizar_examen_pdf'.$examen->getId(), $request->getPayload()->getString('_token'))) {
+            $this->addFlash('error', 'No se pudo guardar el cambio. Vuelve a intentarlo.');
+
+            return $this->redirect($this->generateUrl('app_recurso_publico_index', $this->filtrosPdf($request)).'#examenes-pdf');
+        }
+
+        $realizacion = $realizacionRepository->findOneBy([
+            'usuario' => $usuario,
+            'examen' => $examen,
+        ]);
+        if ($realizacion instanceof RealizacionExamenPDF) {
+            $entityManager->remove($realizacion);
+            $this->addFlash('success', 'El examen vuelve a estar pendiente.');
+        } else {
+            $realizacion = new RealizacionExamenPDF();
+            $realizacion->setExamen($examen);
+            $realizacion->setUsuario($usuario);
+            $entityManager->persist($realizacion);
+            $this->addFlash('success', 'Examen marcado como realizado.');
+        }
+        $entityManager->flush();
+
+        return $this->redirect($this->generateUrl('app_recurso_publico_index', $this->filtrosPdf($request)).'#examenes-pdf');
+    }
+
+    /**
+     * @return array<string, int|string>
+     */
+    private function filtrosPdf(Request $request): array
+    {
+        $payload = $request->getPayload();
+        $params = [];
+        $busqueda = trim($payload->getString('q'));
+        if ($busqueda !== '') {
+            $params['q'] = $busqueda;
+        }
+        $estado = $payload->getString('estado');
+        if ($estado === 'pendiente' || $estado === 'realizado') {
+            $params['estado'] = $estado;
+        }
+        if ($payload->getBoolean('todos')) {
+            $params['todos'] = 1;
+        }
+
+        return $params;
     }
 
     /**

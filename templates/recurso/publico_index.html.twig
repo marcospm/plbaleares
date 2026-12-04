@@ -61,6 +61,17 @@
                 display: block !important;
             }
             
+            .examenes-pdf-acciones .btn,
+            .examen-pdf-botones .btn,
+            .examen-pdf-realizado,
+            .examen-pdf-form {
+                width: 100% !important;
+            }
+
+            .examenes-pdf-lista {
+                max-height: none !important;
+            }
+
             /* Exámenes PDF - apilar elementos */
             .card-body div[style*="display: flex"][style*="justify-content: space-between"][style*="align-items: flex-start"] {
                 flex-direction: column !important;
@@ -121,6 +132,116 @@
             }
         }
         
+        .examenes-pdf-buscar {
+            display: grid;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .examenes-pdf-buscar label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+        }
+
+        .examenes-pdf-buscar .form-control {
+            width: 100%;
+            min-height: 44px;
+            font-size: 16px;
+        }
+
+        .examenes-pdf-acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .examenes-pdf-lista {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .examen-pdf-ficha {
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .examen-pdf-ficha.is-hecho {
+            border-color: #1e8449;
+            background: #f3fbf6;
+        }
+
+        .examen-pdf-estado {
+            display: inline-block;
+            margin-bottom: 0.45rem;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+
+        .examen-pdf-estado.pendiente {
+            background: #fff3cd;
+            color: #7a5b00;
+        }
+
+        .examen-pdf-estado.hecho {
+            background: #d8f3e4;
+            color: #1e8449;
+        }
+
+        .examen-pdf-botones {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .examen-pdf-form {
+            margin: 0;
+        }
+
+        .examen-pdf-realizado {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            width: 100%;
+            min-height: 48px;
+            padding: 0.65rem 0.9rem;
+            border: 1px solid #c5d4c8;
+            border-radius: 8px;
+            background: #fff;
+            color: #1e5c38;
+            font-weight: 700;
+            font-size: 1rem;
+            line-height: 1.2;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .examen-pdf-realizado.is-hecho {
+            background: #e7f6ee;
+            border-color: #1e8449;
+            color: #1e8449;
+        }
+
+        .examen-pdf-caja {
+            width: 1.15rem;
+            height: 1.15rem;
+            flex-shrink: 0;
+            border: 2px solid currentColor;
+            border-radius: 4px;
+            background: #fff;
+        }
+
+        .examen-pdf-realizado.is-hecho .examen-pdf-caja {
+            background: #1e8449;
+            box-shadow: inset 0 0 0 2px #fff;
+        }
+
         /* Estilos específicos para iPhone (pantallas muy pequeñas) */
         @media (max-width: 480px) {
             .card-header h1 {
@@ -301,57 +422,104 @@
             <div>
                 {% if not accesoReducido %}
                 {# Exámenes PDF #}
-                <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card" id="examenes-pdf" style="margin-bottom: 1.5rem;">
                     <div class="card-header">
                         <h2>Exámenes PDF</h2>
                     </div>
                     <div class="card-body">
-                        {% if examenes|length > 0 %}
-                            <p style="margin-bottom: 1rem; color: var(--color-text-light); font-size: 0.9rem;">
-                                Exámenes originales en formato PDF organizados por tema. Se muestran los 10 últimos ordenados por fecha de publicación.
-                            </p>
-                            <div style="max-height: 300px; overflow-y: auto;">
-                                <div style="display: grid; gap: 1rem;">
-                                    {% for examen in examenes %}
-                                        <div style="padding: 1rem; border: 1px solid #ddd; border-radius: 4px; background-color: #fff;">
-                                            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
-                                                <div style="flex: 1;">
-                                                    <h3 style="color: var(--color-primary); margin-bottom: 0.5rem; font-size: 1rem;">
-                                                        {{ examen.nombre }}
-                                                    </h3>
-                                                    {% if examen.temas|length > 0 %}
-                                                        <div style="margin: 0.5rem 0;">
-                                                            <button type="button" class="btn btn-sm btn-info" onclick="mostrarTemasExamen({{ examen.id }})" style="font-size: 0.85rem; padding: 0.25rem 0.75rem;">
-                                                                Ver Temas ({{ examen.temas|length }})
-                                                            </button>
-                                                        </div>
-                                                    {% endif %}
-                                                    {% if examen.descripcion %}
-                                                        <p style="margin: 0.25rem 0; color: var(--color-text-light); font-size: 0.85rem;">
-                                                            {{ examen.descripcion|slice(0, 80) }}{% if examen.descripcion|length > 80 %}...{% endif %}
-                                                        </p>
-                                                    {% endif %}
-                                                    <p style="margin: 0.25rem 0; color: var(--color-text-light); font-size: 0.8rem;">
-                                                        <strong>Publicado:</strong> {{ examen.fechaSubida|date('d/m/Y') }}
-                                                    </p>
-                                                </div>
-                                                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                                                    <a href="{{ examen.rutaArchivo }}" target="_blank" class="btn btn-sm btn-primary" rel="noopener noreferrer">
-                                                        Ver PDF
-                                                    </a>
-                                                    {% if examen.rutaArchivoRespuestas %}
-                                                        <a href="{{ examen.rutaArchivoRespuestas }}" target="_blank" class="btn btn-sm btn-success" rel="noopener noreferrer" download>
-                                                            Descargar Respuestas
-                                                        </a>
-                                                    {% endif %}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    {% endfor %}
+                        <p style="margin-bottom: 1rem; color: var(--color-text-light); font-size: 0.9rem;">
+                            {% if hayFiltroPdf %}
+                                {{ examenes|length }} examen{{ examenes|length == 1 ? '' : 'es' }} con estos filtros.
+                            {% else %}
+                                Se muestran los 10 últimos. Busca por nombre para encontrar cualquiera.
+                            {% endif %}
+                        </p>
+                        <form method="get" action="{{ path('app_recurso_publico_index') }}#examenes-pdf" class="examenes-pdf-buscar">
+                            <div>
+                                <label for="examen-pdf-buscar">Buscar</label>
+                                <input id="examen-pdf-buscar" class="form-control" type="search" name="q" value="{{ busquedaPdf }}" placeholder="Nombre del examen" enterkeyhint="search">
+                            </div>
+                            {% if esAlumno %}
+                                <div>
+                                    <label for="examen-pdf-estado">Estado</label>
+                                    <select id="examen-pdf-estado" class="form-control" name="estado" onchange="this.form.requestSubmit()">
+                                        <option value="">Todos</option>
+                                        <option value="pendiente"{% if estadoPdf == 'pendiente' %} selected{% endif %}>Pendientes</option>
+                                        <option value="realizado"{% if estadoPdf == 'realizado' %} selected{% endif %}>Realizados</option>
+                                    </select>
                                 </div>
+                            {% endif %}
+                            <div class="examenes-pdf-acciones">
+                                <button type="submit" class="btn btn-primary">Buscar</button>
+                                {% if not hayFiltroPdf %}
+                                    <a href="{{ path('app_recurso_publico_index', {todos: 1}) }}#examenes-pdf" class="btn btn-secondary">Ver todos</a>
+                                {% else %}
+                                    <a href="{{ path('app_recurso_publico_index') }}#examenes-pdf" class="btn btn-secondary">Limpiar</a>
+                                {% endif %}
+                            </div>
+                        </form>
+                        {% if examenes|length > 0 %}
+                            <div class="examenes-pdf-lista">
+                                {% for examen in examenes %}
+                                    {% set hecho = esAlumno and realizadosPdf[examen.id] is defined %}
+                                    <article class="examen-pdf-ficha{% if hecho %} is-hecho{% endif %}">
+                                        {% if esAlumno %}
+                                            <span class="examen-pdf-estado {{ hecho ? 'hecho' : 'pendiente' }}">{{ hecho ? 'Realizado' : 'Pendiente' }}</span>
+                                        {% endif %}
+                                        <h3 style="color: var(--color-primary); margin: 0 0 0.5rem; font-size: 1rem;">
+                                            {{ examen.nombre }}
+                                        </h3>
+                                        {% if examen.descripcion %}
+                                            <p style="margin: 0.25rem 0; color: var(--color-text-light); font-size: 0.85rem;">
+                                                {{ examen.descripcion|slice(0, 80) }}{% if examen.descripcion|length > 80 %}...{% endif %}
+                                            </p>
+                                        {% endif %}
+                                        <p style="margin: 0.25rem 0 0; color: var(--color-text-light); font-size: 0.8rem;">
+                                            <strong>Publicado:</strong> {{ examen.fechaSubida|date('d/m/Y') }}
+                                        </p>
+                                        <div class="examen-pdf-botones">
+                                            <a href="{{ examen.rutaArchivo }}" target="_blank" class="btn btn-sm btn-primary" rel="noopener noreferrer">
+                                                Ver PDF
+                                            </a>
+                                            {% if examen.rutaArchivoRespuestas %}
+                                                <a href="{{ examen.rutaArchivoRespuestas }}" target="_blank" class="btn btn-sm btn-success" rel="noopener noreferrer" download>
+                                                    Descargar respuestas
+                                                </a>
+                                            {% endif %}
+                                            {% if esAlumno %}
+                                                <form method="post" action="{{ path('app_recurso_publico_examen_pdf_realizado', {id: examen.id}) }}" class="examen-pdf-form">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('realizar_examen_pdf' ~ examen.id) }}">
+                                                    {% if busquedaPdf %}
+                                                        <input type="hidden" name="q" value="{{ busquedaPdf }}">
+                                                    {% endif %}
+                                                    {% if estadoPdf %}
+                                                        <input type="hidden" name="estado" value="{{ estadoPdf }}">
+                                                    {% endif %}
+                                                    {% if todosPdf %}
+                                                        <input type="hidden" name="todos" value="1">
+                                                    {% endif %}
+                                                    <button type="submit" class="examen-pdf-realizado{% if hecho %} is-hecho{% endif %}" aria-pressed="{{ hecho ? 'true' : 'false' }}">
+                                                        <span class="examen-pdf-caja" aria-hidden="true"></span>
+                                                        <span>{{ hecho ? 'Quitar realizado' : 'Marcar como realizado' }}</span>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </article>
+                                {% endfor %}
                             </div>
                         {% else %}
-                            <p style="text-align: center; color: #666; margin: 1rem 0;">No hay exámenes PDF disponibles.</p>
+                            <p style="text-align: center; color: #666; margin: 1rem 0;">
+                                {% if esAlumno and estadoPdf == 'realizado' %}
+                                    Todavía no has marcado ningún examen PDF como realizado.
+                                {% elseif esAlumno and estadoPdf == 'pendiente' %}
+                                    No te queda ningún examen pendiente con estos filtros.
+                                {% elseif hayFiltroPdf %}
+                                    Ningún examen coincide con la búsqueda.
+                                {% else %}
+                                    No hay exámenes PDF disponibles.
+                                {% endif %}
+                            </p>
                         {% endif %}
                     </div>
                 </div>
@@ -500,75 +668,7 @@
     </div>
 </div>
 
-{# Modales para mostrar temas de cada examen #}
-{% for examen in examenes %}
-    {% if examen.temas|length > 0 %}
-        <div id="modal-temas-{{ examen.id }}" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
-            <div style="background-color: #fff; margin: 5% auto; padding: 0; border-radius: 8px; width: 90%; max-width: 500px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                <div style="background-color: var(--color-primary, #007bff); color: white; padding: 1rem; border-radius: 8px 8px 0 0; display: flex; justify-content: space-between; align-items: center;">
-                    <h3 style="margin: 0; font-size: 1.2rem;">Temas del Examen: {{ examen.nombre }}</h3>
-                    <button type="button" onclick="cerrarModalTemas({{ examen.id }})" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">&times;</button>
-                </div>
-                <div style="padding: 1.5rem; max-height: 400px; overflow-y: auto;">
-                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-                        {% for tema in examen.temas|filter(tema => tema.activo) %}
-                            <div style="padding: 0.75rem; background-color: #f8f9fa; border-left: 3px solid var(--color-primary, #007bff); border-radius: 4px;">
-                                <strong style="color: var(--color-primary, #007bff);">{{ tema.nombre }}</strong>
-                            </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                <div style="padding: 1rem; border-top: 1px solid #ddd; text-align: right;">
-                    <button type="button" onclick="cerrarModalTemas({{ examen.id }})" class="btn btn-secondary" style="padding: 0.5rem 1.5rem;">Cerrar</button>
-                </div>
-            </div>
-        </div>
-    {% endif %}
-{% endfor %}
-
 <script>
-function mostrarTemasExamen(examenId) {
-    const modal = document.getElementById('modal-temas-' + examenId);
-    if (modal) {
-        modal.style.display = 'block';
-    }
-}
-
-function cerrarModalTemas(examenId) {
-    const modal = document.getElementById('modal-temas-' + examenId);
-    if (modal) {
-        modal.style.display = 'none';
-    }
-}
-
-// Cerrar modal al hacer clic fuera de él
-window.onclick = function(event) {
-    const modales = document.querySelectorAll('[id^="modal-temas-"]');
-    modales.forEach(modal => {
-        if (event.target === modal) {
-            modal.style.display = 'none';
-        }
-    });
-}
-
-// Ajustar estilos de modales en móvil
-function ajustarModales() {
-    if (window.innerWidth <= 768) {
-        const modales = document.querySelectorAll('[id^="modal-temas-"]');
-        modales.forEach(modal => {
-            const content = modal.querySelector('div');
-            if (content) {
-                content.style.width = '95%';
-                content.style.margin = '2% auto';
-                content.style.maxHeight = '90vh';
-            }
-        });
-    }
-}
-
-window.addEventListener('resize', ajustarModales);
-window.addEventListener('DOMContentLoaded', ajustarModales);
-
 const selectorRecursoEspecifico = document.getElementById('selector-recurso-especifico');
 if (selectorRecursoEspecifico) {
     selectorRecursoEspecifico.addEventListener('change', function () {
