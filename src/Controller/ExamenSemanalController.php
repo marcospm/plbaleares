@@ -1461,6 +1461,10 @@ class ExamenSemanalController extends AbstractController
 
     private function responderVistaImprimible(ExamenSemanal $examenSemanal, bool $mostrarRespuestas): Response
     {
+        if ($examenSemanal->isPsicotecnico()) {
+            return $this->responderVistaPsicotecnico($examenSemanal, $mostrarRespuestas);
+        }
+
         $preguntas = $this->obtenerPreguntasExamen($examenSemanal);
 
         if ($preguntas === []) {
@@ -1481,6 +1485,52 @@ class ExamenSemanalController extends AbstractController
         return $this->render('examen_semanal/pdf_examen.html.twig', [
             'examenSemanal' => $examenSemanal,
             'preguntas' => $preguntas,
+            'mostrarRespuestas' => $mostrarRespuestas,
+            'nombreArchivo' => $nombreArchivo,
+        ]);
+    }
+
+    private function responderVistaPsicotecnico(ExamenSemanal $examenSemanal, bool $mostrarRespuestas): Response
+    {
+        $ids = $examenSemanal->getEjerciciosIds();
+        $porId = [];
+        if ($ids !== []) {
+            $encontrados = $this->entityManager->createQueryBuilder()
+                ->select('e')
+                ->from(\App\Entity\EjercicioPsicotecnico::class, 'e')
+                ->leftJoin('e.dificultad', 'd')
+                ->addSelect('d')
+                ->where('e.id IN (:ids)')
+                ->setParameter('ids', $ids)
+                ->getQuery()
+                ->getResult();
+            foreach ($encontrados as $ejercicio) {
+                $id = $ejercicio->getId();
+                if ($id !== null) {
+                    $porId[$id] = $ejercicio;
+                }
+            }
+        }
+        $ejercicios = [];
+        foreach ($ids as $id) {
+            if (isset($porId[$id])) {
+                $ejercicios[] = $porId[$id];
+            }
+        }
+
+        if ($ejercicios === []) {
+            $this->addFlash('error', 'No hay ejercicios disponibles para este examen semanal.');
+
+            return $this->redirectToRoute('app_examen_semanal_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        $prefijo = $mostrarRespuestas ? 'respuestas_' : 'examen_';
+        $nombreArchivo = $prefijo.preg_replace('/[^a-z0-9]+/', '_', strtolower((string) $examenSemanal->getNombre())).'_psicotecnico';
+
+        return $this->render('examen_semanal/pdf_psicotecnico.html.twig', [
+            'examenSemanal' => $examenSemanal,
+            'ejercicios' => $ejercicios,
+            'tipos' => \App\Service\TiposEjercicioPsicotecnico::TIPOS,
             'mostrarRespuestas' => $mostrarRespuestas,
             'nombreArchivo' => $nombreArchivo,
         ]);

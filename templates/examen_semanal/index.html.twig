@@ -365,7 +365,7 @@
                                         📊 %
                                     </button>
                                 {% endif %}
-                                {% if not examen.borrador and not examen.psicotecnico %}
+                                {% if not examen.borrador %}
                                 <a href="{{ path('app_examen_semanal_pdf', {'id': examen.id}) }}" class="btn btn-success btn-sm" target="_blank" title="Abrir el examen en una pestaña para revisarlo y guardarlo como PDF">
                                     📄 PDF
                                 </a>
@@ -449,7 +449,7 @@
                     {% if not examen.borrador and examenesConDistribucion[examen.id] is defined %}
                         <button type="button" class="btn btn-info btn-sm btnVerPorcentajes" data-url="{{ path('app_examen_semanal_porcentajes', {'id': examen.id}) }}">% por tema</button>
                     {% endif %}
-                    {% if not examen.borrador and not examen.psicotecnico %}
+                    {% if not examen.borrador %}
                         <a href="{{ path('app_examen_semanal_pdf', {'id': examen.id}) }}" class="btn btn-success btn-sm" target="_blank">PDF</a>
                         <a href="{{ path('app_examen_semanal_pdf_respuestas', {'id': examen.id}) }}" class="btn btn-info btn-sm" target="_blank">Respuestas</a>
                     {% endif %}

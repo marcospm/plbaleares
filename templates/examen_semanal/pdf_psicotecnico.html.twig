@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mostrarRespuestas %}Respuestas - {% endif %}{{ examenSemanal.nombre }}</title>
+    <style>
+        body {
+            font-family: Helvetica, sans-serif;
+            font-size: 11pt;
+            line-height: 1.4;
+            margin: 20px;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 18pt;
+            font-weight: bold;
+        }
+        .header .subtitle {
+            margin-top: 5px;
+            font-size: 12pt;
+            color: #666;
+        }
+        .info {
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+        }
+        .info p {
+            margin: 5px 0;
+        }
+        .pregunta {
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+        .pregunta-numero {
+            font-weight: bold;
+            font-size: 12pt;
+            margin-bottom: 8px;
+            color: #4e2d91;
+        }
+        .pregunta-metadata {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            background-color: #f6f0ff;
+            border-left: 4px solid #6f42c1;
+            border-radius: 4px;
+            font-size: 10pt;
+        }
+        .pregunta-texto {
+            margin-bottom: 12px;
+            font-size: 11pt;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        .figura {
+            margin: 0 0 12px;
+            overflow: hidden;
+        }
+        .figura svg,
+        .figura img {
+            max-width: 100%;
+            height: auto;
+        }
+        .opciones {
+            margin-left: 20px;
+        }
+        .opcion {
+            margin-bottom: 8px;
+            padding: 5px;
+            white-space: pre-wrap;
+        }
+        .opcion-label {
+            font-weight: bold;
+            display: inline-block;
+            width: 20px;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 9pt;
+            color: #666;
+        }
+        .tabla-respuestas {
+            width: 100%;
+            margin-top: 10px;
+            border-collapse: collapse;
+        }
+        .tabla-respuestas th {
+            background-color: #6f42c1;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-size: 12pt;
+        }
+        .tabla-respuestas td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: top;
+        }
+        .tabla-respuestas tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .respuesta-letra {
+            font-weight: bold;
+            font-size: 14pt;
+            color: #4e2d91;
+        }
+        .barra-acciones {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: -20px -20px 24px;
+            padding: 14px 20px;
+            background: #4e2d91;
+            color: #fff;
+        }
+        .barra-acciones button {
+            border: 0;
+            border-radius: 6px;
+            background: #fff;
+            color: #4e2d91;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 10px 16px;
+            cursor: pointer;
+        }
+        .barra-acciones p {
+            margin: 0;
+            font-size: 13px;
+        }
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+        @media print {
+            body {
+                margin: 0;
+            }
+            .barra-acciones {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="barra-acciones">
+        <button type="button" onclick="descargarPdf()">Descargar PDF</button>
+        <p>El examen ya está abierto. En el cuadro de impresión elige «Guardar como PDF».</p>
+    </div>
+    <div class="header">
+        <h1>{{ examenSemanal.nombre }}</h1>
+        {% if examenSemanal.descripcion %}
+            <div class="subtitle">{{ examenSemanal.descripcion }}</div>
+        {% endif %}
+    </div>
+
+    <div class="info">
+        <p><strong>Tipo:</strong> Psicotécnico</p>
+        <p><strong>Dificultad:</strong> {{ examenSemanal.dificultadLabel }}</p>
+        <p><strong>Fecha de apertura:</strong> {{ examenSemanal.fechaApertura|date('d/m/Y H:i') }}</p>
+        <p><strong>Fecha de cierre:</strong> {{ examenSemanal.fechaCierre|date('d/m/Y H:i') }}</p>
+        <p><strong>Total de ejercicios:</strong> {{ ejercicios|length }}</p>
+    </div>
+
+    {% if mostrarRespuestas %}
+        <table class="tabla-respuestas">
+            <thead>
+                <tr>
+                    <th style="width: 15%;">Ejercicio</th>
+                    <th style="width: 20%;">Respuesta</th>
+                    <th>Solución</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ejercicio in ejercicios %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><span class="respuesta-letra">{{ ejercicio.respuestaCorrecta }}</span></td>
+                        <td style="white-space: pre-wrap;">{{ ejercicio.solucion }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        {% for ejercicio in ejercicios %}
+            <div class="pregunta">
+                <div class="pregunta-numero">Ejercicio {{ loop.index }}</div>
+                <div class="pregunta-metadata">{{ tipos[ejercicio.tipo]|default(ejercicio.tipo) }}</div>
+                <div class="pregunta-texto">{{ ejercicio.enunciado }}</div>
+                {% if ejercicio.figura %}
+                    <div class="figura">{{ ejercicio.figura|raw }}</div>
+                {% endif %}
+                <div class="opciones">
+                    {% for letra, texto in {'A': ejercicio.opcionA, 'B': ejercicio.opcionB, 'C': ejercicio.opcionC, 'D': ejercicio.opcionD} %}
+                        <div class="opcion">
+                            <span class="opcion-label">{{ letra }})</span>
+                            {{ texto|nl2br }}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <script>
+        function descargarPdf() {
+            const titulo = document.title;
+            document.title = '{{ nombreArchivo|e('js') }}';
+            window.addEventListener('afterprint', function restaurar() {
+                document.title = titulo;
+                window.removeEventListener('afterprint', restaurar);
+            });
+            window.print();
+        }
+    </script>
+    <div class="footer">
+        {% if mostrarRespuestas %}
+            <p><strong>PLANTILLA DE RESPUESTAS</strong></p>
+        {% endif %}
+        <p>Generado el {{ "now"|date('d/m/Y H:i') }}</p>
+    </div>
+</body>
+</html>
