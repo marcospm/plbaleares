@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <polygon points="40,40 70,40 70,70 100,70 100,100 40,100" fill="#6f42c1"/>
+  <text x="150" y="78" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#4a1d96">90°</text>
+  <polygon points="210,40 240,40 240,100 270,100 270,130 210,130" fill="#1e8449"/>
+  <text x="100" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">original</text>
+  <text x="250" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#1e8449">girada</text>
+
+</svg>

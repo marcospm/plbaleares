@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <polygon points="50,36 62,58 38,58" fill="#6f42c1"/>
+  <text x="90" y="54" text-anchor="start" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#4a1d96">= A</text>
+  <rect x="38" y="78" width="24" height="24" fill="#1a4d7a"/>
+  <text x="90" y="96" text-anchor="start" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#4a1d96">= B</text>
+  <polygon points="210,70 222,92 198,92" fill="#6f42c1"/>
+  <rect x="236" y="68" width="24" height="24" fill="#1a4d7a"/>
+  <text x="180" y="140" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#1e8449">se lee A B</text>
+
+</svg>

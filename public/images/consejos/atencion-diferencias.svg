@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="30" y="40" width="120" height="80" rx="6" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="48" y="58" width="22" height="22" fill="#8a84b8"/>
+  <rect x="100" y="58" width="22" height="22" fill="#8a84b8"/>
+  <rect x="210" y="40" width="120" height="80" rx="6" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="228" y="58" width="22" height="22" fill="#8a84b8"/>
+  <rect x="280" y="58" width="22" height="22" fill="#c0392b"/>
+  <text x="90" y="146" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">dos ventanas</text>
+  <text x="270" y="146" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#c0392b">la derecha cambia</text>
+
+</svg>

@@ -35,15 +35,6 @@ enum TipoExamenGratuito: string
         };
     }
 
-    /** Cada cuántos fallos se resta el valor de un acierto. */
-    public function fallosPorAcierto(): int
-    {
-        return match ($this) {
-            self::TEMARIO, self::ORDENANZAS => 4,
-            self::PSICOTECNICO => 3,
-        };
-    }
-
     public function preguntas(): int
     {
         return match ($this) {
@@ -52,8 +43,10 @@ enum TipoExamenGratuito: string
         };
     }
 
-    public function reglaNota(): string
+    public function reglaNota(int $fallosPorAcierto): string
     {
-        return 'Son ' . $this->preguntas() . ' preguntas. Cada ' . $this->fallosPorAcierto() . ' fallos restan un acierto. Lo que dejas en blanco no suma ni resta. La nota es sobre 20.';
+        $fallosPorAcierto = max(1, $fallosPorAcierto);
+
+        return 'Son ' . $this->preguntas() . ' preguntas. Cada ' . $fallosPorAcierto . ' fallos restan un acierto. Lo que dejas en blanco no suma ni resta. La nota es sobre 20.';
     }
 }

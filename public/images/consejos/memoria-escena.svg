@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="28" y="28" width="200" height="124" rx="8" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <line x1="128" y1="28" x2="128" y2="152" stroke="#d4c4ee"/>
+  <line x1="28" y1="90" x2="228" y2="90" stroke="#d4c4ee"/>
+  <circle cx="78" cy="58" r="12" fill="#f4d03f"/>
+  <text x="78" y="82" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#7a6520">lámpara</text>
+  <rect x="150" y="46" width="22" height="28" rx="3" fill="#8a84b8"/>
+  <rect x="176" y="46" width="22" height="28" rx="3" fill="#8a84b8"/>
+  <text x="174" y="88" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#3d2f66">2 sillas</text>
+  <circle cx="78" cy="120" r="14" fill="#c0392b"/>
+  <text x="78" y="148" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#7a241c">1 pelota</text>
+  <rect x="154" y="108" width="46" height="22" rx="4" fill="#1a4d7a"/>
+  <text x="177" y="148" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#3d2f66">libro</text>
+  <text x="292" y="78" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">4 zonas</text>
+  <text x="292" y="102" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">sitio, color</text>
+  <text x="292" y="122" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">y cantidad</text>
+
+</svg>

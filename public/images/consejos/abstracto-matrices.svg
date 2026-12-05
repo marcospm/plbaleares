@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 196">
+  <rect width="360" height="196" rx="14" fill="#f7f3fc"/>
+
+  <rect x="30" y="24" width="42" height="42" fill="none" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="84" y="24" width="42" height="42" fill="#8a84b8" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="138" y="24" width="42" height="42" fill="#4a1d96"/>
+  <rect x="30" y="78" width="42" height="42" fill="#8a84b8" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="84" y="78" width="42" height="42" fill="#4a1d96"/>
+  <rect x="138" y="78" width="42" height="42" fill="none" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="30" y="132" width="42" height="42" fill="#4a1d96"/>
+  <rect x="84" y="132" width="42" height="42" fill="none" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="138" y="132" width="42" height="42" fill="#e7f6ee" stroke="#1e8449" stroke-width="3"/>
+  <text x="159" y="158" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#1e8449">?</text>
+  <text x="270" y="90" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#4a1d96">cada fila</text>
+  <text x="270" y="114" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">repite el ciclo</text>
+
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <circle cx="36" cy="70" r="12" fill="#c0392b"/>
+  <circle cx="72" cy="70" r="12" fill="#4a1d96"/>
+  <rect x="96" y="58" width="24" height="24" fill="#c0392b"/>
+  <circle cx="148" cy="70" r="12" fill="#4a1d96"/>
+  <circle cx="184" cy="70" r="12" fill="#4a1d96"/>
+  <rect x="208" y="58" width="24" height="24" fill="#4a1d96"/>
+  <circle cx="260" cy="70" r="12" fill="#c0392b"/>
+  <circle cx="296" cy="70" r="12" fill="#4a1d96"/>
+  <circle cx="332" cy="70" r="12" fill="#4a1d96"/>
+  <text x="180" y="130" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#4a1d96">consigna: cuenta solo los círculos azules</text>
+  <text x="180" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e8449">son 5, los rojos no entran</text>
+
+</svg>

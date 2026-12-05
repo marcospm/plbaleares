@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="24" y="40" width="80" height="70" rx="8" fill="#d6eaf8" stroke="#1a4d7a" stroke-width="2"/>
+  <text x="64" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1a4d7a">2 kg</text>
+  <text x="64" y="94" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1a4d7a">3 €</text>
+  <rect x="140" y="50" width="60" height="60" rx="8" fill="#fdebd0" stroke="#b86e00" stroke-width="2"/>
+  <text x="170" y="78" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#7a4b00">1 kg</text>
+  <text x="170" y="98" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#7a4b00">6 €</text>
+  <text x="280" y="78" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">3 kg</text>
+  <text x="280" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#1e8449">4 €/kg</text>
+
+</svg>

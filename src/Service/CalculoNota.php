@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\TipoExamenGratuito;
 use App\Repository\ConfiguracionNotaRepository;
 
 /**
@@ -23,6 +24,13 @@ final class CalculoNota
     public function fallosPsicotecnico(): int
     {
         return max(1, $this->configuracion->actual()->getFallosPsicotecnico());
+    }
+
+    public function fallosDe(TipoExamenGratuito $tipo): int
+    {
+        return $tipo === TipoExamenGratuito::PSICOTECNICO
+            ? $this->fallosPsicotecnico()
+            : $this->fallosExamen();
     }
 
     public function notaExamen(int $aciertos, int $errores, int $total): float

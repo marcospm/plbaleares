@@ -6,6 +6,7 @@ use App\Entity\ExamenGratuito;
 use App\Entity\TipoExamenGratuito;
 use App\Repository\ExamenGratuitoRepository;
 use App\Service\AlmacenExamenGratuito;
+use App\Service\CalculoNota;
 use App\Service\RankingExamenGratuito;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -27,7 +28,7 @@ class ExamenGratuitoPublicoController extends AbstractController
 
     #[Route('/examenes-gratuitos', name: 'app_examen_gratuito_publico', methods: ['GET'])]
     #[Route('/examanes-gratuitos', name: 'app_examen_gratuito_publico_typo', methods: ['GET'])]
-    public function index(Request $request, ExamenGratuitoRepository $examenGratuitoRepository): Response
+    public function index(Request $request, ExamenGratuitoRepository $examenGratuitoRepository, CalculoNota $calculoNota): Response
     {
         $examenes = $examenGratuitoRepository->findPublicados();
         $identidad = $this->ranking->identificar($request);
@@ -39,6 +40,8 @@ class ExamenGratuitoPublicoController extends AbstractController
             'alias' => $participante?->getAlias(),
             'sugerencia' => $participante === null && $examenes !== [] ? $this->ranking->sugerencia($request) : null,
             'rankings' => $this->ranking->vistas($examenes, $participante),
+            'fallosExamen' => $calculoNota->fallosExamen(),
+            'fallosPsicotecnico' => $calculoNota->fallosPsicotecnico(),
         ]);
         $response->setPrivate();
         $response->headers->addCacheControlDirective('no-store', true);

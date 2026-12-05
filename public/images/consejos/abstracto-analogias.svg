@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="20" y="36" width="44" height="44" fill="#4a1d96"/>
+  <text x="92" y="66" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#6f42c1">→</text>
+  <rect x="112" y="48" width="22" height="22" fill="#4a1d96"/>
+  <circle cx="200" cy="58" r="22" fill="#6f42c1"/>
+  <text x="250" y="66" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#1e8449">→</text>
+  <circle cx="292" cy="58" r="11" fill="#1e8449"/>
+  <text x="180" y="120" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">grande se vuelve pequeño</text>
+  <text x="180" y="148" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">la misma relación en los dos pares</text>
+
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 168">
+  <rect width="360" height="168" rx="14" fill="#f7f3fc"/>
+
+  <text x="180" y="40" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">100 en partes 2, 3 y 5</text>
+  <rect x="20" y="64" width="90" height="64" rx="10" fill="#fff" stroke="#6f42c1" stroke-width="2"/><text x="65.0" y="103.33333333333333" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#3d2f66">20</text>
+  <rect x="135" y="64" width="90" height="64" rx="10" fill="#fff" stroke="#6f42c1" stroke-width="2"/><text x="180.0" y="103.33333333333333" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#3d2f66">30</text>
+  <rect x="250" y="64" width="90" height="64" rx="10" fill="#e7f6ee" stroke="#1e8449" stroke-width="2"/><text x="295.0" y="103.33333333333333" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#1e8449">50</text>
+  <text x="65" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">2 partes</text>
+  <text x="180" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">3 partes</text>
+  <text x="295" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">5 partes</text>
+
+</svg>

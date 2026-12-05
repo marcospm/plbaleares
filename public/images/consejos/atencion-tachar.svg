@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <circle cx="50" cy="70" r="16" fill="#c0392b"/>
+  <line x1="38" y1="58" x2="62" y2="82" stroke="#1e8449" stroke-width="3"/>
+  <circle cx="110" cy="70" r="16" fill="#4a1d96"/>
+  <rect x="146" y="54" width="32" height="32" fill="#c0392b"/>
+  <circle cx="230" cy="70" r="16" fill="#c0392b"/>
+  <line x1="218" y1="58" x2="242" y2="82" stroke="#1e8449" stroke-width="3"/>
+  <rect x="266" y="54" width="32" height="32" fill="#4a1d96"/>
+  <text x="180" y="130" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#4a1d96">tacha solo los círculos rojos</text>
+  <text x="180" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">el cuadrado rojo no cumple</text>
+
+</svg>

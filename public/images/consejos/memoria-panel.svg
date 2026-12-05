@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <polygon points="70,36 96,78 44,78" fill="#f4d03f" stroke="#4a1d96" stroke-width="2"/>
+  <circle cx="150" cy="58" r="22" fill="#c0392b" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="196" y="36" width="44" height="44" rx="4" fill="#1a4d7a" stroke="#4a1d96" stroke-width="2"/>
+  <polygon points="70,100 96,142 44,142" fill="#1a4d7a" stroke="#4a1d96" stroke-width="2"/>
+  <circle cx="150" cy="122" r="22" fill="#f4d03f" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="196" y="100" width="44" height="44" rx="4" fill="#c0392b" stroke="#4a1d96" stroke-width="2"/>
+  <text x="300" y="78" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">fila 1</text>
+  <text x="300" y="122" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">fila 2</text>
+
+</svg>

@@ -109,6 +109,46 @@ def texto_de_opcion(linea):
     return coincidencia.group(1), resto
 
 
+def parece_enunciado(resto):
+    """Frase de la pregunta. La «A» del principio es la preposición, no la opción.
+
+    «25 km/h, un coche tarda…» o una frase con interrogación son el enunciado.
+    «2948 HKZ» o «25 km/h» son el texto de una respuesta.
+    """
+    if not resto:
+        return False
+    if "?" in resto or "¿" in resto:
+        return True
+    if resto.rstrip()[-1:] in ",;:":
+        return True
+    if len(resto.split()) >= 8:
+        return True
+    palabras = re.findall(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+", resto)
+    funcionales = {
+        "un", "una", "unos", "unas", "el", "la", "los", "las",
+        "de", "del", "en", "que", "por", "para", "con", "al",
+        "se", "su", "sus", "como", "si", "y", "o",
+    }
+    bajas = [sin_acentos(palabra).lower() for palabra in palabras]
+    return any(palabra in funcionales for palabra in bajas) and len(bajas) >= 3
+
+
+def continuacion_de_enunciado(lineas, indice):
+    """Junta la línea que empieza por A–D con lo que sigue, hasta la opción real."""
+    leida = texto_de_opcion(lineas[indice])
+    if not leida or not leida[1]:
+        return ""
+    trozos = [leida[1]]
+    for siguiente in lineas[indice + 1:indice + 8]:
+        marca = texto_de_opcion(siguiente)
+        if marca and (not marca[1] or marca[0] != leida[0]):
+            break
+        if siguiente in ("A", "B", "C", "D", "E", "F", "?"):
+            break
+        trozos.append(siguiente)
+    return " ".join(trozos)
+
+
 def es_marca_de_opcion(letra, opcion, texto):
     if opcion is None:
         return True
@@ -142,7 +182,13 @@ def leer_preguntas(texto):
         s = lineas[indice]
         if actual is not None:
             leida = texto_de_opcion(s)
-            if leida and es_marca_de_opcion(leida[0], opcion, preguntas[actual]["opciones"].get(opcion, "") if opcion else ""):
+            if (
+                leida
+                and opcion is None
+                and parece_enunciado(continuacion_de_enunciado(lineas, indice))
+            ):
+                preguntas[actual]["enunciado"].append(s)
+            elif leida and es_marca_de_opcion(leida[0], opcion, preguntas[actual]["opciones"].get(opcion, "") if opcion else ""):
                 opcion = leida[0]
                 preguntas[actual]["opciones"][opcion] = leida[1]
             elif opcion:
@@ -224,14 +270,19 @@ def filas_entre(pagina, y0, y1):
 
 
 def y_de_opciones(pagina, y0, y1):
-    y_opcion = None
-    for recta, texto in lineas_pagina(pagina):
-        if recta.y0 < y0 + 8 or recta.y0 >= y1 - 2 or recta.x0 >= 160:
-            continue
-        if texto in ("A", "B", "C", "D") or texto_de_opcion(texto):
-            y_opcion = recta.y0 if y_opcion is None else min(y_opcion, recta.y0)
-    # El número de la opción puede quedar unos píxeles por encima de la letra.
-    return y1 if y_opcion is None else y_opcion - 6
+    lineas = [
+        (recta, texto)
+        for recta, texto in lineas_pagina(pagina)
+        if y0 + 8 <= recta.y0 < y1 - 2 and recta.x0 < 160 and not es_pie(texto) and not es_marca_de_imagen(texto)
+    ]
+    textos = [texto for _, texto in lineas]
+    for indice, (recta, texto) in enumerate(lineas):
+        if texto in ("A", "B", "C", "D"):
+            # El número de la opción puede quedar unos píxeles por encima de la letra.
+            return recta.y0 - 6
+        if texto_de_opcion(texto) and not parece_enunciado(continuacion_de_enunciado(textos, indice)):
+            return recta.y0 - 6
+    return y1
 
 
 def parrafo_enunciado(pagina, numero, y0, y1):

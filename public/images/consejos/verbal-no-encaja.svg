@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="16" y="64" width="74" height="48" rx="10" fill="#fff" stroke="#6f42c1" stroke-width="2"/><text x="53.0" y="92.66666666666667" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#3d2f66">perro</text>
+  <rect x="100" y="64" width="74" height="48" rx="10" fill="#fff" stroke="#6f42c1" stroke-width="2"/><text x="137.0" y="92.66666666666667" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#3d2f66">gato</text>
+  <rect x="184" y="64" width="74" height="48" rx="10" fill="#fff" stroke="#6f42c1" stroke-width="2"/><text x="221.0" y="92.66666666666667" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#3d2f66">lobo</text>
+  <rect x="268" y="64" width="76" height="48" rx="10" fill="#fdecea" stroke="#c0392b" stroke-width="2"/><text x="306.0" y="92.66666666666667" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#c0392b">mesa</text>
+
+</svg>

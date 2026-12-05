@@ -1,0 +1,937 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Consejos prácticos{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'psicotecnico/_estilos_vista.html.twig' %}
+{% endblock %}
+
+{% block body %}
+<div class="psico-pagina">
+    <div class="psico-cabecera">
+        <div>
+            <h1>Consejos prácticos</h1>
+            <p>Cómo resolver cada tipo de ejercicio. Abre el que te toque y aplica los pasos en ese orden.</p>
+        </div>
+        <div class="psico-cabecera-acciones">
+            <a href="{{ path('app_psicotecnico_publico_index') }}" class="btn btn-secondary">Volver</a>
+        </div>
+    </div>
+
+    <nav class="consejo-indice" aria-label="Áreas">
+        <a class="psico-chip" href="#memoria">Memoria</a>
+        <a class="psico-chip" href="#verbal">Verbal</a>
+        <a class="psico-chip" href="#numerico">Numérico</a>
+        <a class="psico-chip" href="#abstracto">Abstracto</a>
+        <a class="psico-chip" href="#espacial">Espacial</a>
+        <a class="psico-chip" href="#atencion">Atención</a>
+    </nav>
+
+    <section class="consejo-area" id="memoria">
+        <h2>Memoria visual</h2>
+        <p>Tienes unos minutos con la lámina y luego desaparece. Recorre siempre en el mismo orden y quédate con sitio, color y cantidad.</p>
+
+        <details class="consejo-tipo" id="memoria-escena">
+            <summary>Escena</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/memoria-escena.svg') }}" alt="Escena partida en cuatro zonas: lámpara, dos sillas, una pelota y un libro">
+            </figure>
+                <p>Una viñeta con varios objetos, personas o acciones. Te preguntan qué había, de qué color, cuántos o dónde.</p>
+                <ol>
+                    <li>Divide la escena en cuatro zonas: arriba, abajo, izquierda y derecha.</li>
+                    <li>En cada zona di en voz baja tres datos: qué hay, de qué color y cuántos.</li>
+                    <li>Repite el recorrido en el mismo orden antes de que quiten la lámina.</li>
+                    <li>Al responder, descarta primero lo que sabes que no estaba.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> El señuelo cambia el color o el sitio de algo que sí viste. Si dudas del detalle, fíate de la zona.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="memoria-plano">
+            <summary>Plano con símbolos</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/memoria-plano.svg') }}" alt="Plano con el norte, dos círculos y dos cuadrados">
+            </figure>
+                <p>Un mapa con marcas (cruces, círculos, letras). Preguntan qué hay al norte de un punto o cuántos símbolos de un tipo hay.</p>
+                <ol>
+                    <li>Fija el norte y dos referencias: la entrada y un cruce.</li>
+                    <li>Cuenta cada símbolo por tipo y di en qué zona cae.</li>
+                    <li>Recorre el plano siempre en el mismo sentido, por ejemplo de arriba abajo.</li>
+                    <li>Para «qué hay al lado de», usa las dos referencias y no el recuerdo global.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Un símbolo girado cuenta como otro si la consigna separa las formas. Míralo antes de memorizar.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="memoria-panel">
+            <summary>Panel de señales</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/memoria-panel.svg') }}" alt="Panel de seis señales en dos filas, con triángulos, círculos y cuadrados">
+            </figure>
+                <p>Varias señales juntas. Preguntan cuántas hay de un color o de una forma, o cuál estaba en una casilla.</p>
+                <ol>
+                    <li>Agrupa por forma y, dentro, por color.</li>
+                    <li>Cuenta de cada grupo y di la posición: fila y columna.</li>
+                    <li>Marca la que solo aparece una vez: suele ser la que preguntan.</li>
+                    <li>Repasa el panel por filas, de izquierda a derecha.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Dos señales casi iguales se distinguen por un detalle pequeño (una flecha, un borde). Quédate con ese detalle.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="memoria-fichas">
+            <summary>Fichas de personas</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/memoria-fichas.svg') }}" alt="Dos fichas: Ana con gafas y 32 años, Luis con barba y mecánico">
+            </figure>
+                <p>Tarjetas con nombre, rasgo y un dato (oficio, edad, ciudad). Preguntan cruzar dos de esos datos.</p>
+                <ol>
+                    <li>De cada ficha quédate con tres cosas: nombre o número, un rasgo y un dato.</li>
+                    <li>Repásalas en el orden en que están, siempre el mismo.</li>
+                    <li>Al responder, di primero el nombre y luego el dato, para no cruzarlos.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> La opción falsa pone el rasgo de una persona con el nombre de otra. Si el par no te suena entero, descártala.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="memoria-mesa">
+            <summary>Objetos sobre una mesa</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/memoria-mesa.svg') }}" alt="Mesa dividida en cuatro cuartos con un objeto en cada uno">
+            </figure>
+                <p>Objetos colocados en una superficie. Preguntan qué hay a la izquierda, qué color tiene o cuántos hay de un tipo.</p>
+                <ol>
+                    <li>Parte la mesa en cuatro cuartos.</li>
+                    <li>En cada cuarto di el objeto y un detalle: color o tamaño.</li>
+                    <li>Las preguntas de «a la izquierda de» se responden con ese mapa, no con la imagen entera.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Izquierda y derecha son las de la lámina, tal como la miras. No des la vuelta a la mesa al recordarla.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="memoria-vinetas">
+            <summary>Secuencia de viñetas</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/memoria-vinetas.svg') }}" alt="Tres viñetas en orden: semilla, brote y flor">
+            </figure>
+                <p>Varias viñetas en orden. Preguntan qué pasaba antes, qué cambió o en qué viñeta aparecía un detalle.</p>
+                <ol>
+                    <li>Numera las viñetas y resume cada una en una palabra.</li>
+                    <li>Compara cada viñeta con la siguiente: qué se añade o qué desaparece.</li>
+                    <li>Guarda el orden, no solo el dibujo final.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> La última viñeta resume la historia y hace olvidar un detalle que solo estaba en la segunda. Repasa el número, no el final.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="memoria-expositor">
+            <summary>Expositor con etiquetas</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/memoria-expositor.svg') }}" alt="Dos objetos con sus etiquetas de 12 euros y 18 euros">
+            </figure>
+                <p>Productos con nombre, precio o código. Preguntan emparejar la etiqueta con el objeto.</p>
+                <ol>
+                    <li>Lee cada par junto: objeto y etiqueta, como una sola pieza.</li>
+                    <li>Tapa mentalmente el objeto y di la etiqueta. Luego al revés.</li>
+                    <li>Si dos etiquetas se parecen, marca la letra o el número que cambia.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Un precio cambiado en una cifra es la trampa habitual. Memoriza el número entero, no solo el primer dígito.</p>
+            </div>
+        </details>
+    </section>
+
+    <section class="consejo-area" id="verbal">
+        <h2>Razonamiento verbal</h2>
+        <p>Pon la relación en una frase corta y comprueba que esa misma frase vale en la respuesta, antes de mirar las opciones que se parecen.</p>
+
+        <details class="consejo-tipo" id="verbal-sinonimos">
+            <summary>Sinónimos</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/verbal-sinonimos.svg') }}" alt="Alegre equivale a contento">
+            </figure>
+                <p>La palabra que podría ocupar el mismo sitio en una frase sin cambiar el sentido.</p>
+                <ol>
+                    <li>Lee la palabra y di un sinónimo tuyo antes de mirar las opciones.</li>
+                    <li>Mete cada candidata en la misma frase corta.</li>
+                    <li>Quédate con la que no cambia el sentido.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Casa y caza, apto y acto: el parecido de letras no es un sinónimo.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="verbal-antonimos">
+            <summary>Antónimos</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/verbal-antonimos.svg') }}" alt="Abundante es el contrario de escaso">
+            </figure>
+                <p>El contrario de verdad, del mismo tipo de palabra.</p>
+                <ol>
+                    <li>Di el contrario en voz alta antes de leer las opciones.</li>
+                    <li>Comprueba que es el extremo opuesto, no una palabra del mismo tema.</li>
+                    <li>Si hay dos posibles, elige el que invierte el significado entero.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> «Poco» no siempre es el contrario de «abundante»: el contrario ajustado es «escaso».</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="verbal-analogias">
+            <summary>Analogías</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/verbal-analogias.svg') }}" alt="Guante es a mano como zapato es a pie">
+            </figure>
+                <p>«A es a B lo que C es a ___». La relación del primer par se repite en el segundo.</p>
+                <ol>
+                    <li>Pon la relación en una frase: «es una parte de», «sirve para», «es lo contrario de», «es un tipo de», «está hecho de».</li>
+                    <li>Comprueba que esa frase vale en el primer par.</li>
+                    <li>Aplícala al segundo par y solo entonces mira las opciones.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> El señuelo cumple la mitad: va del mismo tema, pero la relación es otra.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="verbal-no-encaja">
+            <summary>Palabra que no encaja</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/verbal-no-encaja.svg') }}" alt="Perro, gato y lobo encajan; mesa no">
+            </figure>
+                <p>Tres palabras comparten una regla. La cuarta se sale.</p>
+                <ol>
+                    <li>Di qué comparten tres de ellas.</li>
+                    <li>La que sobra es la que no entra en esa regla.</li>
+                    <li>La regla puede ser el significado o la forma: todas son verbos, todas acaban igual.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Elige la regla que deja fuera a una sola. Si tu regla deja fuera a dos, es otra regla.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="verbal-definiciones">
+            <summary>Definiciones</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/verbal-definiciones.svg') }}" alt="Persona que conduce un autobús: conductor">
+            </figure>
+                <p>Una definición y cuatro palabras. Vale la que cumple la definición entera.</p>
+                <ol>
+                    <li>Subraya las palabras que limitan: «solo», «siempre», «sin», «persona que».</li>
+                    <li>Descarta la que cumple una parte y falla la otra.</li>
+                    <li>Si dice «persona que», descarta el objeto, y al revés.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> La opción del mismo tema que no cumple el matiz («siempre», «sin») está puesta para eso.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="verbal-ortografia">
+            <summary>Ortografía</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/verbal-ortografia.svg') }}" alt="Votar está bien escrita; botar es otra palabra">
+            </figure>
+                <p>Hay que ver qué frase o qué palabra está bien escrita.</p>
+                <ol>
+                    <li>Mira una dificultad cada vez: b/v, g/j, h, ll/y, la tilde.</li>
+                    <li>Pronuncia la palabra despacio.</li>
+                    <li>Aplica la regla que conozcas: agudas, llanas, mayúsculas, «m» antes de p y b.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> La incorrecta suele cambiar una sola letra. Lee letra a letra, no la palabra de un vistazo.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="verbal-refranes">
+            <summary>Refranes</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/verbal-refranes.svg') }}" alt="A quien madruga, Dios le ayuda">
+            </figure>
+                <p>Completar un refrán que ya existe, no inventar una frase que suene bien.</p>
+                <ol>
+                    <li>Lee el principio y di el final que recuerdas, antes de mirar las opciones.</li>
+                    <li>Si no te sale entero, descarta el final que cambia el sentido del refrán.</li>
+                    <li>El refrán real tiene un cierre fijo.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Una opción puede ser un refrán de verdad, pero no el que empieza así.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="verbal-frase">
+            <summary>Frase correcta</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/verbal-frase.svg') }}" alt="Había muchas personas es la frase correcta">
+            </figure>
+                <p>Cuatro frases y una sola está bien construida.</p>
+                <ol>
+                    <li>Léelas en alto.</li>
+                    <li>Mira la concordancia: el verbo con el sujeto, el género y el número.</li>
+                    <li>Revisa «de que» / «que», «le» / «la» y el tiempo verbal.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> La más larga no es la correcta. La correcta es la que no tropieza al leerla.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="verbal-ordenar">
+            <summary>Ordenar palabras para formar una frase</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/verbal-ordenar.svg') }}" alt="Las palabras sueltas ordenadas: El agente vigila la calle">
+            </figure>
+                <p>Las palabras vienen sueltas y hay que dejar una frase con sentido.</p>
+                <ol>
+                    <li>Localiza el verbo.</li>
+                    <li>Pregunta quién hace la acción: ese es el sujeto y suele ir delante.</li>
+                    <li>Los enlaces «de», «que» y «a» pegan la palabra que les sigue.</li>
+                    <li>Lee el orden en voz alta antes de marcarlo.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Un orden que «se entiende» puede seguir siendo agramatical. El verbo tiene que concordar.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="verbal-completar">
+            <summary>Completar oraciones</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/verbal-completar.svg') }}" alt="El opuesto de frío es calor">
+            </figure>
+                <p>Una frase con uno o dos huecos.</p>
+                <ol>
+                    <li>Lee la frase entera y di qué tipo de palabra falta: una causa, un contrario, un sinónimo.</li>
+                    <li>Si hay dos huecos, los dos tienen que funcionar a la vez.</li>
+                    <li>Prueba la opción dentro de la frase, no la mires suelta.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Una palabra puede encajar en el primer hueco y estropear el segundo. Lee la frase completa.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="verbal-campo">
+            <summary>Palabras del mismo campo</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/verbal-campo.svg') }}" alt="Martillo, sierra y clavo son herramientas">
+            </figure>
+                <p>Hay que elegir la palabra del mismo tema que las demás, o la que nombra el grupo.</p>
+                <ol>
+                    <li>Di el tema en una palabra: herramientas, juicio, movimiento.</li>
+                    <li>La respuesta pertenece a ese tema.</li>
+                    <li>Un parecido de letras o un sinónimo suelto no basta si es de otro campo.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Dos palabras pueden ser sinónimas y aun así una no pertenece al grupo que te piden.</p>
+            </div>
+        </details>
+    </section>
+
+    <section class="consejo-area" id="numerico">
+        <h2>Razonamiento numérico</h2>
+        <p>Di el salto o la operación en voz alta. La cifra que sale si te quedas a medias suele estar entre las opciones: no la marques hasta terminar.</p>
+
+        <details class="consejo-tipo" id="numerico-series">
+            <summary>Series</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-series.svg') }}" alt="Serie 3, 6, 9, 12, 15, sumando 3 cada vez">
+            </figure>
+                <p>Una fila de números y hay que hallar el que sigue.</p>
+                <ol>
+                    <li>Escribe el salto de cada número al siguiente: cuánto sube o baja.</li>
+                    <li>Si el salto es siempre el mismo, aplícalo una vez más.</li>
+                    <li>Si no, prueba dos saltos que se turnan (una posición sí y otra no) o un salto que crece: +2, +4, +6.</li>
+                    <li>También puede ser multiplicar y luego sumar un fijo. Prueba eso cuando los saltos se disparan.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Parar un paso antes da un número que está en las opciones. Comprueba el último salto.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-reglas">
+            <summary>Reglas de tres</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-reglas.svg') }}" alt="2 horas y 80 km corresponden a 5 horas y 200 km">
+            </figure>
+                <p>Conoces tres datos y buscas el cuarto. Puede ser directa o inversa.</p>
+                <ol>
+                    <li>Si al subir una magnitud sube la otra, es directa: más kilómetros, más litros.</li>
+                    <li>Si al subir una baja la otra, es inversa: más personas, menos días.</li>
+                    <li>Escribe las dos magnitudes en columna, con la incógnita abajo.</li>
+                    <li>En la directa cruzas. En la inversa multiplicas en línea.</li>
+                    <li>Mira si el resultado tiene sentido antes de marcarlo.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Resolver una inversa como directa es la opción que verás escrita. Más obreros no pueden tardar más días.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-porcentajes">
+            <summary>Porcentajes</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-porcentajes.svg') }}" alt="El 20 por ciento de 100 es 20, y quedan 80">
+            </figure>
+                <p>Una parte de cada cien, un aumento o una bajada.</p>
+                <ol>
+                    <li>Traduce a «de cada 100». El 10 % es la décima parte, el 25 % un cuarto, el 50 % la mitad y el 20 % la quinta parte.</li>
+                    <li>Subir un 20 % es multiplicar por 1,20. Bajar un 20 % es multiplicar por 0,80.</li>
+                    <li>Si hay dos porcentajes seguidos, calcula el primero y aplica el segundo sobre ese resultado.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> 10 % y luego otro 10 % no es un 20 %. Tampoco se deshace un aumento del 20 % con una bajada del 20 %.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-medias">
+            <summary>Medias</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-medias.svg') }}" alt="La media de 4, 6 y 8 es 6">
+            </figure>
+                <p>El total repartido a partes iguales, o el dato que falta para llegar a una media.</p>
+                <ol>
+                    <li>Media por número de datos es el total.</li>
+                    <li>Si falta un dato, multiplica la media por cuántos son y resta los que ya conoces.</li>
+                    <li>Para acercarte, iguala los números hacia el centro: lo que uno se pasa, otro se queda corto.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Si entra un dato nuevo, la media se calcula con un dato más. No la dejes con el número antiguo de personas.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-fracciones">
+            <summary>Fracciones</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-fracciones.svg') }}" alt="Tres cuartos de 80 son 60">
+            </figure>
+                <p>Partes de un total, o comparar qué fracción es mayor.</p>
+                <ol>
+                    <li>«Las 3/4 partes de 80» es dividir entre 4 y multiplicar por 3.</li>
+                    <li>Para sumar, iguala los denominadores.</li>
+                    <li>Para ver cuál es mayor, pásalas a décimas o multiplica en cruz.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Un denominador más grande es una parte más pequeña. 1/8 es menos que 1/5.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-repartos">
+            <summary>Repartos</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-repartos.svg') }}" alt="100 repartido en partes 2, 3 y 5 da 20, 30 y 50">
+            </figure>
+                <p>Un total que se reparte en partes iguales o en proporción 2, 3 y 5.</p>
+                <ol>
+                    <li>Suma las partes: 2 + 3 + 5 = 10.</li>
+                    <li>Divide el total entre esa suma. Eso es una parte.</li>
+                    <li>Multiplica por lo que le toca a cada uno.</li>
+                    <li>Comprueba que al sumar las partes sale otra vez el total.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> En un reparto inverso, quien aporta más horas o más personas se lleva menos. Lee si dice «a partes iguales», «proporcional» o «inversamente».</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-mezclas">
+            <summary>Mezclas</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-mezclas.svg') }}" alt="2 kg a 3 euros y 1 kg a 6 euros salen a 4 euros el kilo">
+            </figure>
+                <p>Juntar cantidades con distinto precio o distinta concentración.</p>
+                <ol>
+                    <li>Dibuja dos cajas: cantidad y precio de cada una.</li>
+                    <li>El dinero total es la suma de cantidad por precio.</li>
+                    <li>El precio final es ese dinero dividido entre la cantidad total.</li>
+                    <li>El resultado queda entre los dos precios, más cerca del que más cantidad aporta.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> La media de los dos precios solo vale si las cantidades son iguales. Si no, pesa más la caja grande.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-edades">
+            <summary>Edades</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-edades.svg') }}" alt="Ana y Luis cumplen años y la diferencia sigue siendo 10">
+            </figure>
+                <p>Edades de hoy, dentro de unos años o hace unos años.</p>
+                <ol>
+                    <li>Escribe la edad de hoy de cada persona.</li>
+                    <li>«Dentro de 5 años» suma 5 a todas. «Hace 4 años» resta 4.</li>
+                    <li>La diferencia de edad no cambia con los años.</li>
+                    <li>Si uno tiene el doble que el otro, pon esa relación en las edades de hoy y luego mueve los años.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> El doble se cumple en un momento concreto. Dentro de diez años ya no es el doble.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-relojes">
+            <summary>Relojes</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-relojes.svg') }}" alt="A las 3 en punto las agujas forman 90 grados">
+            </figure>
+                <p>El ángulo entre las agujas o la hora que marcan.</p>
+                <ol>
+                    <li>La esfera son 360 grados y 12 horas: cada hora son 30 grados y cada minuto del minutero son 6 grados.</li>
+                    <li>A una hora en punto el ángulo es hora por 30. A las 3:00 son 90 grados.</li>
+                    <li>El horario también avanza: 0,5 grados por minuto (30 grados en 60 minutos).</li>
+                    <li>Coloca primero la hora y suma lo que el horario ha caminado con los minutos.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> El ángulo de dentro y el de fuera suman 360. Si te piden el menor, quédate con el que no pasa de 180.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-velocidad">
+            <summary>Velocidad, tiempo y distancia</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-velocidad.svg') }}" alt="Dos vehículos se acercan y recorren 50 km en media hora">
+            </figure>
+                <p>Distancia = velocidad × tiempo. Con dos datos sale el tercero.</p>
+                <ol>
+                    <li>Pasa todo a las mismas unidades. 30 minutos son 0,5 horas.</li>
+                    <li>Si faltan la distancia, multiplica. Si falta el tiempo o la velocidad, divide.</li>
+                    <li>Si van uno hacia el otro, se suman las velocidades.</li>
+                    <li>Si uno persigue al otro, se restan. El tiempo es la distancia que los separa partida por esa velocidad.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Mezclar km/h con minutos da un número que está entre las opciones. Pasa los minutos a horas antes de operar.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-descuentos">
+            <summary>Descuentos</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-descuentos.svg') }}" alt="50 euros con un 20 por ciento de descuento quedan en 40">
+            </figure>
+                <p>Un precio al que se le quita un porcentaje, a veces dos veces.</p>
+                <ol>
+                    <li>El descuento se calcula sobre el precio del que habla el enunciado.</li>
+                    <li>Un 20 % de descuento deja el 80 %: multiplica por 0,80.</li>
+                    <li>Un segundo descuento se aplica sobre lo que ya ha quedado, si dice «otro descuento».</li>
+                    <li>Compara el precio final en euros, no el porcentaje suelto.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Un 50 % de 20 euros es menos dinero que un 20 % de 80. Calcula los euros.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-calendarios">
+            <summary>Calendarios</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-calendarios.svg') }}" alt="Diez días después de un lunes es jueves">
+            </figure>
+                <p>Qué día de la semana cae una fecha, o cuántos días hay entre dos.</p>
+                <ol>
+                    <li>Siete días es una semana exacta: el día de la semana se repite.</li>
+                    <li>Divide los días entre 7 y quédate con el resto. Ese resto es lo que avanzas en la semana.</li>
+                    <li>Si cruzas de mes, cuenta los días que faltan del mes actual y sigue en el siguiente.</li>
+                    <li>Los meses tienen 30 o 31 días. Febrero tiene 28, o 29 si el año es bisiesto.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Contar el día de salida y el de llegada dos veces altera el resultado en un día. Lee si dice «al cabo de» o «entre».</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-areas">
+            <summary>Áreas y perímetros</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-areas.svg') }}" alt="Un rectángulo de 4 por 3 tiene área 12 y perímetro 14">
+            </figure>
+                <p>El perímetro es el contorno. El área es la superficie. Son dos cuentas distintas.</p>
+                <ol>
+                    <li>Rectángulo: perímetro 2 × (largo + ancho). Área: largo × ancho.</li>
+                    <li>Triángulo: área (base × altura) / 2.</li>
+                    <li>Círculo: perímetro 2 × π × radio. Área: π × radio × radio.</li>
+                    <li>Si el lado se dobla, el perímetro se dobla y el área se multiplica por 4.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Usar la fórmula del área cuando piden el perímetro da una de las opciones. Lee qué te piden antes de operar.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="numerico-graficas">
+            <summary>Lectura de una tabla o una gráfica</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/numerico-graficas.svg') }}" alt="Gráfica de barras con alturas 2, 5 y 3">
+            </figure>
+                <p>El dato ya está dibujado. Hay que leerlo y, si hace falta, restar o sumar.</p>
+                <ol>
+                    <li>Lee el título y las unidades de cada eje o de cada columna.</li>
+                    <li>En una tabla, cruza la fila con la columna.</li>
+                    <li>En una gráfica, el valor es la altura del punto, no el hueco de al lado.</li>
+                    <li>Si piden una diferencia, resta los dos valores. Si piden un total, suma solo las categorías que nombra.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> El eje puede no empezar en cero, o saltar de 5 en 5. Lee la escala antes de cantar el número.</p>
+            </div>
+        </details>
+    </section>
+
+    <section class="consejo-area" id="abstracto">
+        <h2>Razonamiento abstracto</h2>
+        <p>Tapa las opciones. Di qué cambia de una figura a la siguiente y dibuja mentalmente la que toca. Luego mira cuál coincide.</p>
+
+        <details class="consejo-tipo" id="abstracto-series">
+            <summary>Series de figuras</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/abstracto-series.svg') }}" alt="Serie círculo, cuadrado, triángulo, que se repite">
+            </figure>
+                <p>Figuras en fila y hay que hallar la que sigue.</p>
+                <ol>
+                    <li>Di una sola cosa que cambie: la forma, cuántas hay, hacia dónde gira o cómo se rellena.</li>
+                    <li>Si solo cambia una, aplícala una vez más.</li>
+                    <li>Si se turnan dos cambios, sigue el que toca en esa posición.</li>
+                    <li>Imagina la figura y solo entonces descubre las opciones.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> La opción que solo cumple uno de los dos cambios es el señuelo.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="abstracto-matrices">
+            <summary>Matrices</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/abstracto-matrices.svg') }}" alt="Matriz de tres por tres con la casilla que falta">
+            </figure>
+                <p>Una cuadrícula con una casilla vacía. La fila y la columna tienen regla.</p>
+                <ol>
+                    <li>Empieza por la fila o la columna que ya está completa.</li>
+                    <li>Di la regla de la fila y, aparte, la de la columna.</li>
+                    <li>La casilla vacía tiene que cumplir las dos a la vez.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Una opción puede girar bien y fallar el número de elementos. Comprueba las dos reglas.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="abstracto-intrusa">
+            <summary>Figura que no encaja</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/abstracto-intrusa.svg') }}" alt="Tres triángulos y un círculo que no encaja">
+            </figure>
+                <p>Varias figuras y una no sigue la regla de las demás.</p>
+                <ol>
+                    <li>Di qué comparten todas menos una: lados, color, orientación o un par de elementos.</li>
+                    <li>Nómbrala antes de elegir: «todas tienen un triángulo negro menos esta».</li>
+                    <li>La distinta es la que falla en esa regla.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> La que «se ve más rara» puede cumplir la regla. Manda la regla, no el primer vistazo.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="abstracto-analogias">
+            <summary>Analogías de figuras</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/abstracto-analogias.svg') }}" alt="El cuadrado grande pasa a pequeño, igual que el círculo">
+            </figure>
+                <p>La primera es a la segunda lo que la tercera es a la que falta.</p>
+                <ol>
+                    <li>Pon la relación en una frase: «gira 90 grados», «pierde el centro», «se invierte el color».</li>
+                    <li>Aplica esa misma frase a la tercera figura.</li>
+                    <li>Elige la que resulta de esa frase, no la que se parece a la segunda.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Copiar la segunda figura es una opción. Solo vale si la relación es «queda igual».</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="abstracto-dominos">
+            <summary>Dominós</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/abstracto-dominos.svg') }}" alt="Dominós 1-2, 2-3, 3-4 y el siguiente 4-5">
+            </figure>
+                <p>Fichas con puntos. Cada mitad puede seguir su propia serie.</p>
+                <ol>
+                    <li>Cuenta los puntos de la mitad de arriba y, aparte, los de abajo.</li>
+                    <li>Mira si suman un fijo, si una mitad se repite o si la ficha siguiente suma las dos anteriores.</li>
+                    <li>El doble (6-6, 5-5) a veces corta la serie y la vuelve a empezar.</li>
+                    <li>La ficha correcta tiene que cumplir las dos mitades.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Una ficha puede acertar la mitad de arriba y fallar la de abajo. Comprueba las dos.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="abstracto-secuencias">
+            <summary>Secuencias de giro, número o relleno</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/abstracto-secuencias.svg') }}" alt="La figura gira y además cambia el relleno">
+            </figure>
+                <p>A la vez cambian el giro, cuántos elementos hay y cómo están rellenos.</p>
+                <ol>
+                    <li>Separa las tres cosas y anota cada una con una palabra.</li>
+                    <li>El giro suele ser de 45 o 90 grados, siempre en el mismo sentido.</li>
+                    <li>El número sube, baja o se alterna.</li>
+                    <li>El relleno sigue un ciclo: blanco, rayado, negro.</li>
+                    <li>La figura correcta cumple las tres. Descarta la que cumple dos.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Si el giro va al revés en una opción, ya no vale aunque el número y el relleno estén bien.</p>
+            </div>
+        </details>
+    </section>
+
+    <section class="consejo-area" id="espacial">
+        <h2>Razonamiento espacial</h2>
+        <p>Haz un solo movimiento cada vez. Elige una marca que no sea simétrica y di dónde queda después: arriba, abajo, izquierda o derecha.</p>
+
+        <details class="consejo-tipo" id="espacial-cubos">
+            <summary>Desarrollos de cubos</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/espacial-cubos.svg') }}" alt="Desarrollo de un cubo con frente y atrás en caras opuestas">
+            </figure>
+                <p>El cubo abierto en una cruz o en una tira. Hay que ver qué caras quedan juntas al cerrarlo.</p>
+                <ol>
+                    <li>Elige una cara como frontal y márcala con una letra.</li>
+                    <li>Dobla mentalmente solo las caras que comparten un lado con ella, y di con cuál queda pegada.</li>
+                    <li>En una fila de cuatro, los dos extremos quedan en caras opuestas: no se tocan.</li>
+                    <li>Si al doblar dos caras caen en el mismo sitio, ese desarrollo no cierra.</li>
+                    <li>Sigue la letra al girar el cubo para ver qué cara queda arriba o al lado.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Dos caras opuestas no pueden verse a la vez. Si la opción enseña juntas dos caras opuestas, descártala.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="espacial-giros">
+            <summary>Giros</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/espacial-giros.svg') }}" alt="Una pieza en L girada 90 grados">
+            </figure>
+                <p>La misma pieza girada, sin darle la vuelta como en un espejo.</p>
+                <ol>
+                    <li>Gira 90 grados cada vez, en un solo sentido.</li>
+                    <li>Sigue una marca que no sea simétrica: un pico o un color.</li>
+                    <li>Di si esa marca queda arriba, abajo, a la izquierda o a la derecha.</li>
+                    <li>Compara con las opciones solo cuando hayas terminado el giro.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> La imagen en espejo está entre las opciones. Un giro no cambia el lado de la marca: si el pico estaba a la izquierda del color, sigue a ese lado al recorrer la pieza.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="espacial-reflejos">
+            <summary>Reflejos</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/espacial-reflejos.svg') }}" alt="Una pieza y su reflejo en el espejo">
+            </figure>
+                <p>La pieza vista en un espejo: se invierte izquierda y derecha.</p>
+                <ol>
+                    <li>Busca un detalle que no sea simétrico.</li>
+                    <li>Si en el original está a la izquierda de otro, en el espejo pasa al otro lado.</li>
+                    <li>Recorre la pieza en el mismo sentido y mira si el detalle cambia de mano.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Dar la vuelta a la hoja 180 grados es un giro, no un reflejo. Las dos piezas siguen «del mismo lado» si las recorres igual.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="espacial-recuento">
+            <summary>Recuento de cubos</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/espacial-recuento.svg') }}" alt="Figura de 5 cubos: 4 abajo y 1 arriba">
+            </figure>
+                <p>Una figura hecha de cubos y hay que decir cuántos la forman, también los que no se ven.</p>
+                <ol>
+                    <li>Cuenta por capas, de abajo arriba, no de uno en uno por la cara que ves.</li>
+                    <li>Anota los cubos de cada fila en un papel.</li>
+                    <li>La cara frontal tapa cubos de detrás. Si la columna de atrás asoma, es más alta. Si no asoma, puede seguir estando y quedar oculta.</li>
+                    <li>Cuenta un cubo oculto cuando la figura está apoyada y no hay un hueco dibujado.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Contar solo los cubos visibles deja fuera la fila de atrás. Esa cantidad, más baja, suele ser una opción.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="espacial-piezas">
+            <summary>Piezas que encajan</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/espacial-piezas.svg') }}" alt="Una pieza cuyo pico encaja en el hueco">
+            </figure>
+                <p>Un hueco y varias piezas. Una encaja, a veces girada.</p>
+                <ol>
+                    <li>Recorre el hueco en el sentido de las agujas del reloj.</li>
+                    <li>Di el perfil de cada lado: saliente, recto o entrante.</li>
+                    <li>Descarta la pieza que tiene un pico donde el hueco es plano.</li>
+                    <li>El tamaño de cada lado tiene que coincidir, no solo la forma general.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> La pieza en espejo encaja en el contorno y falla en un pico. Compara un lado que no sea simétrico.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="espacial-vistas">
+            <summary>Vistas de planta, alzado y perfil</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/espacial-vistas.svg') }}" alt="Una pieza con su planta, su alzado y su perfil">
+            </figure>
+                <p>La planta es desde arriba, el alzado desde el frente y el perfil desde un lado.</p>
+                <ol>
+                    <li>Di qué vista te piden antes de contar cuadrados.</li>
+                    <li>Desde arriba solo ves la huella: una altura no se distingue si está debajo de otra.</li>
+                    <li>Alinea las tres vistas con la misma pieza. Lo que está a la izquierda en el alzado está a la izquierda en la planta si miras desde el frente.</li>
+                    <li>Cuenta los cuadrados de la vista pedida y compáralos con las opciones.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> El perfil y el alzado se confunden si das la vuelta a la pieza. Fija el frente y no lo cambies.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="espacial-plegado">
+            <summary>Plegado de papel</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/espacial-plegado.svg') }}" alt="Un papel doblado con un agujero que al abrirse se duplica">
+            </figure>
+                <p>Se dobla una hoja, se hace un agujero y hay que ver cómo queda al abrirla.</p>
+                <ol>
+                    <li>Deshaz los dobleces del último al primero.</li>
+                    <li>El agujero atraviesa todas las capas que pilló.</li>
+                    <li>Al abrir, el agujero se copia en la posición simétrica respecto al doblez.</li>
+                    <li>Un agujero junto al doblez sigue junto al doblez. Uno en el borde exterior se aleja al abrir.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Cada doblez duplica los agujeros. Dos dobleces pueden dejar cuatro, no dos.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="espacial-rotacion">
+            <summary>Rotación de un sólido</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/espacial-rotacion.svg') }}" alt="Un sólido que gira y la marca pasa a otra cara">
+            </figure>
+                <p>Un cuerpo en tres dimensiones que gira alrededor de un eje.</p>
+                <ol>
+                    <li>Fija la cara de arriba o la de frente.</li>
+                    <li>Gira solo alrededor de un eje, un paso cada vez.</li>
+                    <li>Una flecha o una muesca te dice el sentido.</li>
+                    <li>Si una cara desaparece, tiene que aparecer la que estaba detrás, no una cara nueva.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Girar y además reflejar cambia el lado de la muesca. Si el ejercicio es solo de rotación, esa opción no vale.</p>
+            </div>
+        </details>
+    </section>
+
+    <section class="consejo-area" id="atencion">
+        <h2>Atención</h2>
+        <p>Lee la consigna una vez y subraya la excepción. Cuenta de cinco en cinco o por parejas, y si dudas vuelve a contar solo el tramo donde te has parado.</p>
+
+        <details class="consejo-tipo" id="atencion-contar">
+            <summary>Contar símbolos</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/atencion-contar.svg') }}" alt="Fila de símbolos en la que hay 5 círculos azules">
+            </figure>
+                <p>Una fila o una cuadrícula y hay que contar los que cumplen la consigna.</p>
+                <ol>
+                    <li>Subraya la excepción: «los que no sean», «solo los rojos».</li>
+                    <li>Cuenta de cinco en cinco, con una marca cada cinco.</li>
+                    <li>Si te pierdes, repite solo el tramo, no la fila entera.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Contar uno de más o uno de menos es una de las opciones. La marca de cinco evita ese fallo.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="atencion-diferencias">
+            <summary>Buscar diferencias</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/atencion-diferencias.svg') }}" alt="Dos casas iguales salvo el color de una ventana">
+            </figure>
+                <p>Dos dibujos casi iguales. Hay que localizar lo que cambia.</p>
+                <ol>
+                    <li>Recorre los dos en el mismo orden: esquinas y luego el centro.</li>
+                    <li>Marca cada diferencia en cuanto la veas, para no contarla dos veces.</li>
+                    <li>Para cuando llegues al número que te piden.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Un detalle del borde se deja para el final y luego no se cuenta. Empieza por las esquinas.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="atencion-filas">
+            <summary>Comparar filas de letras o números</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/atencion-filas.svg') }}" alt="Dos filas de letras que cambian en la tercera columna">
+            </figure>
+                <p>Dos filas y hay que ver dónde cambian o cuántas coinciden.</p>
+                <ol>
+                    <li>Compara columna a columna, no la fila de un vistazo.</li>
+                    <li>En cuanto una letra o un número no coincide, anota esa posición.</li>
+                    <li>Si piden cuántas coinciden, cuenta solo las iguales.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Una letra repetida al lado hace saltar una columna. Sigue con el dedo, una a una.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="atencion-tachar">
+            <summary>Tachar según una consigna</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/atencion-tachar.svg') }}" alt="Se tachan los círculos rojos y se deja el cuadrado rojo">
+            </figure>
+                <p>Hay que tachar solo lo que cumple todas las condiciones.</p>
+                <ol>
+                    <li>La consigna manda más que el dibujo.</li>
+                    <li>Si dice «tacha los pares que sean rojos», un par negro no se tacha y un rojo suelto tampoco.</li>
+                    <li>Primera pasada: la primera condición. Segunda pasada: la otra, solo sobre los que ya marcaste.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Cumplir una sola condición es el error que cuenta la opción falsa.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="atencion-distinto">
+            <summary>Localizar el elemento distinto</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/atencion-distinto.svg') }}" alt="Cuatro flechas a la izquierda y una a la derecha">
+            </figure>
+                <p>Una cuadrícula en la que un elemento falla en una sola cosa.</p>
+                <ol>
+                    <li>Recorre por filas, en orden.</li>
+                    <li>Di en qué falla: forma, color, orientación o número.</li>
+                    <li>Elige ese, y nombra la diferencia antes de marcar.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> El de la esquina se ve apartado y no tiene por qué ser el distinto. Manda la regla.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="atencion-clave">
+            <summary>Seguir una clave de sustitución</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/atencion-clave.svg') }}" alt="Triángulo vale A, cuadrado vale B, y la fila se lee AB">
+            </figure>
+                <p>Un símbolo equivale a una letra o a un número. Hay que traducir una fila.</p>
+                <ol>
+                    <li>Aprende la clave por parejas antes de mirar la fila.</li>
+                    <li>Traduce de izquierda a derecha y escribe el resultado.</li>
+                    <li>Si dos símbolos se parecen, mira el detalle que los separa: un giro, un punto.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Un símbolo girado es otra clave. No lo leas como el de al lado.</p>
+            </div>
+        </details>
+
+        <details class="consejo-tipo" id="atencion-matrices">
+            <summary>Matrices de letras</summary>
+            <div class="consejo-cuerpo">
+            <figure class="consejo-ejemplo">
+                <img src="{{ asset('images/consejos/atencion-matrices.svg') }}" alt="Cuadrícula de letras en la que la A aparece 6 veces">
+            </figure>
+                <p>Una cuadrícula de letras. Piden cuántas hay de una, o cuál falta en la serie.</p>
+                <ol>
+                    <li>Elige un orden, por filas, y no lo cambies a mitad.</li>
+                    <li>Si piden una letra, márcala de cinco en cinco.</li>
+                    <li>Si piden la que falta, mira la fila y la columna por separado.</li>
+                </ol>
+                <p class="consejo-trampa"><strong>Ojo.</strong> Contar en zigzag cambia el total. Una sola dirección hasta el final.</p>
+            </div>
+        </details>
+    </section>
+</div>
+{% endblock %}

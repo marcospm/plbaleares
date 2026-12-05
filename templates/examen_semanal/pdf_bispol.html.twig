@@ -36,11 +36,11 @@
             cursor: pointer;
         }
         .barra-acciones p { margin: 0; font-size: 13px; }
-        .hoja { padding: 18mm 14mm 16mm; }
+        .marco { width: 100%; border-collapse: collapse; }
+        .marco td { padding: 0; vertical-align: top; }
+        thead { display: table-header-group; }
+        tfoot { display: table-footer-group; }
         .cabecera, .pie {
-            position: fixed;
-            left: 14mm;
-            right: 14mm;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -48,8 +48,8 @@
             font-size: 8pt;
             letter-spacing: 0.08em;
         }
-        .cabecera { top: 6mm; padding-bottom: 4px; border-bottom: 1px solid #e4e2ea; }
-        .pie { bottom: 6mm; padding-top: 4px; border-top: 1px solid #e4e2ea; }
+        .cabecera { padding: 0 0 4mm; border-bottom: 1px solid #e4e2ea; }
+        .pie { padding: 4mm 0 0; border-top: 1px solid #e4e2ea; }
         .marca {
             color: var(--marino);
             font-weight: 800;
@@ -58,13 +58,13 @@
         }
         .pagina::after { content: counter(page) " / " counter(pages); }
         .portada {
-            min-height: 240mm;
             display: flex;
             align-items: flex-start;
             justify-content: center;
-            padding-top: 28mm;
-            page-break-after: always;
+            min-height: 210mm;
+            padding-top: 18mm;
         }
+        .salto { break-before: page; page-break-before: always; }
         .portada-caja {
             width: 100%;
             background: #111;
@@ -126,10 +126,9 @@
         .opcion { display: flex; gap: 4px; align-items: flex-start; }
         .solucion { margin: 0 0 7px; break-inside: avoid; }
         .solucion strong { color: var(--marino); }
-        @page { size: A4; margin: 16mm 0 14mm; }
+        @page { size: A4; margin: 14mm 14mm 16mm; }
         @media print {
             .barra-acciones { display: none !important; }
-            .hoja { padding-top: 16mm; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
@@ -139,53 +138,79 @@
         <button type="button" onclick="descargarPdf()">Descargar PDF</button>
         <p>El examen ya está abierto. En el cuadro de impresión elige «Guardar como PDF».</p>
     </div>
-    <header class="cabecera">
-        <span class="marca">★ ★ BISPOL ★ ★</span>
-        <span>TEST OPOSICIÓN · POLICÍA LOCAL</span>
-    </header>
-    <footer class="pie">
-        <span>bispol.es · info@bispol.es · 620 17 62 59</span>
-        <span class="pagina"></span>
-    </footer>
-    <main class="hoja">
-        {% if not mostrarRespuestas %}
-            <section class="portada">
-                <div class="portada-caja">
-                    <img src="{{ absolute_url(asset('images/logo-bispol.png')) }}" alt="BISPOL Centre de Formació">
-                    <h1>{{ examenSemanal.nombre }}</h1>
-                    <p>{{ subtitulo|upper }}</p>
-                </div>
-            </section>
-            <section style="page-break-before: always;">
-                <div class="franja">★ PREGUNTAS</div>
-                {% for item in items %}
-                    <article class="pregunta">
-                        <div class="pregunta-cuerpo">
-                            <span class="num">{{ item.numero }}</span>
-                            <div>
-                                <div class="enunciado">{{ item.texto|raw }}</div>
-                                {% if item.figura %}
-                                    <div class="figura">{{ item.figura|raw }}</div>
-                                {% endif %}
-                                <div class="opciones">
-                                    {% for letra, texto in item.opciones %}
-                                        <div class="opcion"><span class="circulo">{{ letra }}</span><span>{{ texto|raw }}</span></div>
-                                    {% endfor %}
-                                </div>
+    <table class="marco">
+        <thead>
+            <tr>
+                <td>
+                    <div class="cabecera">
+                        <span class="marca">★ ★ BISPOL ★ ★</span>
+                        <span>TEST OPOSICIÓN · POLICÍA LOCAL</span>
+                    </div>
+                </td>
+            </tr>
+        </thead>
+        <tfoot>
+            <tr>
+                <td>
+                    <div class="pie">
+                        <span>bispol.es · info@bispol.es · 620 17 62 59</span>
+                        <span class="pagina"></span>
+                    </div>
+                </td>
+            </tr>
+        </tfoot>
+        <tbody>
+            {% if not mostrarRespuestas %}
+                <tr>
+                    <td>
+                        <section class="portada">
+                            <div class="portada-caja">
+                                <img src="{{ absolute_url(asset('images/logo-bispol.png')) }}" alt="BISPOL Centre de Formació">
+                                <h1>{{ examenSemanal.nombre }}</h1>
+                                <p>{{ subtitulo|upper }}</p>
                             </div>
-                        </div>
-                    </article>
-                {% endfor %}
-            </section>
-        {% else %}
-            <section>
-                <div class="franja">★ SOLUCIONES</div>
+                        </section>
+                    </td>
+                </tr>
+                <tr class="salto">
+                    <td><div class="franja">★ PREGUNTAS</div></td>
+                </tr>
                 {% for item in items %}
-                    <p class="solucion"><strong>{{ item.numero }}. {{ item.correcta }}</strong>{% if item.solucion %} — {{ item.solucion|raw }}{% endif %}</p>
+                    <tr>
+                        <td>
+                            <article class="pregunta">
+                                <div class="pregunta-cuerpo">
+                                    <span class="num">{{ item.numero }}</span>
+                                    <div>
+                                        <div class="enunciado">{{ item.texto|raw }}</div>
+                                        {% if item.figura %}
+                                            <div class="figura">{{ item.figura|raw }}</div>
+                                        {% endif %}
+                                        <div class="opciones">
+                                            {% for letra, texto in item.opciones %}
+                                                <div class="opcion"><span class="circulo">{{ letra }}</span><span>{{ texto|raw }}</span></div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        </td>
+                    </tr>
                 {% endfor %}
-            </section>
-        {% endif %}
-    </main>
+            {% else %}
+                <tr>
+                    <td><div class="franja">★ SOLUCIONES</div></td>
+                </tr>
+                {% for item in items %}
+                    <tr>
+                        <td>
+                            <p class="solucion"><strong>{{ item.numero }}. {{ item.correcta }}</strong>{% if item.solucion %} — {{ item.solucion|raw }}{% endif %}</p>
+                        </td>
+                    </tr>
+                {% endfor %}
+            {% endif %}
+        </tbody>
+    </table>
     <script>
         function descargarPdf() {
             const titulo = document.title;

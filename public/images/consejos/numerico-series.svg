@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <text x="40" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#4a1d96">3</text>
+  <text x="100" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#4a1d96">6</text>
+  <text x="160" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#4a1d96">9</text>
+  <text x="220" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#4a1d96">12</text>
+  <text x="290" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#1e8449">15</text>
+  <text x="70" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#6f42c1">+3</text>
+  <text x="130" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#6f42c1">+3</text>
+  <text x="190" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#6f42c1">+3</text>
+  <text x="258" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e8449">+3</text>
+  <text x="180" y="146" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">el salto es siempre 3</text>
+
+</svg>

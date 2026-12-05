@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <text x="70" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#4a1d96">50 €</text>
+  <text x="180" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#c0392b">−20 %</text>
+  <text x="290" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#1e8449">40 €</text>
+  <text x="180" y="120" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="600" fill="#5c5470">queda el 80 %</text>
+  <text x="180" y="148" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">50 × 0,80 = 40</text>
+
+</svg>

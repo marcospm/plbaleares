@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <ellipse cx="150" cy="96" rx="110" ry="52" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <line x1="150" y1="44" x2="150" y2="148" stroke="#d4c4ee"/>
+  <line x1="40" y1="96" x2="260" y2="96" stroke="#d4c4ee"/>
+  <rect x="70" y="62" width="28" height="20" rx="3" fill="#1a4d7a"/>
+  <circle cx="196" cy="70" r="12" fill="#c0392b"/>
+  <circle cx="86" cy="118" r="10" fill="#f4d03f"/>
+  <rect x="176" y="108" width="30" height="16" rx="3" fill="#1e8449"/>
+  <text x="300" y="90" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">4 cuartos</text>
+
+</svg>

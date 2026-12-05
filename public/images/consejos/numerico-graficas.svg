@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <line x1="40" y1="130" x2="230" y2="130" stroke="#4a1d96" stroke-width="2"/>
+  <line x1="40" y1="30" x2="40" y2="130" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="60" y="90" width="28" height="40" fill="#8a84b8"/>
+  <rect x="110" y="40" width="28" height="90" fill="#6f42c1"/>
+  <rect x="160" y="70" width="28" height="60" fill="#8a84b8"/>
+  <text x="74" y="148" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#3d2f66">2</text>
+  <text x="124" y="148" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#4a1d96">5</text>
+  <text x="174" y="148" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#3d2f66">3</text>
+  <text x="290" y="80" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#4a1d96">lee la</text>
+  <text x="290" y="102" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#4a1d96">altura</text>
+
+</svg>

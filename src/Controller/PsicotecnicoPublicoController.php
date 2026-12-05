@@ -83,6 +83,12 @@ class PsicotecnicoPublicoController extends AbstractController
         ]);
     }
 
+    #[Route('/consejos', name: 'app_psicotecnico_publico_consejos', methods: ['GET'])]
+    public function consejos(): Response
+    {
+        return $this->render('psicotecnico/consejos.html.twig');
+    }
+
     #[Route('/archivo/{id}/realizado', name: 'app_psicotecnico_publico_realizado', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function realizado(
         Request $request,

@@ -88,6 +88,9 @@ class EjercicioPsicotecnicoController extends AbstractController
     #[Route('/{id}/edit', name: 'app_ejercicio_psicotecnico_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     public function edit(Request $request, EjercicioPsicotecnico $ejercicio, EntityManagerInterface $entityManager): Response
     {
+        if (!$request->isMethod('POST')) {
+            $ejercicio->setActivo(true);
+        }
         $form = $this->createForm(EjercicioPsicotecnicoType::class, $ejercicio);
         $form->handleRequest($request);
 

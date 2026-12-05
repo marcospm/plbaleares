@@ -12,7 +12,8 @@ class PartidaPreguntasService
 
     public function __construct(
         private CacheItemPoolInterface $cache,
-        private PreguntaRepository $preguntaRepository
+        private PreguntaRepository $preguntaRepository,
+        private CalculoNota $calculoNota,
     ) {
     }
 
@@ -302,16 +303,8 @@ class PartidaPreguntasService
             }
         }
 
-        // Calcular nota sobre 20 usando la misma fórmula que los exámenes
         $totalPreguntas = $aciertos + $errores + $enBlanco;
-        if ($totalPreguntas > 0) {
-            $puntosPorAcierto = 20 / $totalPreguntas;
-            $puntosPorError = $puntosPorAcierto / 4; // Cada error resta 1/4 del valor de un acierto
-            $nota = ($aciertos * $puntosPorAcierto) - ($errores * $puntosPorError);
-            $nota = max(0, min(20, round($nota, 2)));
-        } else {
-            $nota = 0;
-        }
+        $nota = $this->calculoNota->notaExamen($aciertos, $errores, $totalPreguntas);
 
         // Actualizar participante
         $participante['fechaFin'] = $fechaFin;
@@ -400,16 +393,8 @@ class PartidaPreguntasService
                         }
                     }
 
-                    // Calcular nota sobre 20 usando la misma fórmula que los exámenes
                     $totalPreguntas = $aciertos + $errores + $enBlanco;
-                    if ($totalPreguntas > 0) {
-                        $puntosPorAcierto = 20 / $totalPreguntas;
-                        $puntosPorError = $puntosPorAcierto / 4; // Cada error resta 1/4 del valor de un acierto
-                        $nota = ($aciertos * $puntosPorAcierto) - ($errores * $puntosPorError);
-                        $nota = max(0, min(20, round($nota, 2)));
-                    } else {
-                        $nota = 0;
-                    }
+                    $nota = $this->calculoNota->notaExamen($aciertos, $errores, $totalPreguntas);
 
                     $participante['fechaFin'] = $fechaFin;
                     $participante['tiempoTotal'] = $tiempoTotal;

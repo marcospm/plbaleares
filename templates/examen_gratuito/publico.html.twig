@@ -631,12 +631,13 @@
                     <div class="gratis-card-cuerpo" id="detalle-{{ examen.id }}">
                         <section class="gratis-panel">
                             <h4>Calcula tu nota</h4>
-                            <p class="gratis-regla">{{ examen.tipo.reglaNota }}</p>
+                            {% set fallos = examen.tipo.value == 'psicotecnico' ? fallosPsicotecnico : fallosExamen %}
+                            <p class="gratis-regla">{{ examen.tipo.reglaNota(fallos) }}</p>
                             <form
                                 class="gratis-nota"
                                 method="post"
                                 action="{{ path('app_examen_gratuito_nota', {id: examen.id}) }}"
-                                data-fallos="{{ examen.tipo.fallosPorAcierto }}"
+                                data-fallos="{{ fallos }}"
                                 data-total="{{ examen.tipo.preguntas }}"
                                 data-examen="{{ examen.nombre }}"
                                 data-media="{{ ranking.media is not null ? ranking.media|number_format(2, ',', '.') : '' }}"

@@ -148,14 +148,11 @@ class ExamenRepository extends ServiceEntityRepository
             return 0.0;
         }
         
-        if ($this->calculoNota instanceof CalculoNota) {
-            return $this->calculoNota->notaExamen($aciertos, $errores, $totalPreguntas);
+        if (!$this->calculoNota instanceof CalculoNota) {
+            throw new \LogicException('Falta la configuración de nota para calcular la media.');
         }
 
-        $puntosPorAcierto = 20 / $totalPreguntas;
-        $nota = ($aciertos * $puntosPorAcierto) - ($errores * ($puntosPorAcierto / 4));
-
-        return max(0, min(20, round($nota, 2)));
+        return $this->calculoNota->notaExamen($aciertos, $errores, $totalPreguntas);
     }
 
     /**

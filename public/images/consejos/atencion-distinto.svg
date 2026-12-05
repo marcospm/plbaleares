@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <polygon points="40,90 70,70 70,110" fill="#4a1d96"/>
+  <polygon points="100,90 130,70 130,110" fill="#4a1d96"/>
+  <polygon points="190,90 160,70 160,110" fill="#c0392b"/>
+  <polygon points="220,90 250,70 250,110" fill="#4a1d96"/>
+  <polygon points="280,90 310,70 310,110" fill="#4a1d96"/>
+  <text x="180" y="146" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">cuatro miran a la izquierda, uno a la derecha</text>
+
+</svg>

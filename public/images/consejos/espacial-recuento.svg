@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="70" y="88" width="36" height="36" fill="#c5b6e6" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="106" y="88" width="36" height="36" fill="#c5b6e6" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="70" y="52" width="36" height="36" fill="#8a84b8" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="106" y="52" width="36" height="36" fill="#8a84b8" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="88" y="16" width="36" height="36" fill="#6f42c1" stroke="#4a1d96" stroke-width="2"/>
+  <text x="250" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">abajo: 4</text>
+  <text x="250" y="98" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">arriba: 1</text>
+  <text x="250" y="132" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#1e8449">total: 5</text>
+
+</svg>

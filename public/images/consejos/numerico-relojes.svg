@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <circle cx="110" cy="90" r="58" fill="#fff" stroke="#4a1d96" stroke-width="3"/>
+  <line x1="110" y1="90" x2="110" y2="42" stroke="#4a1d96" stroke-width="3"/>
+  <line x1="110" y1="90" x2="156" y2="90" stroke="#6f42c1" stroke-width="4"/>
+  <path d="M110 58 A32 32 0 0 1 142 90" fill="none" stroke="#1e8449" stroke-width="3"/>
+  <text x="128" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e8449">90°</text>
+  <text x="270" y="80" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">a las 3:00</text>
+  <text x="270" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">cada hora, 30°</text>
+
+</svg>

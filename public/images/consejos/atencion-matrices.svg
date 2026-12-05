@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <g font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#3d2f66">
+    <text x="40" y="40">A B C A</text>
+    <text x="40" y="68">B A B C</text>
+    <text x="40" y="96">C C A B</text>
+    <text x="40" y="124">A B C A</text>
+  </g>
+  <text x="250" y="80" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">la A sale</text>
+  <text x="250" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#1e8449">6 veces</text>
+
+</svg>

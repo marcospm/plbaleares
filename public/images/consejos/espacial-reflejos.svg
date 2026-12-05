@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <polygon points="40,40 90,40 90,110 60,110 60,70 40,70" fill="#6f42c1"/>
+  <line x1="180" y1="30" x2="180" y2="130" stroke="#d4c4ee" stroke-width="3" stroke-dasharray="4 4"/>
+  <polygon points="320,40 270,40 270,110 300,110 300,70 320,70" fill="#1a4d7a"/>
+  <text x="70" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">original</text>
+  <text x="180" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#6f42c1">espejo</text>
+  <text x="295" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#1a4d7a">reflejo</text>
+
+</svg>

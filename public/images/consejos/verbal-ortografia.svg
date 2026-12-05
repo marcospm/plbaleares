@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="20" y="40" width="150" height="44" rx="10" fill="#e7f6ee" stroke="#1e8449" stroke-width="2"/><text x="95.0" y="68.0" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#1e8449">votar</text>
+  <text x="250" y="68" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e8449">con v</text>
+  <rect x="20" y="100" width="150" height="44" rx="10" fill="#fdecea" stroke="#c0392b" stroke-width="2"/><text x="95.0" y="128.0" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#c0392b">botar</text>
+  <text x="268" y="128" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#c0392b">otra palabra</text>
+
+</svg>

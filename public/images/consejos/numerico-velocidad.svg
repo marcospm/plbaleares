@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <line x1="36" y1="90" x2="110" y2="90" stroke="#1a4d7a" stroke-width="4"/>
+  <polygon points="140,90 110,76 110,104" fill="#1a4d7a"/>
+  <text x="88" y="68" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#1a4d7a">40 km/h</text>
+  <polygon points="220,90 250,76 250,104" fill="#c0392b"/>
+  <line x1="250" y1="90" x2="324" y2="90" stroke="#c0392b" stroke-width="4"/>
+  <text x="260" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#c0392b">60 km/h</text>
+  <text x="180" y="130" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">se acercan a 100 km/h</text>
+  <text x="180" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#1e8449">50 km → 0,5 h</text>
+
+</svg>

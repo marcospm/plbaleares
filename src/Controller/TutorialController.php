@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Service\CalculoNota;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -11,9 +12,12 @@ class TutorialController extends AbstractController
 {
     #[Route('/tutorial', name: 'app_tutorial')]
     #[IsGranted('ROLE_USER')]
-    public function index(): Response
+    public function index(CalculoNota $calculoNota): Response
     {
-        return $this->render('tutorial/index.html.twig');
+        return $this->render('tutorial/index.html.twig', [
+            'fallosExamen' => $calculoNota->fallosExamen(),
+            'fallosPsicotecnico' => $calculoNota->fallosPsicotecnico(),
+        ]);
     }
 
     #[Route('/tutorial-profesor', name: 'app_tutorial_profesor')]

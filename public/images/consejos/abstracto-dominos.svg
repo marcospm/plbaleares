@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="16" y="48" width="70" height="80" rx="6" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <line x1="16" y1="88" x2="86" y2="88" stroke="#4a1d96"/>
+  <text x="51" y="76" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#3d2f66">1</text> <text x="51" y="116" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#3d2f66">2</text>
+  <rect x="102" y="48" width="70" height="80" rx="6" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <line x1="102" y1="88" x2="172" y2="88" stroke="#4a1d96"/>
+  <text x="137" y="76" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#3d2f66">2</text> <text x="137" y="116" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#3d2f66">3</text>
+  <rect x="188" y="48" width="70" height="80" rx="6" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <line x1="188" y1="88" x2="258" y2="88" stroke="#4a1d96"/>
+  <text x="223" y="76" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#3d2f66">3</text> <text x="223" y="116" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#3d2f66">4</text>
+  <rect x="274" y="48" width="70" height="80" rx="6" fill="#e7f6ee" stroke="#1e8449" stroke-width="2"/>
+  <line x1="274" y1="88" x2="344" y2="88" stroke="#1e8449"/>
+  <text x="309" y="76" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#1e8449">4</text> <text x="309" y="116" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#1e8449">5</text>
+
+</svg>

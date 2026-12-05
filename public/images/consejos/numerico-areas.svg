@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="40" y="36" width="120" height="90" fill="#fff" stroke="#4a1d96" stroke-width="3"/>
+  <text x="100" y="88" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#4a1d96">4 × 3</text>
+  <text x="270" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#1e8449">área 12</text>
+  <text x="270" y="104" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">perímetro 14</text>
+  <text x="180" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">contorno y superficie son cuentas distintas</text>
+
+</svg>

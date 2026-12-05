@@ -7,8 +7,8 @@ use App\Entity\TipoExamenGratuito;
 /**
  * Nota sobre 20. Temario y ordenanzas tienen 50 preguntas; el psicotécnico, 84.
  * Cada acierto vale 20 partido por esas preguntas.
- * En temario y ordenanzas, cada 4 fallos restan un acierto.
- * En el psicotécnico, cada 3 fallos restan un acierto.
+ * Los fallos que restan un acierto salen de la configuración del admin:
+ * temario y ordenanzas usan la de exámenes de temas, y el psicotécnico la suya.
  * Lo que se deja en blanco no suma ni resta.
  */
 final class CalculadoraNotaGratuita
@@ -39,7 +39,9 @@ final class CalculadoraNotaGratuita
             'aciertos' => $aciertosOk,
             'errores' => $erroresOk,
             'total' => $totalOk,
-            'nota' => $this->calculo->nota($aciertosOk, $erroresOk, $totalOk, $tipo->fallosPorAcierto()),
+            'nota' => $tipo === TipoExamenGratuito::PSICOTECNICO
+                ? $this->calculo->notaPsicotecnico($aciertosOk, $erroresOk, $totalOk)
+                : $this->calculo->notaExamen($aciertosOk, $erroresOk, $totalOk),
         ];
     }
 

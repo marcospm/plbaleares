@@ -202,7 +202,7 @@ a las de simulacros anteriores, y entrégamelo en PDF con la imagen de Bispol.
 
 ARCHIVO DE REFERENCIA
 - Te adjunto el PDF «Simulacro_psicotecnico_Bispol». Copia solo su maqueta: portada, cabecera, pie, colores, tipografías, franjas de título, márgenes, tamaño de página, numeración y la forma tipográfica de enunciado y opciones.
-- No copies sus preguntas. El archivo marca la maqueta, no el tipo de ejercicio: ese sale al azar de la lista de cada aptitud. Si una indicación de estilo de este texto no coincide con el archivo, manda el archivo en la maqueta y este mensaje en los ejercicios.
+- No copies sus preguntas. El archivo marca la maqueta, no el tipo de ejercicio: en cada aptitud entran todos los tipos de su lista. Si una indicación de estilo de este texto no coincide con el archivo, manda el archivo en la maqueta y este mensaje en los ejercicios.
 {$this->alcance($claves)}
 {$this->tiposDeEjercicio($claves)}
 {$this->preguntasIndependientes()}
@@ -254,8 +254,10 @@ PROMPT;
     {
         $lineas = [
             'TIPO DE EJERCICIO',
-            '- En cada aptitud, antes de redactar, elige al azar un solo tipo de su lista. Todas las preguntas de esa aptitud son de ese tipo. No mezcles varios tipos dentro de la misma aptitud.',
-            '- La elección es al azar entre los de la lista. No depende de cuál salga en el PDF de referencia.',
+            '- En cada aptitud tiene que haber al menos una pregunta de cada tipo de su lista.',
+            '- Si hay más preguntas que tipos, las que sobran repiten tipos elegidos al azar. No hace falta repetir todos: elige cuáles se repiten.',
+            '- Si hay menos preguntas que tipos, cada pregunta es de un tipo distinto. No repitas ninguno hasta haber agotado la lista.',
+            '- El reparto no depende de cuál salga en el PDF de referencia.',
         ];
         foreach ($claves as $clave) {
             $area = $this->definicion()[$clave];
@@ -272,7 +274,7 @@ PREGUNTAS INDEPENDIENTES
 - Cada pregunta se resuelve sola. No puede depender de la anterior ni de la siguiente, ni compartir con ellas la figura, la clave, la tabla o los datos.
 - Prohibido «la misma figura», «la misma clave», «el mismo grupo», «como la anterior», «con el modelo anterior» o cualquier remisión a otro número.
 - Si una pregunta necesita un dibujo, una clave, una tabla o unos datos, van dentro de esa pregunta, aunque la de al lado use un material parecido.
-- La lámina de memoria, cuando el examen la lleva, es el único material compartido. Ninguna pregunta se apoya en la respuesta de otra.
+- Cada lámina de memoria la comparten solo las preguntas de ese mismo tipo. Ninguna pregunta se apoya en la respuesta de otra.
 INDEP;
     }
 
@@ -298,7 +300,8 @@ RECORTE;
     {
         return <<<'BLANCOS'
 HUECOS DEL ENUNCIADO
-- Cuando la pregunta deja un blanco para completar (una analogía «A es a ___ lo que B es a ___», una frase incompleta o cualquier hueco), ese hueco se escribe con barras bajas: tres caracteres _ seguidos, así: ___.
+- Cuando la pregunta deja un blanco para completar (una analogía «PALABRA es a ___ lo que OTRA es a ___», una frase incompleta o cualquier hueco), ese hueco se escribe con barras bajas: tres caracteres _ seguidos, así: ___.
+- El enunciado no puede empezar solamente por la letra A, B, C o D. «A 25 km/h, un coche…» se escribe «Un coche circula a 25 km/h…».
 - Prohibido pintar el hueco como un cuadrado, una caja, un recuadro o un símbolo: □, ▢, ☐, ■, ◽, ⬜, ◻ o cualquier glifo parecido. Aunque el PDF de referencia marque el hueco con un cuadrado, no lo copies.
 - Correcto: «ESTROFA es a ___ lo que ESLABÓN es a ___». Incorrecto: «ESTROFA es a □ lo que ESLABÓN es a □».
 - Si una opción también lleva un hueco, ese hueco es igualmente ___, nunca un cuadrado.
@@ -376,9 +379,8 @@ BLANCOS;
 
         return <<<LAMINA
 LÁMINA DE MEMORIA
-- Una página propia, solo con el material que hay que memorizar, sin preguntas
-  ni soluciones. Tiene que dar para {$preguntasMemoria} preguntas distintas.
-- El soporte de la lámina es el tipo de memoria elegido al azar de su lista.
+- Una página por cada tipo de memoria que uses, solo con el material de ese tipo, sin preguntas ni soluciones.
+- Las preguntas de un mismo tipo pueden compartir su lámina. Entre todas tienen que dar para {$preguntasMemoria} preguntas distintas.
 LAMINA;
     }
 
@@ -390,7 +392,7 @@ LAMINA;
         $n = count($claves);
         $aptitudes = $n === 1 ? 'la aptitud' : "las {$n} aptitudes";
         if (in_array('memoria', $claves, true)) {
-            $tiempo = "3 min de memorización sin tomar notas, 8 min de espera, {$minutos} min para las\n   {$total} preguntas (las {$preguntasMemoria} primeras sobre la lámina)";
+            $tiempo = "3 min de memorización sin tomar notas, 8 min de espera, {$minutos} min para las\n   {$total} preguntas (las {$preguntasMemoria} primeras sobre las láminas)";
         } else {
             $tiempo = "{$minutos} min para las {$total} preguntas";
         }
@@ -400,14 +402,14 @@ LAMINA;
         ];
         $numero = 2;
         if (in_array('memoria', $claves, true)) {
-            $pasos[] = "{$numero}. Lámina de memoria.";
+            $pasos[] = "{$numero}. Láminas de memoria, una por cada tipo de memoria que salga en el examen.";
             ++$numero;
         }
         $pasos[] = "{$numero}. Preguntas, agrupadas por aptitud.";
         ++$numero;
         $pasos[] = "{$numero}. Soluciones: número, letra correcta y explicación breve de cada pregunta.\n   La hoja empieza con una línea que dice exactamente SOLUCIONES, sin estrella y sin separar las letras.\n   Debajo, una solución por pregunta y nada más: «1. B — explicación». La letra es A, B, C o D.\n   No pongas el nombre de la aptitud entre las soluciones.";
         ++$numero;
-        $pasos[] = "{$numero}. Consejos, al final de todo y después de las soluciones: un bloque por cada aptitud incluida, con cómo resolver el tipo de ejercicio elegido en esa área. Si ese tipo se puede resolver sin ecuación, explica ese método. La ecuación solo cuando no haya una forma más clara.";
+        $pasos[] = "{$numero}. Consejos, al final de todo y después de las soluciones: un bloque por cada aptitud incluida, con cómo resolver los tipos de ejercicio usados en esa área. Si un tipo se puede resolver sin ecuación, explica ese método. La ecuación solo cuando no haya una forma más clara.";
 
         $lista = implode("\n", $pasos);
 
@@ -428,7 +430,7 @@ PDF;
     {
         $lineas = [
             'CONSEJOS AL FINAL DEL PDF',
-            '- Después de las soluciones, como última parte del documento, escribe un apartado de consejos: uno por cada aptitud de este examen, sobre el tipo de ejercicio elegido en ella.',
+            '- Después de las soluciones, como última parte del documento, escribe un apartado de consejos: uno por cada aptitud de este examen, sobre los tipos de ejercicio usados en ella.',
             '- Cuenta cómo se resuelve. Si ese tipo tiene un método sin ecuación, prefiérelo y explícalo con palabras, con un gesto o con un ejemplo corto. Una ecuación solo si no hay una forma más clara.',
         ];
         foreach ($claves as $clave) {
@@ -451,10 +453,11 @@ ANTES DE ENTREGAR
   pliegues de los cubos, que las piezas sean asimétricas y que en cada
   pregunta haya 4 opciones distintas y una sola correcta.
 - Revisa visualmente el PDF y envíamelo.
-- Confirma que cada aptitud usa un solo tipo, elegido al azar de su lista, y que todas sus preguntas son de ese tipo.
+- Confirma que en cada aptitud sale al menos una pregunta de cada tipo de su lista cuando hay preguntas suficientes, y que las repeticiones, si sobran preguntas, se han elegido al azar.
 - Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.
 - Confirma que cada pregunta cabe en una sola página y que [[IMG]] queda justo antes de la caja y [[FIN]] justo después de las opciones.
 - Confirma que ningún hueco del enunciado ni de las opciones es un cuadrado: todos están escritos con ___.
+- Confirma que ningún enunciado empieza solamente por la letra A, B, C o D.
 - Confirma que, después de las soluciones, hay consejos de cada aptitud incluida y que, si el ejercicio se puede resolver sin ecuación, el consejo explica ese método.
 CIERRE;
         }
@@ -472,7 +475,7 @@ CIERRE;
 
         $comprobacion = $this->unir($partes);
 
-        $memoria = "\n- Confirma que cada aptitud usa un solo tipo, elegido al azar de su lista, y que todas sus preguntas son de ese tipo.";
+        $memoria = "\n- Confirma que en cada aptitud sale al menos una pregunta de cada tipo de su lista cuando hay preguntas suficientes, y que las repeticiones, si sobran preguntas, se han elegido al azar.";
 
         return <<<CIERRE
 ANTES DE ENTREGAR
@@ -481,6 +484,7 @@ ANTES DE ENTREGAR
 - Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.
 - Confirma que cada pregunta cabe en una sola página y que [[IMG]] queda justo antes de la caja y [[FIN]] justo después de las opciones.
 - Confirma que ningún hueco del enunciado ni de las opciones es un cuadrado: todos están escritos con ___.
+- Confirma que ningún enunciado empieza solamente por la letra A, B, C o D.
 - Confirma que, después de las soluciones, hay consejos de cada aptitud incluida y que, si el ejercicio se puede resolver sin ecuación, el consejo explica ese método.{$memoria}
 CIERRE;
     }
@@ -503,7 +507,7 @@ CIERRE;
     private function generalNormal(): string
     {
         return <<<'NIVEL'
-- Dificultad: normal, la de una convocatoria estándar. Dentro de cada aptitud usa solo el tipo elegido al azar. Cada pregunta se resuelve en uno o dos pasos y el enunciado dice con claridad qué hay que hacer.
+- Dificultad: normal, la de una convocatoria estándar. Cada pregunta se resuelve en uno o dos pasos y el enunciado dice con claridad qué hay que hacer.
 NIVEL;
     }
 
@@ -511,7 +515,7 @@ NIVEL;
     {
         return <<<NIVEL
 - Dificultad: {$texto}. Ese nivel manda sobre el de una convocatoria estándar y sobre el nivel alto. Adáptalo en cada aptitud: vocabulario, cifras, pasos y lo que hay que memorizar o contar.
-- El tipo de ejercicio no cambia. Sigue habiendo una sola respuesta correcta y el enunciado dice con claridad qué hay que hacer.
+- El reparto de tipos no cambia. Sigue habiendo una sola respuesta correcta y el enunciado dice con claridad qué hay que hacer.
 NIVEL;
     }
 
@@ -519,8 +523,7 @@ NIVEL;
     {
         return <<<'NIVEL'
 - Dificultad: alto. Tiene que ser muy difícil, en el extremo de una
-  convocatoria exigente. Dentro de cada aptitud usa solo el tipo elegido al
-  azar. Sigue habiendo una sola respuesta correcta y cada pregunta se resuelve
+  convocatoria exigente. Sigue habiendo una sola respuesta correcta y cada pregunta se resuelve
   en menos de un minuto, pero hacen falta varios pasos: quien se quede en el
   primero tiene que caer en un distractor que también está entre las opciones.
 NIVEL;
@@ -534,7 +537,7 @@ NIVEL;
         return [
             'memoria' => [
                 'nombre' => 'Memoria visual',
-                'detalle' => 'preguntas sobre la lámina memorizada. El soporte es el tipo elegido al azar de su lista.',
+                'detalle' => 'preguntas sobre láminas. Cada tipo de la lista aparece al menos una vez, con su propio soporte.',
                 'tipos' => ['escena', 'plano con símbolos', 'panel de señales', 'fichas de personas', 'objetos sobre una mesa', 'secuencia de viñetas', 'expositor con etiquetas'],
                 'normal' => '- Memoria: elementos bien distinguibles. Pregunta por un dato principal de la lámina nueva (qué había, de qué color, cuántos o dónde).',
                 'alto' => '- Memoria: en la lámina nueva, acerca elementos parecidos para que se confundan. Pregunta por un detalle secundario, no por lo que más destaca.',
@@ -542,7 +545,7 @@ NIVEL;
             ],
             'verbal' => [
                 'nombre' => 'Razonamiento verbal',
-                'detalle' => 'un solo tipo, elegido al azar de su lista, en todas las preguntas.',
+                'detalle' => 'todos los tipos de la lista, al menos una pregunta de cada uno.',
                 'tipos' => ['sinónimos', 'antónimos', 'analogías', 'palabra que no encaja', 'definiciones', 'ortografía', 'refranes', 'frase correcta', 'ordenar palabras para formar una frase', 'completar oraciones', 'palabras del mismo campo'],
                 'normal' => '- Verbal: relaciones simples y vocabulario frecuente. Ortografía y refranes sin trampas de redacción.',
                 'alto' => '- Verbal: analogías con un matiz (parte/todo, grado o función) y un distractor que solo cumple la mitad de la relación. En ortografía y frase correcta, el fallo tiene que ser fino.',
@@ -550,7 +553,7 @@ NIVEL;
             ],
             'numerico' => [
                 'nombre' => 'Razonamiento numérico',
-                'detalle' => 'un solo tipo, elegido al azar de su lista, en todas las preguntas.',
+                'detalle' => 'todos los tipos de la lista, al menos una pregunta de cada uno.',
                 'tipos' => ['series', 'reglas de tres', 'porcentajes', 'medias', 'fracciones', 'repartos', 'mezclas', 'edades', 'relojes', 'velocidad, tiempo y distancia', 'descuentos', 'calendarios', 'áreas y perímetros', 'lectura de una tabla o una gráfica'],
                 'normal' => '- Numérico: series de un solo patrón y problemas de un cálculo (una proporción, un porcentaje, una media o una ecuación sencilla).',
                 'alto' => '- Numérico: series con dos patrones alternos, porcentajes encadenados o una media en dos pasos. Las cifras que salen si el cálculo se queda a medias van como opciones.',
@@ -558,23 +561,23 @@ NIVEL;
             ],
             'abstracto' => [
                 'nombre' => 'Razonamiento abstracto',
-                'detalle' => 'un solo tipo, elegido al azar de su lista, dibujado en SVG.',
+                'detalle' => 'todos los tipos de la lista, al menos una pregunta de cada uno, dibujados en SVG.',
                 'tipos' => ['series de figuras', 'matrices', 'figura que no encaja', 'analogías de figuras', 'dominós', 'secuencias de giro, número o relleno'],
-                'normal' => '- Abstracto: una sola regla (forma, número, giro o relleno) dentro del tipo elegido. Sigue dibujándolas en SVG.',
-                'alto' => '- Abstracto: dos reglas a la vez dentro del tipo elegido. Las opciones erróneas cumplen solo una de las dos. Siguen dibujadas en SVG.',
+                'normal' => '- Abstracto: una sola regla (forma, número, giro o relleno) dentro de cada tipo. Sigue dibujándolas en SVG.',
+                'alto' => '- Abstracto: dos reglas a la vez dentro de cada tipo. Las opciones erróneas cumplen solo una de las dos. Siguen dibujadas en SVG.',
                 'consejo' => 'Tapa las opciones y di en voz alta qué cambia de una figura a la siguiente: la forma, cuántas hay, hacia dónde gira o cómo se rellena. Imagina la que toca y solo entonces mira cuál coincide. Si hay dos cambios, comprueba los dos; la opción que solo cumple uno es el señuelo.',
             ],
             'espacial' => [
                 'nombre' => 'Razonamiento espacial',
-                'detalle' => 'un solo tipo, elegido al azar de su lista, dibujado en SVG.',
+                'detalle' => 'todos los tipos de la lista, al menos una pregunta de cada uno, dibujados en SVG.',
                 'tipos' => ['desarrollos de cubos', 'giros', 'reflejos', 'recuento de cubos', 'piezas que encajan', 'vistas de planta, alzado y perfil', 'plegado de papel', 'rotación de un sólido'],
-                'normal' => '- Espacial: una sola transformación dentro del tipo elegido. Siguen en SVG y son asimétricas.',
-                'alto' => '- Espacial: dos transformaciones combinadas dentro del tipo elegido. Incluye la imagen especular de la solución como distractor. Todo en SVG, con piezas asimétricas.',
+                'normal' => '- Espacial: una sola transformación dentro de cada tipo. Siguen en SVG y son asimétricas.',
+                'alto' => '- Espacial: dos transformaciones combinadas dentro de cada tipo. Incluye la imagen especular de la solución como distractor. Todo en SVG, con piezas asimétricas.',
                 'consejo' => 'Haz un solo movimiento cada vez: gira, o dobla una cara y di con cuál queda pegada. Para desechar el reflejo, fíjate en una marca que no sea simétrica y mira si queda a la izquierda o a la derecha. Se sigue la pieza con el dedo sobre el dibujo, sin fórmula.',
             ],
             'atencion' => [
                 'nombre' => 'Atención',
-                'detalle' => 'un solo tipo, elegido al azar de su lista, en todas las preguntas.',
+                'detalle' => 'todos los tipos de la lista, al menos una pregunta de cada uno.',
                 'tipos' => ['contar símbolos', 'buscar diferencias', 'comparar filas de letras o números', 'tachar según una consigna', 'localizar el elemento distinto', 'seguir una clave de sustitución', 'matrices de letras'],
                 'normal' => '- Atención: el objetivo se distingue sin una excepción escondida en la consigna.',
                 'alto' => '- Atención: filas largas y una consigna con una excepción explícita. El error de contar de más o de menos es una de las opciones.',

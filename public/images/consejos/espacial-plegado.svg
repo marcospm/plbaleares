@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="24" y="40" width="70" height="90" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <line x1="59" y1="40" x2="59" y2="130" stroke="#6f42c1" stroke-dasharray="3 3"/>
+  <circle cx="76" cy="85" r="7" fill="#4a1d96"/>
+  <text x="59" y="152" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">doblado</text>
+  <text x="160" y="90" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#6f42c1">→</text>
+  <rect x="200" y="40" width="130" height="90" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <circle cx="236" cy="85" r="7" fill="#4a1d96"/>
+  <circle cx="294" cy="85" r="7" fill="#4a1d96"/>
+  <text x="265" y="152" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#1e8449">al abrir, dos agujeros</text>
+
+</svg>

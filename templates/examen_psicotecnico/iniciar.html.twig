@@ -2,10 +2,18 @@
 
 {% block title %}Test psicotécnico{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    {% include 'examen_psicotecnico/_estilos.html.twig' %}
+{% endblock %}
+
 {% block body %}
-<div class="d-flex justify-content-between mb-4" style="flex-wrap: wrap; gap: 1rem;">
+<div class="psico-test-cabecera">
     <h1>Test psicotécnico</h1>
-    <a href="{{ path('app_examen_psicotecnico_historial') }}" class="btn btn-secondary">Historial</a>
+    <div class="psico-test-cabecera-acciones">
+        <a href="{{ path('app_psicotecnico_publico_consejos') }}" class="btn psico-btn-consejos">Consejos prácticos</a>
+        <a href="{{ path('app_examen_psicotecnico_historial') }}" class="btn btn-secondary">Historial</a>
+    </div>
 </div>
 
 {% if borradores is defined and borradores|length > 0 %}

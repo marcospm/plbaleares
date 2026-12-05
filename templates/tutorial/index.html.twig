@@ -667,7 +667,7 @@
                     <ul class="feature-list">
                         <li>Las preguntas en blanco no suman ni restan puntos</li>
                         <li>Cada acierto suma puntos (20 dividido entre el número total de preguntas)</li>
-                        <li>Cada 4 errores restan el equivalente a 1 acierto</li>
+                        <li>Cada {{ fallosExamen }} errores restan el equivalente a 1 acierto</li>
                         <li>La nota máxima es 20</li>
                     </ul>
                 </div>
@@ -1209,7 +1209,7 @@
             <h4>¿Cómo se calcula la nota?</h4>
             <p>
                 La nota se calcula así: cada acierto suma puntos (20 dividido entre el número total de preguntas). 
-                Cada 4 errores restan el equivalente a 1 acierto. Las preguntas en blanco no suman ni restan.
+                En los exámenes de temas, cada {{ fallosExamen }} errores restan el equivalente a 1 acierto. En los tests psicotécnicos, cada {{ fallosPsicotecnico }}. Las preguntas en blanco no suman ni restan.
             </p>
         </div>
         

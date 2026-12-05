@@ -8,6 +8,10 @@ namespace App\Service;
  */
 final class CorreccionExamenPsicotecnico
 {
+    public function __construct(private CalculoNota $calculo)
+    {
+    }
+
     /**
      * @param list<array{id: int, correcta: string}> $preguntas
      * @param array<int|string, mixed>               $respuestas
@@ -20,7 +24,7 @@ final class CorreccionExamenPsicotecnico
      *     detalle: list<array{id: int, respuesta: ?string, esCorrecta: ?bool}>
      * }
      */
-    public function corregir(array $preguntas, array $respuestas, int $fallosPorAcierto = 3): array
+    public function corregir(array $preguntas, array $respuestas): array
     {
         $aciertos = 0;
         $errores = 0;
@@ -51,7 +55,7 @@ final class CorreccionExamenPsicotecnico
             'aciertos' => $aciertos,
             'errores' => $errores,
             'enBlanco' => $enBlanco,
-            'nota' => $this->nota($aciertos, $errores, count($preguntas), $fallosPorAcierto),
+            'nota' => $this->calculo->notaPsicotecnico($aciertos, $errores, count($preguntas)),
             'detalle' => $detalle,
         ];
     }
@@ -93,16 +97,12 @@ final class CorreccionExamenPsicotecnico
         return $fallados;
     }
 
-    public function nota(int $aciertos, int $errores, int $total, int $fallosPorAcierto = 3): float
+    public function nota(int $aciertos, int $errores, int $total, ?int $fallosPorAcierto = null): float
     {
-        if ($aciertos + $errores <= 0 || $total <= 0) {
-            return 0.0;
+        if ($fallosPorAcierto === null) {
+            return $this->calculo->notaPsicotecnico($aciertos, $errores, $total);
         }
 
-        $fallosPorAcierto = max(1, $fallosPorAcierto);
-        $porAcierto = 20 / $total;
-        $nota = ($aciertos * $porAcierto) - ($errores * ($porAcierto / $fallosPorAcierto));
-
-        return max(0, min(20, round($nota, 2)));
+        return $this->calculo->nota($aciertos, $errores, $total, $fallosPorAcierto);
     }
 }

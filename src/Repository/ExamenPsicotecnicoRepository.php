@@ -14,8 +14,10 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class ExamenPsicotecnicoRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        private CorreccionExamenPsicotecnico $correccion,
+    ) {
         parent::__construct($registry, ExamenPsicotecnico::class);
     }
 
@@ -79,6 +81,6 @@ class ExamenPsicotecnicoRepository extends ServiceEntityRepository
             $correctas[(int) $fila['id']] = (string) $fila['respuestaCorrecta'];
         }
 
-        return (new CorreccionExamenPsicotecnico())->idsFallados($respuestas, $correctas);
+        return $this->correccion->idsFallados($respuestas, $correctas);
     }
 }

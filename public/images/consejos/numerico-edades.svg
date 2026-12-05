@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <text x="90" y="50" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">hoy</text>
+  <text x="250" y="50" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">dentro de 5</text>
+  <text x="90" y="86" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#4a1d96">Ana 10</text>
+  <text x="90" y="118" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#4a1d96">Luis 20</text>
+  <text x="250" y="86" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#3d2f66">Ana 15</text>
+  <text x="250" y="118" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#3d2f66">Luis 25</text>
+  <text x="180" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1e8449">la diferencia sigue siendo 10</text>
+
+</svg>

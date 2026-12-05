@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <polygon points="36,70 80,48 124,70 80,92" fill="#efe8fb" stroke="#4a1d96" stroke-width="2"/>
+  <polygon points="36,70 36,110 80,132 80,92" fill="#c5b6e6" stroke="#4a1d96" stroke-width="2"/>
+  <polygon points="124,70 124,110 80,132 80,92" fill="#8a84b8" stroke="#4a1d96" stroke-width="2"/>
+  <text x="80" y="156" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">pieza</text>
+  <rect x="170" y="48" width="40" height="28" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <text x="190" y="96" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#4a1d96">planta</text>
+  <rect x="230" y="36" width="28" height="52" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <text x="244" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#4a1d96">alzado</text>
+  <rect x="290" y="48" width="40" height="40" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <text x="310" y="108" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#4a1d96">perfil</text>
+
+</svg>

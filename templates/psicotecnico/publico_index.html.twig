@@ -16,6 +16,7 @@
             <p>Apuntes por categoría y test online por tipo de ejercicio.</p>
         </div>
         <div class="psico-cabecera-acciones">
+            <a href="{{ path('app_psicotecnico_publico_consejos') }}" class="btn psico-btn-consejos">Consejos prácticos</a>
             {% if not is_granted('ROLE_ADMIN') %}
             <a href="{{ path('app_examen_psicotecnico_iniciar') }}" class="btn btn-primary">Hacer un test</a>
             {% endif %}

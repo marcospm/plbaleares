@@ -663,8 +663,6 @@ class ExamenSemanalAlumnoController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Calcular la nota sobre 20: (aciertos × (20/total)) - (errores × ((20/total)/4))
-            // Cada 4 errores resta el equivalente a un acierto
             $numeroPreguntas = $examenSemanal->getNumeroPreguntas() ?? 1;
             $nota = $calculoNota->notaExamen((int) $examen->getAciertos(), (int) $examen->getErrores(), $numeroPreguntas);
             $examen->setNota(number_format($nota, 2, '.', ''));

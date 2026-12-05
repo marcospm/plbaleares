@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="40" y="48" width="70" height="54" rx="6" fill="#8a84b8"/>
+  <rect x="48" y="110" width="54" height="26" rx="6" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <text x="75" y="128" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">12 €</text>
+  <rect x="180" y="40" width="70" height="62" rx="6" fill="#1a4d7a"/>
+  <rect x="188" y="110" width="54" height="26" rx="6" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <text x="215" y="128" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">18 €</text>
+  <text x="310" y="90" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">el par</text>
+  <text x="310" y="112" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">entero</text>
+
+</svg>

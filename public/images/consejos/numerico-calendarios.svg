@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 186">
+  <rect width="360" height="186" rx="14" fill="#f7f3fc"/>
+
+  <text x="36" y="48" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">L</text>
+  <text x="84" y="48" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">M</text>
+  <text x="132" y="48" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">X</text>
+  <text x="180" y="48" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">J</text>
+  <text x="228" y="48" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#4a1d96">V</text>
+  <text x="276" y="48" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#3d2f66">S</text>
+  <text x="324" y="48" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#3d2f66">D</text>
+  <circle cx="36" cy="90" r="16" fill="#6f42c1"/>
+  <text x="36" y="96" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#fff">1</text>
+  <text x="180" y="140" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#4a1d96">10 días después: 10 = 7 + 3</text>
+  <text x="180" y="164" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1e8449">avanza 3 días → el jueves</text>
+
+</svg>

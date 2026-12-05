@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <text x="60" y="64" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#4a1d96">4</text>
+  <text x="130" y="64" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#4a1d96">6</text>
+  <text x="200" y="64" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#4a1d96">8</text>
+  <text x="180" y="114" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#3d2f66">(4 + 6 + 8) / 3</text>
+  <text x="180" y="150" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#1e8449">media = 6</text>
+
+</svg>

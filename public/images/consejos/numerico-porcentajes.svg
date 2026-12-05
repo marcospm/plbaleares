@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="30" y="48" width="200" height="36" rx="6" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <rect x="30" y="48" width="40" height="36" rx="6" fill="#6f42c1"/>
+  <text x="50" y="72" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#fff">20</text>
+  <text x="140" y="110" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#4a1d96">100 − 20 = 80</text>
+  <text x="180" y="146" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">el 20 % es 20 de cada 100</text>
+
+</svg>

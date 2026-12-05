@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210">
+  <rect width="360" height="210" rx="14" fill="#f7f3fc"/>
+  <rect x="148" y="12" width="48" height="34" fill="#efe8fb" stroke="#4a1d96" stroke-width="2"/>
+  <text x="172" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#4a1d96">arriba</text>
+  <rect x="96" y="48" width="48" height="34" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <text x="120" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#3d2f66">izq.</text>
+  <rect x="148" y="48" width="48" height="34" fill="#6f42c1" stroke="#4a1d96" stroke-width="2"/>
+  <text x="172" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#fff">frente</text>
+  <rect x="200" y="48" width="48" height="34" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <text x="224" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#3d2f66">der.</text>
+  <rect x="148" y="84" width="48" height="34" fill="#efe8fb" stroke="#4a1d96" stroke-width="2"/>
+  <text x="172" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#4a1d96">abajo</text>
+  <rect x="148" y="120" width="48" height="34" fill="#fff4e5" stroke="#b86e00" stroke-width="2"/>
+  <text x="172" y="142" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#7a4b00">atrás</text>
+  <text x="180" y="180" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">frente y atrás quedan opuestas</text>
+</svg>

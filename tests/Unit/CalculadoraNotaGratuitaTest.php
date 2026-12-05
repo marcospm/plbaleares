@@ -2,6 +2,7 @@
 
 namespace App\Tests\Unit;
 
+use App\Entity\ConfiguracionNota;
 use App\Entity\TipoExamenGratuito;
 use App\Repository\ConfiguracionNotaRepository;
 use App\Service\CalculoNota;
@@ -14,8 +15,18 @@ class CalculadoraNotaGratuitaTest extends TestCase
 
     protected function setUp(): void
     {
-        $calculadora = new CalculadoraNotaGratuita(new CalculoNota($this->createStub(ConfiguracionNotaRepository::class)));
-        $this->calculadora = $calculadora;
+        $this->calculadora = $this->calculadoraCon(4, 3);
+    }
+
+    private function calculadoraCon(int $fallosExamen, int $fallosPsicotecnico): CalculadoraNotaGratuita
+    {
+        $fila = (new ConfiguracionNota())
+            ->setFallosExamen($fallosExamen)
+            ->setFallosPsicotecnico($fallosPsicotecnico);
+        $repositorio = $this->createStub(ConfiguracionNotaRepository::class);
+        $repositorio->method('actual')->willReturn($fila);
+
+        return new CalculadoraNotaGratuita(new CalculoNota($repositorio));
     }
 
     public function testTemarioYOrdenanzasRestanUnAciertoCadaCuatroFallos(): void
@@ -70,5 +81,16 @@ class CalculadoraNotaGratuitaTest extends TestCase
 
         self::assertTrue($resultado['ok']);
         self::assertSame(0.0, $resultado['nota']);
+    }
+
+    public function testUsaLaConfiguracionDelAdminSiCambiaLosFallos(): void
+    {
+        $calculadora = $this->calculadoraCon(5, 4);
+
+        $temario = $calculadora->calcular(TipoExamenGratuito::TEMARIO, '40', '8');
+        $psico = $calculadora->calcular(TipoExamenGratuito::PSICOTECNICO, '40', '8');
+
+        self::assertSame(15.36, $temario['nota']);
+        self::assertSame(9.05, $psico['nota']);
     }
 }

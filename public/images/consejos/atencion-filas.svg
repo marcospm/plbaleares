@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <text x="40" y="60" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#4a1d96">A</text>
+  <text x="90" y="60" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#4a1d96">B</text>
+  <text x="140" y="60" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#4a1d96">C</text>
+  <text x="190" y="60" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#4a1d96">D</text>
+  <text x="240" y="60" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#4a1d96">E</text>
+  <text x="40" y="110" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#3d2f66">A</text>
+  <text x="90" y="110" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#3d2f66">B</text>
+  <text x="140" y="110" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#c0392b">X</text>
+  <text x="190" y="110" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#3d2f66">D</text>
+  <text x="240" y="110" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#3d2f66">E</text>
+  <line x1="128" y1="92" x2="152" y2="92" stroke="#c0392b" stroke-width="2"/>
+  <text x="180" y="152" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">columna a columna: cambia la tercera</text>
+
+</svg>

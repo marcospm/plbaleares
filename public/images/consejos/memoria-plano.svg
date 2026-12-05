@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="36" y="36" width="168" height="108" rx="6" fill="#fff" stroke="#4a1d96" stroke-width="2"/>
+  <polygon points="52,78 64,56 76,78" fill="#4a1d96"/>
+  <text x="64" y="96" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#4a1d96">N</text>
+  <circle cx="110" cy="70" r="8" fill="#c0392b"/>
+  <circle cx="150" cy="62" r="8" fill="#c0392b"/>
+  <rect x="128" y="100" width="16" height="16" fill="#1e8449"/>
+  <rect x="168" y="108" width="16" height="16" fill="#1e8449"/>
+  <text x="270" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#4a1d96">2 círculos</text>
+  <text x="270" y="96" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#4a1d96">2 cuadrados</text>
+  <text x="270" y="124" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#5c5470">Fija el norte</text>
+
+</svg>

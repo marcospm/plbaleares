@@ -25,10 +25,11 @@ class PromptExamenPsicotecnicoTest extends TestCase
         self::assertStringContainsString('Preguntas 3–3', $prompt);
         self::assertStringContainsString('Simulacro_psicotecnico_Bispol', $prompt);
         self::assertStringContainsString('No copies sus preguntas. El archivo marca la maqueta, no el tipo de ejercicio', $prompt);
-        self::assertStringContainsString('elige al azar un solo tipo de su lista', $prompt);
+        self::assertStringContainsString('al menos una pregunta de cada tipo de su lista', $prompt);
+        self::assertStringContainsString('las que sobran repiten tipos elegidos al azar', $prompt);
         self::assertStringContainsString('reglas de tres', $prompt);
         self::assertStringContainsString('desarrollos de cubos', $prompt);
-        self::assertStringContainsString('El soporte de la lámina es el tipo de memoria elegido al azar', $prompt);
+        self::assertStringContainsString('Una página por cada tipo de memoria que uses', $prompt);
         self::assertStringNotContainsString('EJERCICIOS DISTINTOS DE LOS DEL PDF', $prompt);
         self::assertStringNotContainsString('No uses el tipo de lámina del PDF de ejemplo', $prompt);
         self::assertStringContainsString('Cada pregunta se resuelve sola.', $prompt);
@@ -42,6 +43,8 @@ class PromptExamenPsicotecnicoTest extends TestCase
         self::assertStringContainsString('HUECOS DEL ENUNCIADO', $prompt);
         self::assertStringContainsString('ESTROFA es a ___ lo que ESLABÓN es a ___', $prompt);
         self::assertStringContainsString('Prohibido pintar el hueco como un cuadrado', $prompt);
+        self::assertStringContainsString('El enunciado no puede empezar solamente por la letra A, B, C o D', $prompt);
+        self::assertStringContainsString('ningún enunciado empieza solamente por la letra A, B, C o D', $prompt);
         self::assertStringContainsString('ningún hueco del enunciado ni de las opciones es un cuadrado', $prompt);
         self::assertStringContainsString('CONSEJOS AL FINAL DEL PDF', $prompt);
         self::assertStringContainsString('Si ese tipo tiene un método sin ecuación, prefiérelo', $prompt);
@@ -132,7 +135,7 @@ class PromptExamenPsicotecnicoTest extends TestCase
         self::assertStringContainsString('28 preguntas', $prompt);
         self::assertStringContainsString('máximo 84', $prompt);
         self::assertStringContainsString('20 min para las', $prompt);
-        self::assertStringContainsString('2. Lámina de memoria.', $prompt);
+        self::assertStringContainsString('2. Láminas de memoria, una por cada tipo de memoria que salga en el examen.', $prompt);
         self::assertStringNotContainsString('Razonamiento verbal', $prompt);
         self::assertStringNotContainsString('- Numérico:', $prompt);
     }
@@ -212,8 +215,8 @@ class PromptExamenPsicotecnicoTest extends TestCase
             30,
         );
 
-        self::assertStringContainsString('Tiene que dar para 15 preguntas distintas.', $prompt);
-        self::assertStringContainsString('las 15 primeras sobre la lámina', $prompt);
+        self::assertStringContainsString('tienen que dar para 15 preguntas distintas.', $prompt);
+        self::assertStringContainsString('las 15 primeras sobre las láminas', $prompt);
         self::assertStringContainsString('Memoria visual (1–15)', $prompt);
         self::assertStringContainsString('Atención (16–30)', $prompt);
     }

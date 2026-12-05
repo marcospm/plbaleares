@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <polygon points="30,40 150,40 150,130 110,130 110,90 70,90 70,130 30,130" fill="#fff" stroke="#4a1d96" stroke-width="3"/>
+  <rect x="230" y="70" width="40" height="40" fill="#6f42c1" stroke="#4a1d96" stroke-width="2"/>
+  <text x="180" y="160" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#4a1d96">el pico entra en el hueco</text>
+
+</svg>

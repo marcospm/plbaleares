@@ -2,6 +2,9 @@
 
 namespace App\Tests\Unit;
 
+use App\Entity\ConfiguracionNota;
+use App\Repository\ConfiguracionNotaRepository;
+use App\Service\CalculoNota;
 use App\Service\CorreccionExamenPsicotecnico;
 use App\Service\SeleccionEjerciciosPsicotecnico;
 use App\Service\TiposEjercicioPsicotecnico;
@@ -11,7 +14,7 @@ class ExamenPsicotecnicoTest extends TestCase
 {
     public function testLaNotaRestaUnAciertoCadaTresFallos(): void
     {
-        $correccion = new CorreccionExamenPsicotecnico();
+        $correccion = $this->correccionCon(3);
 
         $resultado = $correccion->corregir([
             ['id' => 1, 'correcta' => 'A'],
@@ -30,6 +33,17 @@ class ExamenPsicotecnicoTest extends TestCase
         self::assertSame(1, $resultado['enBlanco']);
         self::assertSame(8.33, $resultado['nota']);
         self::assertSame(8.75, $correccion->nota(2, 1, 4, 4));
+        self::assertSame(8.75, $this->correccionCon(4)->corregir([
+            ['id' => 1, 'correcta' => 'A'],
+            ['id' => 2, 'correcta' => 'B'],
+            ['id' => 3, 'correcta' => 'C'],
+            ['id' => 4, 'correcta' => 'D'],
+        ], [
+            '1' => 'A',
+            2 => 'B',
+            3 => 'A',
+            4 => '   ',
+        ])['nota']);
         self::assertTrue($resultado['detalle'][0]['esCorrecta']);
         self::assertFalse($resultado['detalle'][2]['esCorrecta']);
         self::assertNull($resultado['detalle'][3]['esCorrecta']);
@@ -37,7 +51,7 @@ class ExamenPsicotecnicoTest extends TestCase
 
     public function testTodoEnBlancoOTodoFalladoNoPasaDeCeroNiDeVeinte(): void
     {
-        $correccion = new CorreccionExamenPsicotecnico();
+        $correccion = $this->correccionCon(3);
 
         self::assertSame(0.0, $correccion->nota(0, 0, 10));
         self::assertSame(0.0, $correccion->nota(0, 4, 4));
@@ -81,7 +95,7 @@ class ExamenPsicotecnicoTest extends TestCase
 
     public function testUnAciertoPosteriorQuitaElEjercicioDeLasFalladas(): void
     {
-        $correccion = new CorreccionExamenPsicotecnico();
+        $correccion = $this->correccionCon(3);
 
         $fallados = $correccion->idsFallados([
             [4 => 'A', 5 => 'B'],
@@ -92,6 +106,15 @@ class ExamenPsicotecnicoTest extends TestCase
         ]);
 
         self::assertSame([5], $fallados);
+    }
+
+    private function correccionCon(int $fallosPsicotecnico): CorreccionExamenPsicotecnico
+    {
+        $fila = (new ConfiguracionNota())->setFallosPsicotecnico($fallosPsicotecnico);
+        $repositorio = $this->createStub(ConfiguracionNotaRepository::class);
+        $repositorio->method('actual')->willReturn($fila);
+
+        return new CorreccionExamenPsicotecnico(new CalculoNota($repositorio));
     }
 
     public function testLosTiposMantienenElOrdenDelSimulacro(): void

@@ -51,6 +51,7 @@ class BreadcrumbExtension extends AbstractExtension
             'app_articulo_publico_show' => ['label' => 'Detalle de Artículo', 'parent' => 'app_articulo_publico_index'],
             'app_recurso_publico_index' => ['label' => 'Temario y Recursos', 'parent' => 'app_dashboard'],
             'app_psicotecnico_publico_index' => ['label' => 'Psicotécnicos', 'parent' => 'app_dashboard'],
+            'app_psicotecnico_publico_consejos' => ['label' => 'Consejos prácticos', 'parent' => 'app_psicotecnico_publico_index'],
             'app_examen_psicotecnico_iniciar' => ['label' => 'Test psicotécnico', 'parent' => 'app_dashboard'],
             'app_examen_psicotecnico_pregunta' => ['label' => 'Pregunta', 'parent' => 'app_examen_psicotecnico_iniciar'],
             'app_examen_psicotecnico_historial' => ['label' => 'Historial psicotécnico', 'parent' => 'app_dashboard'],

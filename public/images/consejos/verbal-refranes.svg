@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <rect x="20" y="40" width="320" height="100" rx="10" fill="#fff" stroke="#6f42c1" stroke-width="2"/>
+  <text x="180" y="78" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#4a1d96">A quien madruga,</text>
+  <text x="180" y="112" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#1e8449">Dios le ayuda</text>
+
+</svg>

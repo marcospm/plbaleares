@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" rx="14" fill="#f7f3fc"/>
+
+  <circle cx="40" cy="80" r="18" fill="none" stroke="#4a1d96" stroke-width="3"/>
+  <rect x="78" y="62" width="36" height="36" fill="none" stroke="#4a1d96" stroke-width="3"/>
+  <polygon points="156,62 176,98 136,98" fill="none" stroke="#4a1d96" stroke-width="3"/>
+  <circle cx="214" cy="80" r="18" fill="none" stroke="#4a1d96" stroke-width="3"/>
+  <rect x="248" y="62" width="36" height="36" fill="none" stroke="#6f42c1" stroke-width="3"/>
+  <polygon points="330,62 350,98 310,98" fill="#e7f6ee" stroke="#1e8449" stroke-width="3"/>
+  <text x="180" y="140" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#5c5470">círculo, cuadrado, triángulo, y se repite</text>
+
+</svg>
