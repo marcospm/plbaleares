@@ -24,8 +24,13 @@ class PromptExamenPsicotecnicoTest extends TestCase
         self::assertStringContainsString('1. B — explicación', $prompt);
         self::assertStringContainsString('Preguntas 3–3', $prompt);
         self::assertStringContainsString('Simulacro_psicotecnico_Bispol', $prompt);
-        self::assertStringContainsString('No copies sus preguntas ni el tipo de ejercicio', $prompt);
-        self::assertStringContainsString('No uses el tipo de lámina del PDF de ejemplo', $prompt);
+        self::assertStringContainsString('No copies sus preguntas. El archivo marca la maqueta, no el tipo de ejercicio', $prompt);
+        self::assertStringContainsString('elige al azar un solo tipo de su lista', $prompt);
+        self::assertStringContainsString('reglas de tres', $prompt);
+        self::assertStringContainsString('desarrollos de cubos', $prompt);
+        self::assertStringContainsString('El soporte de la lámina es el tipo de memoria elegido al azar', $prompt);
+        self::assertStringNotContainsString('EJERCICIOS DISTINTOS DE LOS DEL PDF', $prompt);
+        self::assertStringNotContainsString('No uses el tipo de lámina del PDF de ejemplo', $prompt);
         self::assertStringContainsString('Cada pregunta se resuelve sola.', $prompt);
         self::assertStringContainsString('«la misma figura»', $prompt);
         self::assertStringContainsString('cada pregunta es independiente', $prompt);

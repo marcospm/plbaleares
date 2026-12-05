@@ -202,9 +202,9 @@ a las de simulacros anteriores, y entrégamelo en PDF con la imagen de Bispol.
 
 ARCHIVO DE REFERENCIA
 - Te adjunto el PDF «Simulacro_psicotecnico_Bispol». Copia solo su maqueta: portada, cabecera, pie, colores, tipografías, franjas de título, márgenes, tamaño de página, numeración y la forma tipográfica de enunciado y opciones.
-- No copies sus preguntas ni el tipo de ejercicio de ninguna aptitud. El archivo no es un modelo de tareas. Si una indicación de estilo de este texto no coincide con el archivo, manda el archivo en la maqueta y este mensaje en los ejercicios.
+- No copies sus preguntas. El archivo marca la maqueta, no el tipo de ejercicio: ese sale al azar de la lista de cada aptitud. Si una indicación de estilo de este texto no coincide con el archivo, manda el archivo en la maqueta y este mensaje en los ejercicios.
 {$this->alcance($claves)}
-{$this->ejerciciosDistintos($claves)}
+{$this->tiposDeEjercicio($claves)}
 {$this->preguntasIndependientes()}
 {$this->maquetaParaRecortar()}
 {$this->huecosConBarraBaja()}
@@ -250,15 +250,16 @@ PROMPT;
     /**
      * @param list<string> $claves
      */
-    private function ejerciciosDistintos(array $claves): string
+    private function tiposDeEjercicio(array $claves): string
     {
         $lineas = [
-            'EJERCICIOS DISTINTOS DE LOS DEL PDF',
-            '- Antes de redactar, mira qué tipo de tarea usa el PDF en cada aptitud incluida y elige otro. No vale cambiar colores, números, palabras o figuras dentro del mismo planteamiento.',
-            '- Cada examen tiene que salir distinto del archivo y distinto de un simulacro anterior. No reutilices el mismo tipo de ejercicio.',
+            'TIPO DE EJERCICIO',
+            '- En cada aptitud, antes de redactar, elige al azar un solo tipo de su lista. Todas las preguntas de esa aptitud son de ese tipo. No mezcles varios tipos dentro de la misma aptitud.',
+            '- La elección es al azar entre los de la lista. No depende de cuál salga en el PDF de referencia.',
         ];
         foreach ($claves as $clave) {
-            $lineas[] = $this->definicion()[$clave]['variacion'];
+            $area = $this->definicion()[$clave];
+            $lineas[] = '- '.$area['nombre'].': '.$this->unir($area['tipos']).'.';
         }
 
         return implode("\n", $lineas)."\n";
@@ -377,11 +378,7 @@ BLANCOS;
 LÁMINA DE MEMORIA
 - Una página propia, solo con el material que hay que memorizar, sin preguntas
   ni soluciones. Tiene que dar para {$preguntasMemoria} preguntas distintas.
-- No uses el tipo de lámina del PDF de ejemplo. Si ese archivo muestra una
-  cuadrícula de figuras con letras o números y una franja de vehículos o
-  matrículas, no hagas esa lámina ni una variante. Inventa otro soporte: una
-  escena, un plano, un panel, una habitación, una secuencia de señales u otro
-  que no aparezca en el archivo.
+- El soporte de la lámina es el tipo de memoria elegido al azar de su lista.
 LAMINA;
     }
 
@@ -410,7 +407,7 @@ LAMINA;
         ++$numero;
         $pasos[] = "{$numero}. Soluciones: número, letra correcta y explicación breve de cada pregunta.\n   La hoja empieza con una línea que dice exactamente SOLUCIONES, sin estrella y sin separar las letras.\n   Debajo, una solución por pregunta y nada más: «1. B — explicación». La letra es A, B, C o D.\n   No pongas el nombre de la aptitud entre las soluciones.";
         ++$numero;
-        $pasos[] = "{$numero}. Consejos, al final de todo y después de las soluciones: un bloque por cada aptitud incluida, con cómo resolver cada tipo de ejercicio de esa área. Si ese tipo se puede resolver sin ecuación, explica ese método. La ecuación solo cuando no haya una forma más clara.";
+        $pasos[] = "{$numero}. Consejos, al final de todo y después de las soluciones: un bloque por cada aptitud incluida, con cómo resolver el tipo de ejercicio elegido en esa área. Si ese tipo se puede resolver sin ecuación, explica ese método. La ecuación solo cuando no haya una forma más clara.";
 
         $lista = implode("\n", $pasos);
 
@@ -431,7 +428,7 @@ PDF;
     {
         $lineas = [
             'CONSEJOS AL FINAL DEL PDF',
-            '- Después de las soluciones, como última parte del documento, escribe un apartado de consejos: uno por cada aptitud de este examen y por cada tipo de ejercicio que hayas usado en ella.',
+            '- Después de las soluciones, como última parte del documento, escribe un apartado de consejos: uno por cada aptitud de este examen, sobre el tipo de ejercicio elegido en ella.',
             '- Cuenta cómo se resuelve. Si ese tipo tiene un método sin ecuación, prefiérelo y explícalo con palabras, con un gesto o con un ejemplo corto. Una ecuación solo si no hay una forma más clara.',
         ];
         foreach ($claves as $clave) {
@@ -454,7 +451,7 @@ ANTES DE ENTREGAR
   pliegues de los cubos, que las piezas sean asimétricas y que en cada
   pregunta haya 4 opciones distintas y una sola correcta.
 - Revisa visualmente el PDF y envíamelo.
-- Confirma que ningún tipo de ejercicio, y en especial la lámina de memoria, repite el del PDF adjunto.
+- Confirma que cada aptitud usa un solo tipo, elegido al azar de su lista, y que todas sus preguntas son de ese tipo.
 - Confirma que cada pregunta es independiente: ninguna remite a la anterior ni reutiliza su figura, su clave o sus datos.
 - Confirma que cada pregunta cabe en una sola página y que [[IMG]] queda justo antes de la caja y [[FIN]] justo después de las opciones.
 - Confirma que ningún hueco del enunciado ni de las opciones es un cuadrado: todos están escritos con ___.
@@ -475,9 +472,7 @@ CIERRE;
 
         $comprobacion = $this->unir($partes);
 
-        $memoria = in_array('memoria', $claves, true)
-            ? "\n- Confirma que la lámina de memoria no repite el tipo de ejercicio del PDF adjunto."
-            : "\n- Confirma que ningún tipo de ejercicio repite el del PDF adjunto.";
+        $memoria = "\n- Confirma que cada aptitud usa un solo tipo, elegido al azar de su lista, y que todas sus preguntas son de ese tipo.";
 
         return <<<CIERRE
 ANTES DE ENTREGAR
@@ -508,9 +503,7 @@ CIERRE;
     private function generalNormal(): string
     {
         return <<<'NIVEL'
-- Dificultad: normal, la de una convocatoria estándar. Varía los tipos dentro
-  de cada bloque. Cada pregunta se resuelve en uno o dos pasos y el enunciado
-  dice con claridad qué hay que hacer.
+- Dificultad: normal, la de una convocatoria estándar. Dentro de cada aptitud usa solo el tipo elegido al azar. Cada pregunta se resuelve en uno o dos pasos y el enunciado dice con claridad qué hay que hacer.
 NIVEL;
     }
 
@@ -526,65 +519,65 @@ NIVEL;
     {
         return <<<'NIVEL'
 - Dificultad: alto. Tiene que ser muy difícil, en el extremo de una
-  convocatoria exigente. Varía los tipos dentro de cada bloque. Sigue habiendo
-  una sola respuesta correcta y cada pregunta se resuelve en menos de un
-  minuto, pero hacen falta varios pasos: quien se quede en el primero tiene
-  que caer en un distractor que también está entre las opciones.
+  convocatoria exigente. Dentro de cada aptitud usa solo el tipo elegido al
+  azar. Sigue habiendo una sola respuesta correcta y cada pregunta se resuelve
+  en menos de un minuto, pero hacen falta varios pasos: quien se quede en el
+  primero tiene que caer en un distractor que también está entre las opciones.
 NIVEL;
     }
 
     /**
-     * @return array<string, array{nombre: string, detalle: string, variacion: string, normal: string, alto: string, consejo: string}>
+     * @return array<string, array{nombre: string, detalle: string, tipos: list<string>, normal: string, alto: string, consejo: string}>
      */
     private function definicion(): array
     {
         return [
             'memoria' => [
                 'nombre' => 'Memoria visual',
-                'detalle' => 'preguntas sobre una lámina que se memoriza antes, con un soporte distinto del PDF de ejemplo.',
-                'variacion' => '- Memoria visual: cambia el tipo de lámina, no solo los dibujos. Prohibido repetir la cuadrícula con letras, números y vehículos o matrículas si eso es lo que trae el ejemplo.',
+                'detalle' => 'preguntas sobre la lámina memorizada. El soporte es el tipo elegido al azar de su lista.',
+                'tipos' => ['escena', 'plano con símbolos', 'panel de señales', 'fichas de personas', 'objetos sobre una mesa', 'secuencia de viñetas', 'expositor con etiquetas'],
                 'normal' => '- Memoria: elementos bien distinguibles. Pregunta por un dato principal de la lámina nueva (qué había, de qué color, cuántos o dónde).',
                 'alto' => '- Memoria: en la lámina nueva, acerca elementos parecidos para que se confundan. Pregunta por un detalle secundario, no por lo que más destaca.',
                 'consejo' => 'Antes de que quiten la lámina, recórrela por zonas y di en voz baja qué hay en cada una y un detalle que la distinga. No intentes grabarlo todo: quédate con el sitio, el color y la cantidad. Al responder, descarta primero lo que sabes que no estaba.',
             ],
             'verbal' => [
                 'nombre' => 'Razonamiento verbal',
-                'detalle' => 'sinónimos, antónimos, analogías, palabra que no encaja, significado de palabras, ortografía, refranes o frase correcta, eligiendo tipos que no sean los del PDF.',
-                'variacion' => '- Razonamiento verbal: no repitas el mismo subtipo de ítem que el PDF (si allí predominan sinónimos, no hagas otra tanda de sinónimos). Reparte otros subtipos de la lista.',
+                'detalle' => 'un solo tipo, elegido al azar de su lista, en todas las preguntas.',
+                'tipos' => ['sinónimos', 'antónimos', 'analogías', 'palabra que no encaja', 'definiciones', 'ortografía', 'refranes', 'frase correcta', 'ordenar palabras para formar una frase', 'completar oraciones', 'palabras del mismo campo'],
                 'normal' => '- Verbal: relaciones simples y vocabulario frecuente. Ortografía y refranes sin trampas de redacción.',
                 'alto' => '- Verbal: analogías con un matiz (parte/todo, grado o función) y un distractor que solo cumple la mitad de la relación. En ortografía y frase correcta, el fallo tiene que ser fino.',
                 'consejo' => 'Pon la relación en una frase corta («es una parte de», «sirve para», «es lo contrario de») y comprueba que esa misma frase vale en el segundo par antes de mirar las opciones. En la palabra que no encaja, busca qué comparten las otras tres. El sinónimo es la palabra que podría ocupar su sitio en una frase.',
             ],
             'numerico' => [
                 'nombre' => 'Razonamiento numérico',
-                'detalle' => 'series y problemas cortos con un planteamiento distinto del PDF de ejemplo.',
-                'variacion' => '- Razonamiento numérico: no repitas el mismo tipo de serie o de problema que el PDF. Si el ejemplo es una serie de una operación, usa otra estructura.',
+                'detalle' => 'un solo tipo, elegido al azar de su lista, en todas las preguntas.',
+                'tipos' => ['series', 'reglas de tres', 'porcentajes', 'medias', 'fracciones', 'repartos', 'mezclas', 'edades', 'relojes', 'velocidad, tiempo y distancia', 'descuentos', 'calendarios', 'áreas y perímetros', 'lectura de una tabla o una gráfica'],
                 'normal' => '- Numérico: series de un solo patrón y problemas de un cálculo (una proporción, un porcentaje, una media o una ecuación sencilla).',
                 'alto' => '- Numérico: series con dos patrones alternos, porcentajes encadenados o una media en dos pasos. Las cifras que salen si el cálculo se queda a medias van como opciones.',
                 'consejo' => 'En una serie, di el salto de un número al siguiente (cuánto sube, baja o si se turnan dos saltos) en vez de plantear una ecuación. En un porcentaje, piensa «de cada 100» o en mitades, cuartos y décimas, y ajusta. En una media, iguala los números hacia el centro. Usa una ecuación solo si no ves el salto.',
             ],
             'abstracto' => [
                 'nombre' => 'Razonamiento abstracto',
-                'detalle' => 'series de figuras, matrices o figura diferente, dibujadas en SVG y con un esquema que no copie el del PDF.',
-                'variacion' => '- Razonamiento abstracto: cambia el tipo de matriz o de serie respecto al PDF. No repitas el mismo casillero ni la misma regla disfrazada con otras formas. Dibuja en SVG.',
-                'normal' => '- Abstracto: una sola regla (forma, número, giro o relleno), en un esquema distinto del ejemplo. Sigue dibujándolas en SVG.',
-                'alto' => '- Abstracto: dos reglas a la vez, en un esquema distinto del ejemplo. Las opciones erróneas cumplen solo una de las dos. Siguen dibujadas en SVG.',
+                'detalle' => 'un solo tipo, elegido al azar de su lista, dibujado en SVG.',
+                'tipos' => ['series de figuras', 'matrices', 'figura que no encaja', 'analogías de figuras', 'dominós', 'secuencias de giro, número o relleno'],
+                'normal' => '- Abstracto: una sola regla (forma, número, giro o relleno) dentro del tipo elegido. Sigue dibujándolas en SVG.',
+                'alto' => '- Abstracto: dos reglas a la vez dentro del tipo elegido. Las opciones erróneas cumplen solo una de las dos. Siguen dibujadas en SVG.',
                 'consejo' => 'Tapa las opciones y di en voz alta qué cambia de una figura a la siguiente: la forma, cuántas hay, hacia dónde gira o cómo se rellena. Imagina la que toca y solo entonces mira cuál coincide. Si hay dos cambios, comprueba los dos; la opción que solo cumple uno es el señuelo.',
             ],
             'espacial' => [
                 'nombre' => 'Razonamiento espacial',
-                'detalle' => 'giros, reflejos, desarrollos o recuentos dibujados en SVG, con un tipo de pieza que no sea el del PDF.',
-                'variacion' => '- Razonamiento espacial: no repitas el mismo tipo de pieza del PDF (si el ejemplo despliega cubos, usa otro ejercicio espacial, y al revés). Dibuja en SVG.',
-                'normal' => '- Espacial: una sola transformación (giro, reflejo o desarrollo) sobre piezas distintas de las del ejemplo. Siguen en SVG y son asimétricas.',
-                'alto' => '- Espacial: dos transformaciones combinadas, sobre un tipo de pieza que no sea el del PDF. Incluye la imagen especular de la solución como distractor. Todo en SVG, con piezas asimétricas.',
+                'detalle' => 'un solo tipo, elegido al azar de su lista, dibujado en SVG.',
+                'tipos' => ['desarrollos de cubos', 'giros', 'reflejos', 'recuento de cubos', 'piezas que encajan', 'vistas de planta, alzado y perfil', 'plegado de papel', 'rotación de un sólido'],
+                'normal' => '- Espacial: una sola transformación dentro del tipo elegido. Siguen en SVG y son asimétricas.',
+                'alto' => '- Espacial: dos transformaciones combinadas dentro del tipo elegido. Incluye la imagen especular de la solución como distractor. Todo en SVG, con piezas asimétricas.',
                 'consejo' => 'Haz un solo movimiento cada vez: gira, o dobla una cara y di con cuál queda pegada. Para desechar el reflejo, fíjate en una marca que no sea simétrica y mira si queda a la izquierda o a la derecha. Se sigue la pieza con el dedo sobre el dibujo, sin fórmula.',
             ],
             'atencion' => [
                 'nombre' => 'Atención',
-                'detalle' => 'contar, comparar o codificar, con consignas y materiales distintos de los del PDF.',
-                'variacion' => '- Atención: no repitas el mismo material del PDF (si allí hay matrículas, códigos o filas de letras, usa otro soporte y otra consigna).',
+                'detalle' => 'un solo tipo, elegido al azar de su lista, en todas las preguntas.',
+                'tipos' => ['contar símbolos', 'buscar diferencias', 'comparar filas de letras o números', 'tachar según una consigna', 'localizar el elemento distinto', 'seguir una clave de sustitución', 'matrices de letras'],
                 'normal' => '- Atención: el objetivo se distingue sin una excepción escondida en la consigna.',
-                'alto' => '- Atención: filas largas y una consigna con una excepción explícita, sobre un material distinto del PDF. El error de contar de más o de menos es una de las opciones.',
+                'alto' => '- Atención: filas largas y una consigna con una excepción explícita. El error de contar de más o de menos es una de las opciones.',
                 'consejo' => 'Lee la consigna una vez y subraya la excepción, si la hay. Cuenta de cinco en cinco o por parejas, no de uno en uno toda la fila. Compara columna a columna. Si dudas, vuelve a contar solo el tramo donde te has parado.',
             ],
         ];
