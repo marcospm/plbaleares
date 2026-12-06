@@ -55,14 +55,27 @@ class PsicotecnicoPromptController extends AbstractController
             }
         }
 
+        $instruccionTexto = trim($request->query->getString('instruccion'));
+        $instruccion = null;
+        $instruccionInvalida = false;
+        if ($instruccionTexto !== '') {
+            try {
+                $instruccion = $prompts->interpretarInstruccion($instruccionTexto);
+                $instruccionTexto = $instruccion ?? '';
+            } catch (\InvalidArgumentException $e) {
+                $instruccionInvalida = true;
+                $this->addFlash('error', $e->getMessage());
+            }
+        }
+
         $prompt = null;
         $plan = null;
         if ($seleccion === []) {
             $this->addFlash('error', 'Selecciona al menos un área.');
-        } elseif (!$preguntasInvalidas && !$nivelPendiente) {
+        } elseif (!$preguntasInvalidas && !$nivelPendiente && !$instruccionInvalida) {
             try {
                 $plan = $prompts->planificar($seleccion, $preguntas);
-                $prompt = $prompts->generar($nivel, $seleccion, $preguntas, $nivelLibre);
+                $prompt = $prompts->generar($nivel, $seleccion, $preguntas, $nivelLibre, $instruccion);
             } catch (\InvalidArgumentException $e) {
                 $this->addFlash('error', $e->getMessage());
             }
@@ -78,6 +91,9 @@ class PsicotecnicoPromptController extends AbstractController
             'seleccion' => $seleccion,
             'prompt' => $prompt,
             'preguntasTexto' => $preguntasTexto,
+            'instruccionTexto' => $instruccionTexto,
+            'instruccionInvalida' => $instruccionInvalida,
+            'maximoInstruccion' => PromptExamenPsicotecnico::MAXIMO_INSTRUCCION,
             'maximoPreguntas' => PromptExamenPsicotecnico::MAXIMO_PREGUNTAS,
             'personalizado' => $plan['personalizado'] ?? false,
             'reparto' => $plan['porArea'] ?? [],

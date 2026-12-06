@@ -280,7 +280,7 @@
             <div class="mb-3">
                 <label class="form-label" for="instruccion-extra">Instrucción extra para el prompt</label>
                 <textarea id="instruccion-extra" class="form-control" rows="2" placeholder="Por ejemplo: añademe 3 preguntas donde me pidas penas de prisión"></textarea>
-                <small class="text-muted">Opcional. Al copiar el prompt se incluye esta instrucción. Si la dejas vacía, el prompt sale como siempre.</small>
+                <small class="text-muted">Opcional. Si la dejas vacía, el prompt sale como siempre. Si choca con el prompt, manda lo que escribas aquí.</small>
             </div>
 
             <div class="mb-3">
@@ -557,9 +557,21 @@ document.addEventListener('DOMContentLoaded', function() {
             return [];
         }
         return [
-            'Instrucción adicional (cúmplela sí o sí, además del resto):',
+            'INSTRUCCIÓN EXTRA',
             texto,
-            'Si esa instrucción pide un número de preguntas sobre un asunto, haz exactamente esas dentro del total de ' + cantidadPreguntas + ', con el mismo formato. El resto completa el bloque. No inventes datos que no estén en el CONTENIDO.',
+            'Si esta instrucción entra en conflicto con cualquier otra regla de este prompt, manda lo escrito en esta instrucción y adapta el resto para cumplirla.',
+            ''
+        ];
+    }
+
+    function cierreInstruccionExtra() {
+        const campo = document.getElementById('instruccion-extra');
+        const texto = campo ? campo.value.trim() : '';
+        if (!texto) {
+            return [];
+        }
+        return [
+            'Si la instrucción extra entra en conflicto con alguna regla anterior, manda la instrucción extra.',
             ''
         ];
     }
@@ -599,6 +611,7 @@ document.addEventListener('DOMContentLoaded', function() {
             'La B de CORRECTA en el ejemplo es solo el formato. En las preguntas reales cambia la letra.',
             'Si no hay artículo, el bloque usa ARTICULO: 0 y el enunciado no dice «artículo».',
             '',
+            ...cierreInstruccionExtra(),
             'CONTENIDO:'
         ].join('\n');
     }
@@ -672,6 +685,7 @@ document.addEventListener('DOMContentLoaded', function() {
             'La B de CORRECTA en el ejemplo es solo el formato. En las preguntas reales cambia la letra. El TEMA de cada pregunta tiene que ir cambiando entre los de la lista.',
             'Si no hay artículo, el bloque usa ARTICULO: 0 y el enunciado no dice «artículo».',
             '',
+            ...cierreInstruccionExtra(),
             'CONTENIDO:'
         ].join('\n');
     }

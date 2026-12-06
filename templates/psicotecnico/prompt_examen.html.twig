@@ -81,12 +81,19 @@
                 <label class="form-label" for="psico-nivel-texto">Nivel que quieres</label>
                 <input id="psico-nivel-texto" type="text" name="nivel_texto" class="form-control" maxlength="{{ maximoNivel }}" placeholder="Por ejemplo: primero de la ESO" value="{{ nivelTexto }}" onchange="this.form.requestSubmit()">
             </div>
+            <div class="form-group" style="margin-top: 0.85rem;">
+                <label class="form-label" for="psico-instruccion">Instrucción extra para el prompt</label>
+                <textarea id="psico-instruccion" name="instruccion" class="form-control" rows="2" maxlength="{{ maximoInstruccion }}" placeholder="Por ejemplo: en numérico quiero solo reglas de tres, sin series" style="width: 100%;">{{ instruccionTexto }}</textarea>
+                <small class="text-muted">Opcional. Si la dejas vacía, el prompt sale como siempre. Si choca con el prompt, manda lo que escribas aquí. Pulsa Actualizar prompt para incluirla.</small>
+            </div>
             <p class="psico-resumen" style="margin-top: 0.9rem;">
                 {% if prompt is null %}
                     {% if seleccion is empty %}
                         Selecciona al menos un área.
                     {% elseif nivelPendiente %}
                         Escribe el nivel de dificultad. Por ejemplo: primero de la ESO.
+                    {% elseif instruccionInvalida %}
+                        Acorta la instrucción extra para generar el prompt.
                     {% else %}
                         Corrige el número de preguntas para generar el prompt. Vacío usa 14 por área; un total se reparte a partes iguales y hace falta al menos una pregunta por área.
                     {% endif %}
@@ -116,6 +123,9 @@
                     El nivel normal pide preguntas de convocatoria estándar, de uno o dos pasos.
                 {% endif %}
                 El PDF de ejemplo marca la maqueta. En cada área hay al menos una pregunta de cada tipo. Si sobran preguntas, los tipos se repiten al azar.
+                {% if instruccionTexto %}
+                    La instrucción extra va dentro del prompt y tiene prioridad si choca con el resto.
+                {% endif %}
                 Al pegar el prompt adjunta dos archivos: el
                 <a href="{{ asset('images/logo-bispol.png') }}" target="_blank" rel="noopener">logo de Bispol</a>
                 y el PDF <strong>Simulacro_psicotecnico_Bispol</strong>, para que copie su formato y sus estilos.

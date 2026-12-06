@@ -240,4 +240,41 @@ class PromptExamenPsicotecnicoTest extends TestCase
 
         $servicio->interpretarTotal('0');
     }
+
+    public function testLaInstruccionExtraMandaSiChocaConElPrompt(): void
+    {
+        $servicio = new PromptExamenPsicotecnico();
+        $texto = "  En numérico quiero solo reglas de tres.\nSin series.  ";
+        $prompt = $servicio->generar(
+            PromptExamenPsicotecnico::NIVEL_NORMAL,
+            ['numerico'],
+            null,
+            null,
+            $texto,
+        );
+
+        self::assertSame("En numérico quiero solo reglas de tres.\nSin series.", $servicio->interpretarInstruccion($texto));
+        self::assertStringContainsString("INSTRUCCIÓN EXTRA\nEn numérico quiero solo reglas de tres.\nSin series.", $prompt);
+        self::assertStringContainsString('Si esta instrucción entra en conflicto con cualquier otra regla de este prompt, manda lo escrito en esta instrucción y adapta el resto para cumplirla.', $prompt);
+        self::assertStringContainsString('Si la instrucción extra entra en conflicto con alguna comprobación anterior, manda la instrucción extra.', $prompt);
+        self::assertLessThan(strpos($prompt, 'ARCHIVO DE REFERENCIA'), strpos($prompt, 'INSTRUCCIÓN EXTRA'));
+    }
+
+    public function testSinInstruccionExtraElPromptNoCambia(): void
+    {
+        $servicio = new PromptExamenPsicotecnico();
+        $base = $servicio->generar(PromptExamenPsicotecnico::NIVEL_NORMAL, ['verbal']);
+        $vacio = $servicio->generar(PromptExamenPsicotecnico::NIVEL_NORMAL, ['verbal'], null, null, " \n ");
+
+        self::assertSame($base, $vacio);
+        self::assertNull($servicio->interpretarInstruccion(null));
+        self::assertStringNotContainsString('INSTRUCCIÓN EXTRA', $base);
+    }
+
+    public function testRechazaUnaInstruccionDemasiadoLarga(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        (new PromptExamenPsicotecnico())->interpretarInstruccion(str_repeat('a', PromptExamenPsicotecnico::MAXIMO_INSTRUCCION + 1));
+    }
 }

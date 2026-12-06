@@ -2144,6 +2144,8 @@ class ExamenController extends AbstractController
         $pageGeneral = ($pageGeneralParam !== null && $pageGeneralParam !== '') ? max(1, (int) $pageGeneralParam) : 1;
         $pageMunicipalParam = $request->query->get('page_municipal');
         $pageMunicipal = ($pageMunicipalParam !== null && $pageMunicipalParam !== '') ? max(1, (int) $pageMunicipalParam) : 1;
+        $pagePsicoParam = $request->query->get('page_psico');
+        $pagePsico = ($pagePsicoParam !== null && $pagePsicoParam !== '') ? max(1, (int) $pagePsicoParam) : 1;
 
         [$examenesGeneralPaginated, $totalItemsGeneral, $totalPagesGeneral, $pageGeneral] = $this->paginarListadoExamenes($qbGeneral, $pageGeneral, $itemsPerPage);
         [$examenesMunicipalPaginated, $totalItemsMunicipal, $totalPagesMunicipal, $pageMunicipal] = $this->paginarListadoExamenes($qbMunicipal, $pageMunicipal, $itemsPerPage);
@@ -2393,8 +2395,9 @@ class ExamenController extends AbstractController
         $qbPsico = $this->entityManager->getRepository(ExamenPsicotecnico::class)->createQueryBuilder('p')
             ->join('p.usuario', 'up')
             ->addSelect('up')
-            ->orderBy('p.fecha', 'DESC')
-            ->setMaxResults(200);
+            ->leftJoin('p.examenSemanal', 'esp')
+            ->addSelect('esp')
+            ->orderBy('p.fecha', 'DESC');
         if (!$esAdmin && !empty($alumnosIds)) {
             $qbPsico->andWhere('up.id IN (:alumnosIds)')->setParameter('alumnosIds', $alumnosIds);
         }
@@ -2407,10 +2410,12 @@ class ExamenController extends AbstractController
             $qbPsico->andWhere('up.id = :usuarioPsico')->setParameter('usuarioPsico', $usuarioId);
         }
 
+        [$examenesPsicoPaginated, $totalItemsPsico, $totalPagesPsico, $pagePsico] = $this->paginarListadoExamenes($qbPsico, $pagePsico, $itemsPerPage, 'p');
+
         return $this->render('examen/profesor.html.twig', [
             'examenesGeneral' => $examenesGeneralPaginated,
             'examenesMunicipal' => $examenesMunicipalPaginated,
-            'examenesPsicotecnico' => $qbPsico->getQuery()->getResult(),
+            'examenesPsicotecnico' => $examenesPsicoPaginated,
             'usuarios' => $usuarios,
             'temas' => $temas,
             'grupos' => $gruposDisponibles,
@@ -2433,17 +2438,20 @@ class ExamenController extends AbstractController
             'currentPageMunicipal' => $pageMunicipal,
             'totalPagesMunicipal' => $totalPagesMunicipal,
             'totalItemsMunicipal' => $totalItemsMunicipal,
+            'currentPagePsico' => $pagePsico,
+            'totalPagesPsico' => $totalPagesPsico,
+            'totalItemsPsico' => $totalItemsPsico,
         ]);
     }
 
     /**
-     * @return array{0: list<Examen>, 1: int, 2: int, 3: int}
+     * @return array{0: list<object>, 1: int, 2: int, 3: int}
      */
-    private function paginarListadoExamenes(\Doctrine\ORM\QueryBuilder $qb, int $page, int $itemsPerPage): array
+    private function paginarListadoExamenes(\Doctrine\ORM\QueryBuilder $qb, int $page, int $itemsPerPage, string $alias = 'e'): array
     {
         $countQb = clone $qb;
         $countQb->resetDQLPart('orderBy');
-        $countQb->select('COUNT(DISTINCT e.id)');
+        $countQb->select(sprintf('COUNT(DISTINCT %s.id)', $alias));
         $total = (int) $countQb->getQuery()->getSingleScalarResult();
 
         $totalPages = max(1, (int) ceil($total / $itemsPerPage));

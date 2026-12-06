@@ -188,7 +188,15 @@
             .table-examenes-general thead tr th:nth-child(8),
             .table-examenes-general tbody tr td:nth-child(8),
             .table-examenes-general thead tr th:nth-child(9),
-            .table-examenes-general tbody tr td:nth-child(9) {
+            .table-examenes-general tbody tr td:nth-child(9),
+            .table-examenes-psico thead tr th:nth-child(5),
+            .table-examenes-psico tbody tr td:nth-child(5),
+            .table-examenes-psico thead tr th:nth-child(7),
+            .table-examenes-psico tbody tr td:nth-child(7),
+            .table-examenes-psico thead tr th:nth-child(8),
+            .table-examenes-psico tbody tr td:nth-child(8),
+            .table-examenes-psico thead tr th:nth-child(9),
+            .table-examenes-psico tbody tr td:nth-child(9) {
                 display: none !important;
             }
             
@@ -443,18 +451,19 @@
             </div>
         </div>
 
-        <div class="card" style="margin-bottom: 2rem;">
+        <div class="card" id="tests-psicotecnicos" style="margin-bottom: 2rem;">
             <div class="card-header" style="background-color: var(--color-primary); color: white;">
                 <h2 style="margin: 0; color: white;">Tests psicotécnicos</h2>
             </div>
             <div class="card-body">
                 {% if examenesPsicotecnico|length > 0 %}
                     <div class="table-responsive">
-                        <table class="table">
+                        <table class="table table-examenes-psico">
                             <thead>
                                 <tr>
                                     <th>Fecha</th>
                                     <th>Alumno</th>
+                                    <th>Tipo</th>
                                     <th>Dificultad</th>
                                     <th>Preguntas</th>
                                     <th>Nota</th>
@@ -469,6 +478,17 @@
                                     <tr>
                                         <td>{{ examen.fecha|date('d/m/Y H:i') }}</td>
                                         <td><strong>{{ examen.usuario.nombreDisplay }}</strong></td>
+                                        <td>
+                                            {% if examen.examenSemanal %}
+                                                <span class="badge" style="background-color: #9C27B0;" title="Examen semanal: {{ examen.examenSemanal.nombre }}">
+                                                    📅 Semanal
+                                                </span>
+                                                <br>
+                                                <small style="color: #666; font-size: 0.85rem;">{{ examen.examenSemanal.nombre }}</small>
+                                            {% else %}
+                                                <span class="badge" style="background-color: #6c757d;color:white;">Normal</span>
+                                            {% endif %}
+                                        </td>
                                         <td>{{ examen.dificultadNombre }}</td>
                                         <td>{{ examen.numeroPreguntas }}</td>
                                         <td>
@@ -485,6 +505,102 @@
                             </tbody>
                         </table>
                     </div>
+
+                    {% if totalPagesPsico > 1 %}
+                        <div class="card-footer" style="background-color: #f8f9fa; border-top: 1px solid #dee2e6; padding: 1rem;">
+                            <nav aria-label="Paginación de tests psicotécnicos">
+                                <ul class="pagination justify-content-center mb-0" style="flex-wrap: wrap;">
+                                    {% set paramsBasePsico = {} %}
+                                    {% if grupoSeleccionado %}
+                                        {% set paramsBasePsico = paramsBasePsico|merge({'grupo': grupoSeleccionado}) %}
+                                    {% endif %}
+                                    {% if usuarioSeleccionado %}
+                                        {% set paramsBasePsico = paramsBasePsico|merge({'usuario': usuarioSeleccionado}) %}
+                                    {% endif %}
+                                    {% if dificultadSeleccionada %}
+                                        {% set paramsBasePsico = paramsBasePsico|merge({'dificultad': dificultadSeleccionada}) %}
+                                    {% endif %}
+                                    {% if temaSeleccionado %}
+                                        {% set paramsBasePsico = paramsBasePsico|merge({'tema': temaSeleccionado.id}) %}
+                                    {% endif %}
+                                    {% if currentPageGeneral > 1 %}
+                                        {% set paramsBasePsico = paramsBasePsico|merge({'page_general': currentPageGeneral}) %}
+                                    {% endif %}
+                                    {% if currentPageMunicipal > 1 %}
+                                        {% set paramsBasePsico = paramsBasePsico|merge({'page_municipal': currentPageMunicipal}) %}
+                                    {% endif %}
+                                    {% if tipoRanking %}
+                                        {% set paramsBasePsico = paramsBasePsico|merge({'tipo_ranking': tipoRanking}) %}
+                                    {% endif %}
+                                    {% if convocatoriaRankingSeleccionada %}
+                                        {% set paramsBasePsico = paramsBasePsico|merge({'convocatoria_ranking': convocatoriaRankingSeleccionada}) %}
+                                    {% endif %}
+
+                                    <li class="page-item {% if currentPagePsico == 1 %}disabled{% endif %}">
+                                        {% if currentPagePsico > 1 %}
+                                            {% set paramsAnteriorPsico = paramsBasePsico|merge({'page_psico': currentPagePsico - 1}) %}
+                                            <a class="page-link" href="{{ path('app_examen_profesor', paramsAnteriorPsico) }}#tests-psicotecnicos">
+                                        {% else %}
+                                            <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                                        {% endif %}
+                                            ← Anterior
+                                        </a>
+                                    </li>
+
+                                    {% set startPagePsico = max(1, currentPagePsico - 2) %}
+                                    {% set endPagePsico = min(totalPagesPsico, currentPagePsico + 2) %}
+
+                                    {% if startPagePsico > 1 %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ path('app_examen_profesor', paramsBasePsico) }}#tests-psicotecnicos">1</a>
+                                        </li>
+                                        {% if startPagePsico > 2 %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+                                        {% endif %}
+                                    {% endif %}
+
+                                    {% for p in startPagePsico..endPagePsico %}
+                                        <li class="page-item {% if p == currentPagePsico %}active{% endif %}">
+                                            {% if p > 1 %}
+                                                {% set paramsPagePsico = paramsBasePsico|merge({'page_psico': p}) %}
+                                                <a class="page-link" href="{{ path('app_examen_profesor', paramsPagePsico) }}#tests-psicotecnicos">{{ p }}</a>
+                                            {% else %}
+                                                <a class="page-link" href="{{ path('app_examen_profesor', paramsBasePsico) }}#tests-psicotecnicos">{{ p }}</a>
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+
+                                    {% if endPagePsico < totalPagesPsico %}
+                                        {% if endPagePsico < totalPagesPsico - 1 %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+                                        {% endif %}
+                                        <li class="page-item">
+                                            {% set paramsLastPsico = paramsBasePsico|merge({'page_psico': totalPagesPsico}) %}
+                                            <a class="page-link" href="{{ path('app_examen_profesor', paramsLastPsico) }}#tests-psicotecnicos">{{ totalPagesPsico }}</a>
+                                        </li>
+                                    {% endif %}
+
+                                    <li class="page-item {% if currentPagePsico == totalPagesPsico %}disabled{% endif %}">
+                                        {% if currentPagePsico < totalPagesPsico %}
+                                            {% set paramsNextPsico = paramsBasePsico|merge({'page_psico': currentPagePsico + 1}) %}
+                                            <a class="page-link" href="{{ path('app_examen_profesor', paramsNextPsico) }}#tests-psicotecnicos">
+                                        {% else %}
+                                            <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                                        {% endif %}
+                                            Siguiente →
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                            <div style="text-align: center; margin-top: 0.5rem; color: #666; font-size: 0.9rem;">
+                                Mostrando {{ ((currentPagePsico - 1) * itemsPerPage) + 1 }} - {{ min(currentPagePsico * itemsPerPage, totalItemsPsico) }} de {{ totalItemsPsico }} tests
+                            </div>
+                        </div>
+                    {% endif %}
                 {% else %}
                     <p>No hay tests psicotécnicos con estos filtros de alumno o grupo.</p>
                 {% endif %}
@@ -582,6 +698,9 @@
                                     {% endif %}
                                     {% if currentPageMunicipal > 1 %}
                                         {% set paramsBaseGeneral = paramsBaseGeneral|merge({'page_municipal': currentPageMunicipal}) %}
+                                    {% endif %}
+                                    {% if currentPagePsico > 1 %}
+                                        {% set paramsBaseGeneral = paramsBaseGeneral|merge({'page_psico': currentPagePsico}) %}
                                     {% endif %}
                                     {% if tipoRanking %}
                                         {% set paramsBaseGeneral = paramsBaseGeneral|merge({'tipo_ranking': tipoRanking}) %}
@@ -759,6 +878,9 @@
                                     {% if currentPageGeneral > 1 %}
                                         {% set paramsBaseMunicipal = paramsBaseMunicipal|merge({'page_general': currentPageGeneral}) %}
                                     {% endif %}
+                                    {% if currentPagePsico > 1 %}
+                                        {% set paramsBaseMunicipal = paramsBaseMunicipal|merge({'page_psico': currentPagePsico}) %}
+                                    {% endif %}
                                     {% if tipoRanking %}
                                         {% set paramsBaseMunicipal = paramsBaseMunicipal|merge({'tipo_ranking': tipoRanking}) %}
                                     {% endif %}
@@ -871,6 +993,9 @@
                             {% endif %}
                             {% if currentPageMunicipal > 1 %}
                                 <input type="hidden" name="page_municipal" value="{{ currentPageMunicipal }}">
+                            {% endif %}
+                            {% if currentPagePsico > 1 %}
+                                <input type="hidden" name="page_psico" value="{{ currentPagePsico }}">
                             {% endif %}
                             
                             <div>

@@ -18,6 +18,7 @@ final class PromptExamenPsicotecnico
     public const NIVEL_OTRO = 'otro';
     public const MAXIMO_PREGUNTAS = 200;
     public const MAXIMO_NIVEL = 120;
+    public const MAXIMO_INSTRUCCION = 1000;
 
     private const PREGUNTAS_POR_AREA = 14;
     private const MINUTOS_POR_AREA = 10;
@@ -84,6 +85,24 @@ final class PromptExamenPsicotecnico
         }
         if (mb_strlen($texto) > self::MAXIMO_NIVEL) {
             throw new \InvalidArgumentException('El nivel de dificultad no puede pasar de '.self::MAXIMO_NIVEL.' caracteres.');
+        }
+
+        return $texto;
+    }
+
+    /**
+     * Instrucción opcional del administrador. Vacía no cambia el prompt.
+     * Si choca con el resto, el texto generado le da prioridad.
+     */
+    public function interpretarInstruccion(?string $texto): ?string
+    {
+        $texto = str_replace(["\r\n", "\r"], "\n", $texto ?? '');
+        $texto = trim($texto);
+        if ($texto === '') {
+            return null;
+        }
+        if (mb_strlen($texto) > self::MAXIMO_INSTRUCCION) {
+            throw new \InvalidArgumentException('La instrucción extra no puede pasar de '.self::MAXIMO_INSTRUCCION.' caracteres.');
         }
 
         return $texto;
@@ -171,7 +190,7 @@ final class PromptExamenPsicotecnico
     /**
      * @param list<string>|null $areas
      */
-    public function generar(string $nivel, ?array $areas = null, ?int $preguntas = null, ?string $nivelLibre = null): string
+    public function generar(string $nivel, ?array $areas = null, ?int $preguntas = null, ?string $nivelLibre = null, ?string $instruccion = null): string
     {
         if (!$this->esNivel($nivel)) {
             throw new \InvalidArgumentException('Nivel de dificultad no válido.');
@@ -194,13 +213,21 @@ final class PromptExamenPsicotecnico
         $cierre = $this->antesDeEntregar($claves);
         $consejos = $this->consejos($claves);
         $prioridad = $this->prioridadTotal($plan);
+        $instruccion = $this->interpretarInstruccion($instruccion);
+        $bloqueExtra = '';
+        $cierreExtra = '';
+        if ($instruccion !== null) {
+            $bloqueExtra = "INSTRUCCIÓN EXTRA\n".$instruccion."\n\n"
+                ."Si esta instrucción entra en conflicto con cualquier otra regla de este prompt, manda lo escrito en esta instrucción y adapta el resto para cumplirla.\n\n";
+            $cierreExtra = "\nSi la instrucción extra entra en conflicto con alguna comprobación anterior, manda la instrucción extra.\n";
+        }
 
         return <<<PROMPT
 Genera un simulacro NUEVO de la prueba aptitudinal psicotécnica de Policía Local
 (formato del proceso unificado de Baleares), con preguntas originales y distintas
 a las de simulacros anteriores, y entrégamelo en PDF con la imagen de Bispol.
 
-ARCHIVO DE REFERENCIA
+{$bloqueExtra}ARCHIVO DE REFERENCIA
 - Te adjunto el PDF «Simulacro_psicotecnico_Bispol». Copia solo su maqueta: portada, cabecera, pie, colores, tipografías, franjas de título, márgenes, tamaño de página, numeración y la forma tipográfica de enunciado y opciones.
 - No copies sus preguntas. El archivo marca la maqueta, no el tipo de ejercicio: en cada aptitud entran todos los tipos de su lista. Si una indicación de estilo de este texto no coincide con el archivo, manda el archivo en la maqueta y este mensaje en los ejercicios.
 {$this->alcance($claves)}
@@ -225,7 +252,7 @@ IMAGEN DE BISPOL
 
 {$consejos}
 
-{$cierre}
+{$cierre}{$cierreExtra}
 PROMPT;
     }
 
