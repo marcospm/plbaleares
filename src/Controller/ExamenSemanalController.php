@@ -3,7 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\Articulo;
+use App\Entity\Examen;
 use App\Entity\ExamenBorrador;
+use App\Entity\ExamenPsicotecnico;
 use App\Entity\ExamenSemanal;
 use App\Entity\Ley;
 use App\Entity\Pregunta;
@@ -1718,13 +1720,6 @@ class ExamenSemanalController extends AbstractController
             $porcentajesPorTema = $this->calcularPorcentajesPorTema($examenSemanal);
         }
         
-        // Ordenar exámenes por nota (de mayor a menor)
-        $examenes = $examenSemanal->getExamenes()->toArray();
-        usort($examenes, function($a, $b) {
-            // Ordenar por nota descendente (mayor nota primero)
-            return (float)$b->getNota() <=> (float)$a->getNota();
-        });
-
         $usuarioActual = $this->getUser();
         $esAdmin = $this->isGranted('ROLE_ADMIN');
         $esCreador = $usuarioActual instanceof User
@@ -1735,20 +1730,50 @@ class ExamenSemanalController extends AbstractController
                 $alumnosIds[$alumno->getId()] = true;
             }
         }
-        $puedeVerDetalle = [];
-        foreach ($examenes as $examenRealizado) {
-            $alumnoId = $examenRealizado->getUsuario()?->getId();
-            $puedeVerDetalle[$examenRealizado->getId()] = $esAdmin
-                || $esCreador
-                || ($alumnoId !== null && isset($alumnosIds[$alumnoId]));
+        $puedeVer = static function (?User $alumno) use ($esAdmin, $esCreador, $alumnosIds): bool {
+            $alumnoId = $alumno?->getId();
+
+            return $esAdmin || $esCreador || ($alumnoId !== null && isset($alumnosIds[$alumnoId]));
+        };
+
+        $realizaciones = [];
+        foreach ($examenSemanal->getExamenes() as $examenRealizado) {
+            $realizaciones[] = $this->filaRealizacion($examenRealizado, 'app_examen_detalle', $puedeVer($examenRealizado->getUsuario()));
         }
+        $psicotecnicos = $this->entityManager->getRepository(ExamenPsicotecnico::class)->createQueryBuilder('p')
+            ->join('p.usuario', 'u')->addSelect('u')
+            ->where('p.examenSemanal = :examen')
+            ->setParameter('examen', $examenSemanal)
+            ->getQuery()
+            ->getResult();
+        foreach ($psicotecnicos as $examenRealizado) {
+            $realizaciones[] = $this->filaRealizacion($examenRealizado, 'app_examen_psicotecnico_resultado', $puedeVer($examenRealizado->getUsuario()));
+        }
+        usort($realizaciones, static fn (array $a, array $b): int => (float) $b['nota'] <=> (float) $a['nota']);
 
         return $this->render('examen_semanal/show.html.twig', [
             'examenSemanal' => $examenSemanal,
             'porcentajesPorTema' => $porcentajesPorTema,
-            'examenesOrdenados' => $examenes,
-            'puedeVerDetalle' => $puedeVerDetalle,
+            'realizaciones' => $realizaciones,
         ]);
+    }
+
+    /**
+     * @return array{id: int, alumno: string, fecha: ?\DateTimeInterface, nota: ?string, aciertos: ?int, errores: ?int, enBlanco: int, ruta: string, puedeVer: bool}
+     */
+    private function filaRealizacion(Examen|ExamenPsicotecnico $examen, string $ruta, bool $puedeVer): array
+    {
+        return [
+            'id' => (int) $examen->getId(),
+            'alumno' => $examen->getUsuario()?->getNombreDisplay() ?? '',
+            'fecha' => $examen->getFecha(),
+            'nota' => $examen->getNota(),
+            'aciertos' => $examen->getAciertos(),
+            'errores' => $examen->getErrores(),
+            'enBlanco' => $examen->getEnBlanco(),
+            'ruta' => $ruta,
+            'puedeVer' => $puedeVer,
+        ];
     }
 
     private function renderEditar(ExamenSemanal $examenSemanal, $form, string $formularioPregunta = '', array $valoresPregunta = []): Response
@@ -1807,6 +1832,10 @@ class ExamenSemanalController extends AbstractController
             return null;
         }
         if (!$examenSemanal->getExamenes()->isEmpty()) {
+            return 'Ya hay alumnos que han realizado este examen. Las preguntas no se pueden cambiar.';
+        }
+        $psicotecnicosHechos = (int) $this->entityManager->getRepository(ExamenPsicotecnico::class)->count(['examenSemanal' => $examenSemanal]);
+        if ($psicotecnicosHechos > 0) {
             return 'Ya hay alumnos que han realizado este examen. Las preguntas no se pueden cambiar.';
         }
 

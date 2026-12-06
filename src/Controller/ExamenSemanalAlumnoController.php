@@ -220,7 +220,7 @@ class ExamenSemanalAlumnoController extends AbstractController
                 'errores' => $psico->getErrores(),
                 'pdf' => $origenPdf,
                 'detalle' => $this->generateUrl('app_examen_psicotecnico_resultado', ['id' => $psico->getId()]),
-                'ranking' => null,
+                'ranking' => $this->generateUrl('app_examen_semanal_alumno_ranking', ['id' => $semanal->getId()]),
             ];
         }
 
@@ -553,14 +553,26 @@ class ExamenSemanalAlumnoController extends AbstractController
             throw $this->createAccessDeniedException('Esta ruta es solo para alumnos.');
         }
 
-        // Obtener todos los exámenes realizados de este examen semanal
         $examenes = $this->examenRepository->createQueryBuilder('e')
             ->where('e.examenSemanal = :examenSemanal')
             ->setParameter('examenSemanal', $examenSemanal)
-            ->orderBy('e.nota', 'DESC')
-            ->addOrderBy('e.fecha', 'ASC')
             ->getQuery()
             ->getResult();
+        $psicotecnicos = $this->entityManager->getRepository(ExamenPsicotecnico::class)->createQueryBuilder('p')
+            ->join('p.usuario', 'u')->addSelect('u')
+            ->where('p.examenSemanal = :examenSemanal')
+            ->setParameter('examenSemanal', $examenSemanal)
+            ->getQuery()
+            ->getResult();
+        $examenes = array_merge($examenes, $psicotecnicos);
+        usort($examenes, static function (Examen|ExamenPsicotecnico $a, Examen|ExamenPsicotecnico $b): int {
+            $porNota = (float) $b->getNota() <=> (float) $a->getNota();
+            if ($porNota !== 0) {
+                return $porNota;
+            }
+
+            return $a->getFecha() <=> $b->getFecha();
+        });
 
         $alumno = $this->getUser();
         if (!$alumno instanceof User || !$examenSemanal->visiblePara($alumno)) {

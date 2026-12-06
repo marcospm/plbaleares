@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Examen;
+use App\Entity\ExamenPsicotecnico;
 use App\Entity\ExamenSemanal;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -42,6 +43,21 @@ class ExamenSemanalRepository extends ServiceEntityRepository
         $conteos = [];
         foreach ($rows as $row) {
             $conteos[(int) $row['examenSemanalId']] = (int) $row['total'];
+        }
+
+        $psicotecnicos = $this->getEntityManager()->createQueryBuilder()
+            ->select('es.id AS examenSemanalId, COUNT(p.id) AS total')
+            ->from(ExamenPsicotecnico::class, 'p')
+            ->innerJoin('p.examenSemanal', 'es')
+            ->where('es.id IN (:ids)')
+            ->groupBy('es.id')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getArrayResult();
+
+        foreach ($psicotecnicos as $row) {
+            $id = (int) $row['examenSemanalId'];
+            $conteos[$id] = ($conteos[$id] ?? 0) + (int) $row['total'];
         }
 
         return $conteos;

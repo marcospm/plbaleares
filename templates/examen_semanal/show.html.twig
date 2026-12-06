@@ -241,8 +241,8 @@
             <strong>Fecha de creación:</strong> {{ examenSemanal.fechaCreacion|date('d/m/Y H:i') }}
         </div>
 
-        <h3 style="margin-top: 2rem;">Exámenes Realizados: {{ examenSemanal.examenes|length }}</h3>
-        {% if examenSemanal.examenes|length > 0 %}
+        <h3 style="margin-top: 2rem;">Exámenes Realizados: {{ realizaciones|length }}</h3>
+        {% if realizaciones|length > 0 %}
             <div class="card mt-3 realizaciones-tabla">
                 <div class="table-responsive">
                     <table class="table">
@@ -258,17 +258,17 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for examen in examenesOrdenados %}
+                            {% for examen in realizaciones %}
                                 <tr>
-                                    <td>{{ examen.usuario.nombreDisplay }}</td>
+                                    <td>{{ examen.alumno }}</td>
                                     <td>{{ examen.fecha|date('d/m/Y H:i') }}</td>
                                     <td><strong style="font-size: 1.2rem; color: {% if examen.nota >= 10 %}var(--color-success){% else %}var(--color-danger){% endif %};">{{ examen.nota|number_format(2, ',', '.') }}</strong></td>
                                     <td style="color: var(--color-success);"><strong>{{ examen.aciertos }}</strong></td>
                                     <td style="color: var(--color-danger);"><strong>{{ examen.errores }}</strong></td>
                                     <td style="color: #999;"><strong>{{ examen.enBlanco }}</strong></td>
                                     <td>
-                                        {% if puedeVerDetalle[examen.id]|default(false) %}
-                                            <a href="{{ path('app_examen_detalle', {'id': examen.id}) }}" class="btn btn-primary btn-sm">Ver examen</a>
+                                        {% if examen.puedeVer %}
+                                            <a href="{{ path(examen.ruta, {'id': examen.id}) }}" class="btn btn-primary btn-sm">Ver examen</a>
                                         {% endif %}
                                     </td>
                                 </tr>
@@ -279,11 +279,11 @@
             </div>
 
             <div class="realizaciones-cards mt-3">
-                {% for examen in examenesOrdenados %}
+                {% for examen in realizaciones %}
                     <article class="realizacion-card">
                         <div class="realizacion-card-top">
                             <div>
-                                <div class="realizacion-nombre">{{ examen.usuario.nombreDisplay }}</div>
+                                <div class="realizacion-nombre">{{ examen.alumno }}</div>
                                 <div class="realizacion-fecha">{{ examen.fecha|date('d/m/Y H:i') }}</div>
                             </div>
                             <div class="realizacion-nota" style="color: {% if examen.nota >= 10 %}var(--color-success){% else %}var(--color-danger){% endif %};">
@@ -304,8 +304,8 @@
                                 <span>En blanco</span>
                             </div>
                         </div>
-                        {% if puedeVerDetalle[examen.id]|default(false) %}
-                            <a href="{{ path('app_examen_detalle', {'id': examen.id}) }}" class="btn btn-primary">Ver examen</a>
+                        {% if examen.puedeVer %}
+                            <a href="{{ path(examen.ruta, {'id': examen.id}) }}" class="btn btn-primary">Ver examen</a>
                         {% endif %}
                     </article>
                 {% endfor %}
