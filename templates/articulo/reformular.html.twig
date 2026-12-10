@@ -1,0 +1,134 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Actualizar preguntas de {{ articulo.getNumeroCompleto() }}{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header">
+        <h1>Actualizar preguntas del artículo {{ articulo.getNumeroCompleto() }}{% if articulo.nombre %} - {{ articulo.nombre }}{% endif %}</h1>
+    </div>
+    <div class="card-body">
+        <p style="margin-top: 0;">
+            Hay <strong>{{ totalPreguntas }}</strong> pregunta(s) de
+            <a href="{{ path('app_articulo_show', {id: articulo.id}) }}">este artículo</a>.
+            El prompt lista todas las preguntas en orden, con su ID, el artículo y la respuesta correcta.
+            La IA debe devolver cada una con el mismo ID y el texto nuevo. Al guardar, se actualizan todas de golpe.
+        </p>
+
+        {% if resultado %}
+            {% if resultado.errores is not empty %}
+                <div class="alert alert-warning">
+                    <strong>Revisa la respuesta antes de guardar:</strong>
+                    <ul class="mb-0 mt-2">
+                        {% for error in resultado.errores %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if resultado.ausentes is not empty %}
+                <div class="alert alert-info">
+                    Estas preguntas no venían en la respuesta y se quedarían igual:
+                    {% for id in resultado.ausentes %}
+                        <a href="{{ path('app_pregunta_show', {id: id}) }}">{{ id }}</a>{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if resultado.comparaciones is not empty %}
+                <h2 style="font-size: 1.15rem; margin-bottom: 0.75rem;">Así quedarían {{ resultado.comparaciones|length }} pregunta(s)</h2>
+                <div style="display: grid; gap: 1rem; margin-bottom: 1.5rem;">
+                    {% for fila in resultado.comparaciones %}
+                        <article style="border: 1px solid #ddd; border-radius: 6px; overflow: hidden;">
+                            <header style="padding: 0.6rem 0.9rem; background: #f5f5f5; font-weight: 600;">
+                                Pregunta {{ fila.id }}
+                            </header>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+                                {% for lado in ['antes', 'despues'] %}
+                                    {% set pregunta = attribute(fila, lado) %}
+                                    <div style="padding: 0.9rem; {{ lado == 'antes' ? 'background: #fafafa;' : '' }}">
+                                        <p style="margin: 0 0 0.5rem; color: #666; font-size: 0.85rem;">{{ lado == 'antes' ? 'Ahora' : 'Con el texto nuevo' }}</p>
+                                        <p style="margin: 0 0 0.75rem;">{{ pregunta.texto }}</p>
+                                        <ul style="list-style: none; padding: 0; margin: 0;">
+                                            {% for letra in ['A', 'B', 'C', 'D'] %}
+                                                {% set textoOpcion = attribute(pregunta, 'opcion' ~ letra) %}
+                                                <li style="margin: 0.25rem 0; {{ pregunta.respuestaCorrecta == letra ? 'font-weight: 700; color: #1b7f3a;' : '' }}">
+                                                    {{ letra }}) {{ textoOpcion }}
+                                                    {% if pregunta.respuestaCorrecta == letra %} · correcta{% endif %}
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                        {% if pregunta.retroalimentacion %}
+                                            <p style="margin: 0.75rem 0 0; color: #444;"><strong>Explicación:</strong> {{ pregunta.retroalimentacion }}</p>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+
+                <form method="post" action="{{ path('app_articulo_reformular_aplicar', {id: articulo.id}) }}" style="margin-bottom: 2rem;">
+                    <input type="hidden" name="_token" value="{{ csrf_token('reformular' ~ articulo.id) }}">
+                    <textarea name="prompt" hidden>{{ prompt }}</textarea>
+                    <textarea name="respuesta" hidden>{{ respuesta }}</textarea>
+                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.75rem;">
+                        <input type="checkbox" name="guardar_texto" value="1" checked>
+                        <span>Guardar también el texto que hay bajo «TEXTO LEGAL NUEVO» como texto legal de este artículo.</span>
+                    </label>
+                    <button type="submit" class="btn btn-primary">Guardar y actualizar todas</button>
+                </form>
+            {% endif %}
+        {% endif %}
+
+        {% if totalPreguntas == 0 %}
+            <div class="alert alert-info">Este artículo no tiene preguntas que actualizar.</div>
+        {% else %}
+            <form method="post" action="{{ path('app_articulo_reformular', {id: articulo.id}) }}" id="reformular-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('reformular' ~ articulo.id) }}">
+                <div class="form-group">
+                    <label class="form-label" for="prompt-reformular"><strong>Prompt para copiar</strong></label>
+                    <p class="text-muted" style="margin-top: 0;">Sustituye el texto de debajo de «TEXTO LEGAL NUEVO» por la redacción vigente y cópialo entero.</p>
+                    <textarea id="prompt-reformular" name="prompt" class="form-control" rows="16" style="font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.45;">{{ prompt }}</textarea>
+                    <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary" id="copiar-prompt">Copiar prompt</button>
+                        <span id="prompt-copiado" style="display: none; color: #198754;">Prompt copiado. Pégalo en la IA.</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="respuesta-reformular"><strong>Respuesta de la IA</strong></label>
+                    <textarea id="respuesta-reformular" name="respuesta" class="form-control" rows="14" style="font-family: ui-monospace, SFMono-Regular, Consolas, monospace; line-height: 1.45;" placeholder="Pega aquí los bloques que devuelva la IA">{{ respuesta }}</textarea>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-primary">Ver cómo quedarían</button>
+                    <a href="{{ path('app_articulo_show', {id: articulo.id}) }}" class="btn btn-secondary">Volver al artículo</a>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+</div>
+<script>
+document.getElementById('copiar-prompt')?.addEventListener('click', function () {
+    const caja = document.getElementById('prompt-reformular');
+    const aviso = document.getElementById('prompt-copiado');
+    if (!caja || !caja.value.trim()) {
+        return;
+    }
+    const mostrar = function () {
+        aviso.style.display = 'inline';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(caja.value).then(mostrar).catch(function () {
+            caja.select();
+            document.execCommand('copy');
+            mostrar();
+        });
+        return;
+    }
+    caja.select();
+    document.execCommand('copy');
+    mostrar();
+});
+</script>
+{% endblock %}

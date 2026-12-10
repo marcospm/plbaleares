@@ -3,11 +3,13 @@
 namespace App\Controller;
 
 use App\Entity\Articulo;
+use App\Entity\Pregunta;
 use App\Http\Consulta;
 use App\Form\ArticuloType;
 use App\Repository\ArticuloRepository;
 use App\Repository\LeyRepository;
 use App\Repository\MensajeArticuloRepository;
+use App\Service\ReformulacionPreguntas;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
@@ -307,6 +309,200 @@ class ArticuloController extends AbstractController
         }
 
         return $this->redirectToRoute('app_articulo_index', $filtros, Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id}/reformular', name: 'app_articulo_reformular', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    public function reformular(Request $request, Articulo $articulo, ReformulacionPreguntas $reformulacion): Response
+    {
+        $preguntas = $this->preguntasOrdenadas($articulo);
+        $datos = $this->datosReformulacion($preguntas);
+        $nombreArticulo = 'Art. ' . $articulo->getNumeroCompleto();
+        if ($articulo->getNombre()) {
+            $nombreArticulo .= ' - ' . $articulo->getNombre();
+        }
+        $promptInicial = $reformulacion->prompt(
+            (string) $articulo->getLey()?->getNombre(),
+            $nombreArticulo,
+            $datos,
+            (string) $articulo->getTextoLegal()
+        );
+        $prompt = $promptInicial;
+        $respuesta = '';
+        $resultado = null;
+
+        if ($request->isMethod('POST')) {
+            if (!$this->isCsrfTokenValid('reformular' . $articulo->getId(), (string) $request->request->get('_token'))) {
+                throw $this->createAccessDeniedException();
+            }
+            $prompt = (string) $request->request->get('prompt', $promptInicial);
+            $respuesta = (string) $request->request->get('respuesta', '');
+            $resultado = $this->vistaReformulacion($reformulacion->interpretar($respuesta, array_keys($datos)), $preguntas);
+        }
+
+        return $this->render('articulo/reformular.html.twig', [
+            'articulo' => $articulo,
+            'totalPreguntas' => count($preguntas),
+            'prompt' => $prompt,
+            'respuesta' => $respuesta,
+            'resultado' => $resultado,
+        ]);
+    }
+
+    #[Route('/{id}/reformular/aplicar', name: 'app_articulo_reformular_aplicar', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function aplicarReformulacion(
+        Request $request,
+        Articulo $articulo,
+        ReformulacionPreguntas $reformulacion,
+        EntityManagerInterface $entityManager
+    ): Response {
+        if (!$this->isCsrfTokenValid('reformular' . $articulo->getId(), (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $preguntas = $this->preguntasOrdenadas($articulo);
+        $datos = $this->datosReformulacion($preguntas);
+        $prompt = (string) $request->request->get('prompt', '');
+        $respuesta = (string) $request->request->get('respuesta', '');
+        $interpretado = $reformulacion->interpretar($respuesta, array_keys($datos));
+
+        if ($interpretado['preguntas'] === []) {
+            $this->addFlash('error', 'No hay preguntas válidas para actualizar.');
+
+            return $this->render('articulo/reformular.html.twig', [
+                'articulo' => $articulo,
+                'totalPreguntas' => count($preguntas),
+                'prompt' => $prompt,
+                'respuesta' => $respuesta,
+                'resultado' => $this->vistaReformulacion($interpretado, $preguntas),
+            ]);
+        }
+
+        $porId = [];
+        foreach ($preguntas as $pregunta) {
+            $porId[$pregunta->getId()] = $pregunta;
+        }
+
+        $actualizadas = 0;
+        foreach ($interpretado['preguntas'] as $nueva) {
+            $pregunta = $porId[$nueva['id']] ?? null;
+            if (!$pregunta instanceof Pregunta) {
+                continue;
+            }
+            $pregunta->setTexto($nueva['texto']);
+            $pregunta->setOpcionA($nueva['opcionA']);
+            $pregunta->setOpcionB($nueva['opcionB']);
+            $pregunta->setOpcionC($nueva['opcionC']);
+            $pregunta->setOpcionD($nueva['opcionD']);
+            $pregunta->setRespuestaCorrecta($nueva['respuestaCorrecta']);
+            $pregunta->setRetroalimentacion($nueva['retroalimentacion'] !== '' ? $nueva['retroalimentacion'] : null);
+            ++$actualizadas;
+        }
+
+        $textoGuardado = false;
+        if ($request->request->get('guardar_texto') === '1') {
+            $nuevoTexto = $reformulacion->textoLegalDelPrompt($prompt);
+            $actual = $reformulacion->textoPlano($articulo->getTextoLegal());
+            if ($nuevoTexto !== '' && $nuevoTexto !== $actual && !str_starts_with($nuevoTexto, '(pega aquí')) {
+                $articulo->setTextoLegal(nl2br(htmlspecialchars($nuevoTexto, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')));
+                $textoGuardado = true;
+            }
+        }
+
+        $entityManager->flush();
+
+        $mensaje = $actualizadas === 1
+            ? 'Se ha actualizado 1 pregunta.'
+            : 'Se han actualizado ' . $actualizadas . ' preguntas.';
+        if ($textoGuardado) {
+            $mensaje .= ' También se ha guardado el texto legal nuevo.';
+        }
+        if ($interpretado['ausentes'] !== []) {
+            $mensaje .= ' ' . count($interpretado['ausentes']) . ' no venían en la respuesta y se han dejado igual.';
+        }
+        $this->addFlash('success', $mensaje);
+
+        return $this->redirectToRoute('app_articulo_show', ['id' => $articulo->getId()], Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * @return list<Pregunta>
+     */
+    private function preguntasOrdenadas(Articulo $articulo): array
+    {
+        $preguntas = $articulo->getPreguntas()->toArray();
+        usort($preguntas, static fn (Pregunta $a, Pregunta $b): int => ($a->getId() ?? 0) <=> ($b->getId() ?? 0));
+
+        return $preguntas;
+    }
+
+    /**
+     * @param list<Pregunta> $preguntas
+     * @return array<int, array{id: int, texto: string, opcionA: string, opcionB: string, opcionC: string, opcionD: string, respuestaCorrecta: string, retroalimentacion: string}>
+     */
+    private function datosReformulacion(array $preguntas): array
+    {
+        $datos = [];
+        foreach ($preguntas as $pregunta) {
+            $id = $pregunta->getId();
+            if ($id === null) {
+                continue;
+            }
+            $datos[$id] = [
+                'id' => $id,
+                'texto' => (string) $pregunta->getTexto(),
+                'opcionA' => (string) $pregunta->getOpcionA(),
+                'opcionB' => (string) $pregunta->getOpcionB(),
+                'opcionC' => (string) $pregunta->getOpcionC(),
+                'opcionD' => (string) $pregunta->getOpcionD(),
+                'respuestaCorrecta' => (string) $pregunta->getRespuestaCorrecta(),
+                'retroalimentacion' => (string) $pregunta->getRetroalimentacion(),
+            ];
+        }
+
+        return $datos;
+    }
+
+    /**
+     * @param array{preguntas: list<array<string, mixed>>, errores: list<string>, ausentes: list<int>} $interpretado
+     * @param list<Pregunta> $preguntas
+     * @return array{comparaciones: list<array{id: int, antes: array<string, mixed>, despues: array<string, mixed>}>, errores: list<string>, ausentes: list<int>}
+     */
+    private function vistaReformulacion(array $interpretado, array $preguntas): array
+    {
+        $porId = [];
+        foreach ($preguntas as $pregunta) {
+            $id = $pregunta->getId();
+            if ($id !== null) {
+                $porId[$id] = $pregunta;
+            }
+        }
+
+        $comparaciones = [];
+        foreach ($interpretado['preguntas'] as $despues) {
+            $antes = $porId[$despues['id']] ?? null;
+            if (!$antes instanceof Pregunta) {
+                continue;
+            }
+            $comparaciones[] = [
+                'id' => $despues['id'],
+                'antes' => [
+                    'texto' => $antes->getTexto(),
+                    'opcionA' => $antes->getOpcionA(),
+                    'opcionB' => $antes->getOpcionB(),
+                    'opcionC' => $antes->getOpcionC(),
+                    'opcionD' => $antes->getOpcionD(),
+                    'respuestaCorrecta' => $antes->getRespuestaCorrecta(),
+                    'retroalimentacion' => $antes->getRetroalimentacion(),
+                ],
+                'despues' => $despues,
+            ];
+        }
+
+        return [
+            'comparaciones' => $comparaciones,
+            'errores' => $interpretado['errores'],
+            'ausentes' => $interpretado['ausentes'],
+        ];
     }
 }
 

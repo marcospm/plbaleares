@@ -164,7 +164,12 @@
         {% endif %}
 
         <div class="form-group">
-            <label class="form-label"><strong>Preguntas relacionadas:</strong></label>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <label class="form-label" style="margin: 0;"><strong>Preguntas relacionadas:</strong></label>
+                {% if articulo.preguntas|length > 0 %}
+                    <a href="{{ path('app_articulo_reformular', {id: articulo.id}) }}" class="btn btn-secondary btn-sm">Actualizar con texto nuevo</a>
+                {% endif %}
+            </div>
             {% if articulo.preguntas|length > 0 %}
                 <ul>
                     {% for pregunta in articulo.preguntas %}
