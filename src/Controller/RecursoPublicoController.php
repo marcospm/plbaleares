@@ -8,7 +8,6 @@ use App\Entity\RealizacionExamenPDF;
 use App\Entity\User;
 use App\Repository\RecursoRepository;
 use App\Repository\ExamenPDFRepository;
-use App\Repository\ExamenConvocatoriaRepository;
 use App\Repository\RealizacionExamenPDFRepository;
 use App\Repository\TemaRepository;
 use App\Repository\TemaMunicipalRepository;
@@ -27,13 +26,12 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/recursos')]
 class RecursoPublicoController extends AbstractController
 {
-    private const EXAMENES_PDF_POR_PAGINA = 10;
+    private const EXAMENES_PDF_POR_PAGINA = 5;
     #[Route('/', name: 'app_recurso_publico_index', methods: ['GET'])]
     public function index(
         Request $request,
         ExamenPDFRepository $examenPDFRepository,
         RealizacionExamenPDFRepository $realizacionExamenPDFRepository,
-        ExamenConvocatoriaRepository $examenConvocatoriaRepository,
         TemaRepository $temaRepository,
         TemaMunicipalRepository $temaMunicipalRepository,
         MunicipioRepository $municipioRepository,
@@ -56,7 +54,6 @@ class RecursoPublicoController extends AbstractController
         if ($accesoReducido) {
             return $this->render('recurso/publico_index.html.twig', [
                 'examenes' => [],
-                'examenesConvocatorias' => [],
                 'recursosEspecificos' => $recursosEspecificos,
                 'temas' => $temaRepository->findActivosByCategoria($categoria),
                 'temasPorMunicipio' => [],
@@ -98,13 +95,7 @@ class RecursoPublicoController extends AbstractController
             $examenes = $examenPDFRepository->buscar($busquedaPdf, $cantidadPdf);
         }
         $hayMasPdf = $totalPdf > count($examenes);
-        
-        // Obtener todos los exámenes de otras convocatorias ordenados por fecha de subida descendente
-        $examenesConvocatorias = $examenConvocatoriaRepository->createQueryBuilder('e')
-            ->orderBy('e.fechaSubida', 'DESC')
-            ->getQuery()
-            ->getResult();
-        
+
         // Mismos temas activos de siempre: los de Policía, ordenados por ID
         $temas = $temaRepository->findBy(
             ['activo' => true, 'categoria' => CategoriaOposicion::POLICIA],
@@ -169,7 +160,6 @@ class RecursoPublicoController extends AbstractController
             'esAlumno' => $esAlumno,
             'realizadosPdf' => $realizadosPdf,
             'fallosExamen' => $calculoNota->fallosExamen(),
-            'examenesConvocatorias' => $examenesConvocatorias,
             'recursosEspecificos' => $recursosEspecificos,
             'temas' => $temas,
             'temasPorMunicipio' => $temasPorMunicipio,

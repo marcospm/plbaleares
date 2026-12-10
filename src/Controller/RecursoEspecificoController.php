@@ -12,10 +12,12 @@ use App\Repository\GrupoRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -199,6 +201,37 @@ class RecursoEspecificoController extends AbstractController
             'recursosGrupo' => $recursosGrupo,
             'nombreGrupo' => $recursosGrupo[0]->getNombreBase(),
         ]);
+    }
+
+    #[Route('/{id}/abrir', name: 'app_recurso_especifico_abrir', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function abrir(RecursoEspecifico $recursoEspecifico): Response
+    {
+        $profesor = $this->getUser();
+        if (!$this->isGranted('ROLE_ADMIN') && $recursoEspecifico->getProfesor()?->getId() !== $profesor?->getId()) {
+            throw $this->createAccessDeniedException('No tienes acceso a este recurso.');
+        }
+        if (!$recursoEspecifico->tieneArchivo() || !$recursoEspecifico->esPdf()) {
+            throw $this->createNotFoundException('Este recurso no tiene un PDF para abrir.');
+        }
+
+        $relativa = (string) $recursoEspecifico->getRutaArchivo();
+        if (!str_starts_with($relativa, '/recursos_especificos/')) {
+            throw $this->createNotFoundException('No se encontró el archivo PDF.');
+        }
+
+        $base = realpath($this->kernel->getProjectDir().'/public/recursos_especificos');
+        $real = realpath($this->kernel->getProjectDir().'/public'.$relativa);
+        $baseConSeparador = $base === false ? '' : rtrim($base, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
+        if ($base === false || $real === false || !is_file($real) || !str_starts_with($real, $baseConSeparador)) {
+            throw $this->createNotFoundException('No se encontró el archivo PDF.');
+        }
+
+        $nombre = $recursoEspecifico->getNombreArchivoOriginal() ?: basename($real);
+        $respuesta = new BinaryFileResponse($real);
+        $respuesta->headers->set('Content-Type', 'application/pdf');
+        $respuesta->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, $nombre);
+
+        return $respuesta;
     }
 
     #[Route('/{id}/edit', name: 'app_recurso_especifico_edit', methods: ['GET', 'POST'])]

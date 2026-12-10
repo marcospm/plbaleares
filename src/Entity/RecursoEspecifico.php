@@ -118,6 +118,13 @@ class RecursoEspecifico
         return $this->rutaArchivo !== null && $this->rutaArchivo !== '';
     }
 
+    public function esPdf(): bool
+    {
+        $nombre = strtolower((string) ($this->nombreArchivoOriginal ?: $this->rutaArchivo));
+
+        return str_ends_with($nombre, '.pdf');
+    }
+
     public function tieneEnlace(): bool
     {
         return $this->enlace !== null && trim($this->enlace) !== '';
