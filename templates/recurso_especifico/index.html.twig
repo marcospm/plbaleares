@@ -208,6 +208,9 @@
                                 {% if grupo.recursos|length > 1 %}
                                     <div style="color: #666; font-size: 0.85rem;">{{ grupo.recursos|length }} archivos</div>
                                 {% endif %}
+                                {% if recurso.paraTodos %}
+                                    <div style="color: #666; font-size: 0.85rem;">Todos los alumnos</div>
+                                {% endif %}
                             </td>
                             <td>{{ grupo.descripcion|slice(0, 100) }}{% if grupo.descripcion|length > 100 %}...{% endif %}</td>
                             <td>

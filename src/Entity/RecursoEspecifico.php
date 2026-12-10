@@ -49,6 +49,9 @@ class RecursoEspecifico
     #[ORM\JoinColumn(nullable: true)]
     private ?\App\Entity\Grupo $grupo = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $paraTodos = false;
+
     #[ORM\ManyToMany(targetEntity: Convocatoria::class)]
     #[ORM\JoinTable(name: 'recurso_especifico_convocatoria')]
     private Collection $convocatorias;
@@ -226,6 +229,18 @@ class RecursoEspecifico
     public function setGrupo(?\App\Entity\Grupo $grupo): static
     {
         $this->grupo = $grupo;
+
+        return $this;
+    }
+
+    public function isParaTodos(): bool
+    {
+        return $this->paraTodos;
+    }
+
+    public function setParaTodos(bool $paraTodos): static
+    {
+        $this->paraTodos = $paraTodos;
 
         return $this;
     }

@@ -30,6 +30,14 @@
 
             <div class="form-group">
                 {{ form_label(form.grupo) }}
+                <div style="margin: 0.5rem 0 0.75rem;">
+                    <label for="para-todos-alumnos" style="display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; cursor: pointer; margin: 0;">
+                        {{ form_widget(form.paraTodos) }}
+                        <span>Todos los alumnos</span>
+                    </label>
+                    <small style="display: block; margin: 0.35rem 0 0 1.6rem; color: #666;">{{ form.paraTodos.vars.help }}</small>
+                    {{ form_errors(form.paraTodos) }}
+                </div>
                 {{ form_widget(form.grupo) }}
                 {{ form_help(form.grupo) }}
                 {{ form_errors(form.grupo) }}
@@ -46,7 +54,7 @@
                 {{ form_label(form.alumnos) }}
                 <div id="alumnos-container" style="max-height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 1rem; border-radius: 4px; background-color: #fafafa;">
                     <div style="margin-bottom: 1rem; padding: 0.5rem; background-color: #e3f2fd; border-radius: 4px; border-left: 4px solid var(--color-primary);">
-                        <strong>💡 Consejo:</strong> Puedes seleccionar un grupo o una convocatoria para asignar a sus alumnos, o seleccionar alumnos individualmente.
+                        <strong>💡 Consejo:</strong> «Todos los alumnos» incluye también a quien se dé de alta después. Un grupo hace lo mismo con sus miembros. Si marcas alumnos uno a uno, los nuevos se quedan fuera.
                     </div>
                     <div style="margin-bottom: 0.75rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding-bottom: 0.75rem; border-bottom: 1px solid #e0e0e0;">
                         <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 600; margin: 0; user-select: none;">
@@ -116,9 +124,74 @@
 
                     actualizarContadorSeleccion();
 
+                    const paraTodos = document.getElementById('para-todos-alumnos');
+                    const grupoSelect = document.getElementById('grupo-select');
+                    const convocatoriasSelect = document.getElementById('recurso-convocatorias');
+
+                    function aplicarParaTodos() {
+                        const activo = !!(paraTodos && paraTodos.checked);
+                        if (grupoSelect) {
+                            grupoSelect.disabled = activo;
+                            if (activo) {
+                                grupoSelect.value = '';
+                            }
+                        }
+                        if (convocatoriasSelect) {
+                            convocatoriasSelect.disabled = activo;
+                            if (activo) {
+                                Array.from(convocatoriasSelect.options).forEach(function(option) {
+                                    option.selected = false;
+                                });
+                            }
+                        }
+                        if (alumnosList) {
+                            alumnosList.style.opacity = activo ? '0.5' : '';
+                        }
+                        getCheckboxesAlumnos().forEach(function(checkbox) {
+                            checkbox.disabled = activo;
+                            if (activo) {
+                                checkbox.checked = false;
+                            }
+                        });
+                        if (seleccionarTodos) {
+                            seleccionarTodos.disabled = activo;
+                            if (activo) {
+                                seleccionarTodos.checked = false;
+                                seleccionarTodos.indeterminate = false;
+                            }
+                        }
+                        if (!activo) {
+                            actualizarContadorSeleccion();
+                        }
+                    }
+
+                    if (paraTodos) {
+                        paraTodos.addEventListener('change', aplicarParaTodos);
+                        aplicarParaTodos();
+                    }
+                    if (grupoSelect) {
+                        grupoSelect.addEventListener('change', function() {
+                            if (this.value && paraTodos && paraTodos.checked) {
+                                paraTodos.checked = false;
+                                aplicarParaTodos();
+                            }
+                        });
+                    }
+                    if (seleccionarTodos) {
+                        seleccionarTodos.addEventListener('change', function() {
+                            if (seleccionarTodos.checked && paraTodos && paraTodos.checked) {
+                                paraTodos.checked = false;
+                                aplicarParaTodos();
+                            }
+                        });
+                    }
+
                     const formRecurso = document.getElementById('alumnos-container')?.closest('form');
                     if (formRecurso) {
                         formRecurso.addEventListener('submit', function() {
+                            if (paraTodos && paraTodos.checked) {
+                                return;
+                            }
                             const checkboxes = getCheckboxesAlumnos();
                             const todosMarcados = checkboxes.length > 0
                                 && Array.from(checkboxes).every(function(cb) { return cb.checked; });

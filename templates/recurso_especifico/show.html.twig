@@ -64,6 +64,11 @@
             <h3>Información</h3>
             <p>
                 <strong>Profesor:</strong> {{ recursoEspecifico.profesor.nombreDisplay }}<br>
+                {% if recursoEspecifico.paraTodos %}
+                    <strong>Asignación:</strong> Todos los alumnos<br>
+                {% elseif recursoEspecifico.grupo %}
+                    <strong>Grupo:</strong> {{ recursoEspecifico.grupo.nombre }}<br>
+                {% endif %}
                 {% if recursoEspecifico.convocatorias|length > 0 %}
                     <strong>Convocatorias:</strong>
                     {% for convocatoria in recursoEspecifico.convocatorias %}

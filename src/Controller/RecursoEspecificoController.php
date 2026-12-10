@@ -135,20 +135,11 @@ class RecursoEspecificoController extends AbstractController
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Si hay grupo seleccionado, asignar automáticamente todos los alumnos del grupo
+            $this->aplicarAudiencia($recursoEspecifico);
             $grupo = $recursoEspecifico->getGrupo();
-            if ($grupo !== null) {
-                foreach ($grupo->getAlumnos() as $alumno) {
-                    if (!$recursoEspecifico->getAlumnos()->contains($alumno)) {
-                        $recursoEspecifico->addAlumno($alumno);
-                    }
-                }
-            }
-            $this->asignarAlumnosDeConvocatorias($recursoEspecifico);
-            
-            // Validar que hay al menos un alumno asignado, un grupo o una convocatoria
-            if ($recursoEspecifico->getAlumnos()->isEmpty() && $grupo === null && $recursoEspecifico->getConvocatorias()->isEmpty()) {
-                $this->addFlash('error', 'Debes asignar el recurso a al menos un alumno, un grupo o una convocatoria.');
+
+            if (!$recursoEspecifico->isParaTodos() && $recursoEspecifico->getAlumnos()->isEmpty() && $grupo === null && $recursoEspecifico->getConvocatorias()->isEmpty()) {
+                $this->addFlash('error', 'Debes asignar el recurso a todos los alumnos, a un grupo, a una convocatoria o a alumnos concretos.');
                 return $this->render('recurso_especifico/new.html.twig', [
                     'recursoEspecifico' => $recursoEspecifico,
                     'form' => $form,
@@ -316,20 +307,10 @@ class RecursoEspecificoController extends AbstractController
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // Si hay grupo seleccionado, asignar automáticamente todos los alumnos del grupo
-            $grupo = $recursoEspecifico->getGrupo();
-            if ($grupo !== null) {
-                foreach ($grupo->getAlumnos() as $alumno) {
-                    if (!$recursoEspecifico->getAlumnos()->contains($alumno)) {
-                        $recursoEspecifico->addAlumno($alumno);
-                    }
-                }
-            }
-            $this->asignarAlumnosDeConvocatorias($recursoEspecifico);
-            
-            // Validar que hay al menos un alumno asignado, un grupo o una convocatoria
-            if ($recursoEspecifico->getAlumnos()->isEmpty() && $grupo === null && $recursoEspecifico->getConvocatorias()->isEmpty()) {
-                $this->addFlash('error', 'Debes asignar el recurso a al menos un alumno, un grupo o una convocatoria.');
+            $this->aplicarAudiencia($recursoEspecifico);
+
+            if (!$recursoEspecifico->isParaTodos() && $recursoEspecifico->getAlumnos()->isEmpty() && $recursoEspecifico->getGrupo() === null && $recursoEspecifico->getConvocatorias()->isEmpty()) {
+                $this->addFlash('error', 'Debes asignar el recurso a todos los alumnos, a un grupo, a una convocatoria o a alumnos concretos.');
                 return $this->renderFormularioEdicion($form, $recursoEspecifico, $recursosGrupo);
             }
 
@@ -378,6 +359,29 @@ class RecursoEspecificoController extends AbstractController
         return $this->redirectToRoute('app_recurso_especifico_index', [], Response::HTTP_SEE_OTHER);
     }
 
+    private function aplicarAudiencia(RecursoEspecifico $recursoEspecifico): void
+    {
+        if ($recursoEspecifico->isParaTodos()) {
+            $recursoEspecifico->setGrupo(null);
+            foreach ($recursoEspecifico->getConvocatorias()->toArray() as $convocatoria) {
+                $recursoEspecifico->removeConvocatoria($convocatoria);
+            }
+            foreach ($recursoEspecifico->getAlumnos()->toArray() as $alumno) {
+                $recursoEspecifico->removeAlumno($alumno);
+            }
+
+            return;
+        }
+
+        $grupo = $recursoEspecifico->getGrupo();
+        if ($grupo !== null) {
+            foreach ($grupo->getAlumnos() as $alumno) {
+                $recursoEspecifico->addAlumno($alumno);
+            }
+        }
+        $this->asignarAlumnosDeConvocatorias($recursoEspecifico);
+    }
+
     private function asignarAlumnosDeConvocatorias(RecursoEspecifico $recursoEspecifico): void
     {
         foreach ($recursoEspecifico->getConvocatorias() as $convocatoria) {
@@ -392,7 +396,7 @@ class RecursoEspecificoController extends AbstractController
         RecursoEspecifico $recursoEspecifico,
         ?QueryBuilder $alumnosQueryBuilder,
     ): void {
-        if (!$request->request->getBoolean('asignar_todos_alumnos') || null === $alumnosQueryBuilder) {
+        if ($recursoEspecifico->isParaTodos() || !$request->request->getBoolean('asignar_todos_alumnos') || null === $alumnosQueryBuilder) {
             return;
         }
 
@@ -453,6 +457,7 @@ class RecursoEspecificoController extends AbstractController
         $copia->setDescripcion($origen->getDescripcion());
         $copia->setLote($origen->getLote());
         $copia->setProfesor($origen->getProfesor());
+        $copia->setParaTodos($origen->isParaTodos());
         $copia->setGrupo($origen->getGrupo());
         foreach ($origen->getConvocatorias() as $convocatoria) {
             $copia->addConvocatoria($convocatoria);
@@ -856,6 +861,7 @@ class RecursoEspecificoController extends AbstractController
         }
 
         $destino->setDescripcion($origen->getDescripcion());
+        $destino->setParaTodos($origen->isParaTodos());
         $destino->setGrupo($origen->getGrupo());
 
         foreach ($destino->getConvocatorias()->toArray() as $convocatoria) {

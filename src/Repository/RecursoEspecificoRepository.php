@@ -20,7 +20,7 @@ class RecursoEspecificoRepository extends ServiceEntityRepository
     /**
      * Obtiene recursos específicos asignados a un alumno
      * OPTIMIZADO: Usa una sola consulta SQL con OR conditions en lugar de dos consultas separadas
-     * Incluye recursos asignados directamente al alumno o a través de un grupo
+     * Incluye recursos asignados directamente al alumno, a través de un grupo o a todos los alumnos
      */
     public function findByAlumno(User $alumno): array
     {
@@ -29,7 +29,7 @@ class RecursoEspecificoRepository extends ServiceEntityRepository
             ->leftJoin('r.alumnos', 'a')
             ->leftJoin('r.grupo', 'g')
             ->leftJoin('g.alumnos', 'ga')
-            ->where('(a.id = :alumnoId AND r.grupo IS NULL) OR (ga.id = :alumnoId AND r.grupo IS NOT NULL)')
+            ->where('r.paraTodos = true OR (a.id = :alumnoId AND r.grupo IS NULL AND r.paraTodos = false) OR (ga.id = :alumnoId AND r.grupo IS NOT NULL AND r.paraTodos = false)')
             ->setParameter('alumnoId', $alumno->getId())
             ->groupBy('r.id') // Eliminar duplicados a nivel SQL
             ->orderBy('r.fechaCreacion', 'DESC')

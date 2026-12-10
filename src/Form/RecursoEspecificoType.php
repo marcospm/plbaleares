@@ -9,6 +9,7 @@ use App\Entity\Grupo;
 use App\Repository\ConvocatoriaRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -35,12 +36,18 @@ class RecursoEspecificoType extends AbstractType
                 'required' => false,
                 'attr' => ['class' => 'form-control', 'rows' => 3]
             ])
+            ->add('paraTodos', CheckboxType::class, [
+                'label' => 'Todos los alumnos',
+                'required' => false,
+                'help' => 'Lo verán los alumnos actuales y los que se den de alta después. No hace falta marcarlos uno a uno.',
+                'attr' => ['id' => 'para-todos-alumnos'],
+            ])
             ->add('grupo', EntityType::class, [
                 'class' => Grupo::class,
                 'choice_label' => function(Grupo $grupo) {
                     return $grupo->getNombre() . ' (' . $grupo->getAlumnos()->count() . ' alumno' . ($grupo->getAlumnos()->count() != 1 ? 's' : '') . ')';
                 },
-                'label' => 'Asignar a Grupo (opcional)',
+                'label' => 'Asignar a un grupo o a todos los alumnos',
                 'required' => false,
                 'placeholder' => 'Ningún grupo (asignar manualmente)',
                 'query_builder' => $options['grupos_query_builder'],
@@ -48,7 +55,7 @@ class RecursoEspecificoType extends AbstractType
                     'class' => 'form-control',
                     'id' => 'grupo-select'
                 ],
-                'help' => 'Si seleccionas un grupo, el recurso se asignará automáticamente a todos los alumnos de ese grupo y solo será visible para ellos.'
+                'help' => 'Un grupo incluye a quien entre después en ese grupo. «Todos los alumnos» incluye también a los alumnos nuevos de la plataforma.'
             ])
             ->add('convocatorias', EntityType::class, [
                 'class' => Convocatoria::class,
@@ -69,6 +76,7 @@ class RecursoEspecificoType extends AbstractType
                 'attr' => [
                     'class' => 'form-control',
                     'size' => 6,
+                    'id' => 'recurso-convocatorias',
                 ],
                 'help' => 'Otra forma de elegir alumnos: el recurso se asigna a los alumnos de las convocatorias seleccionadas. Mantén pulsada la tecla Ctrl para elegir varias.',
             ])
@@ -77,7 +85,7 @@ class RecursoEspecificoType extends AbstractType
                 'choice_label' => function(User $user) {
                     return $user->getNombreDisplay() . ' (' . $user->getUsername() . ')';
                 },
-                'label' => 'Alumnos Asignados (opcional si seleccionas un grupo)',
+                'label' => 'Alumnos asignados (opcional si eliges un grupo o todos los alumnos)',
                 'multiple' => true,
                 'expanded' => true,
                 'required' => false,
