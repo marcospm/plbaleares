@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>{% if mostrarRespuestas %}Respuestas - {% endif %}{{ examenSemanal.nombre }}</title>
+    <title>{% if mostrarRespuestas %}Respuestas - {% endif %}{{ titulo|default(examenSemanal.nombre) }}</title>
     <style>
         :root { --marino: #2a2744; }
         * { box-sizing: border-box; }
@@ -136,7 +136,7 @@
 <body>
     <div class="barra-acciones">
         <button type="button" onclick="descargarPdf()">Descargar PDF</button>
-        <p>El examen ya está abierto. En el cuadro de impresión elige «Guardar como PDF».</p>
+        <p>{{ avisoDescarga|default('El examen ya está abierto. En el cuadro de impresión elige «Guardar como PDF».') }}</p>
     </div>
     <table class="marco">
         <thead>
@@ -166,7 +166,7 @@
                         <section class="portada">
                             <div class="portada-caja">
                                 <img src="{{ absolute_url(asset('images/logo-bispol.png')) }}" alt="BISPOL Centre de Formació">
-                                <h1>{{ examenSemanal.nombre }}</h1>
+                                <h1>{{ titulo|default(examenSemanal.nombre) }}</h1>
                                 <p>{{ subtitulo|upper }}</p>
                             </div>
                         </section>
@@ -197,6 +197,18 @@
                         </td>
                     </tr>
                 {% endfor %}
+                {% if incluirSoluciones|default(false) %}
+                    <tr class="salto">
+                        <td><div class="franja">★ SOLUCIONES</div></td>
+                    </tr>
+                    {% for item in items %}
+                        <tr>
+                            <td>
+                                <p class="solucion"><strong>{{ item.numero }}. {{ item.correcta }}</strong>{% if item.solucion %} — {{ item.solucion|raw }}{% endif %}</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
             {% else %}
                 <tr>
                     <td><div class="franja">★ SOLUCIONES</div></td>

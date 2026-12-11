@@ -21,6 +21,7 @@ use App\Repository\ArticuloRepository;
 use App\Service\BloquePreguntasParser;
 use App\Service\DificultadExamenService;
 use App\Service\ExamenSemanalDesdePegado;
+use App\Service\PreguntasImpresion;
 use Doctrine\ORM\EntityManagerInterface;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -729,7 +730,8 @@ class PreguntaController extends AbstractController
         LeyRepository $leyRepository,
         ArticuloRepository $articuloRepository,
         BloquePreguntasParser $parser,
-        ExamenSemanalDesdePegado $examenSemanalDesdePegado
+        ExamenSemanalDesdePegado $examenSemanalDesdePegado,
+        PreguntasImpresion $impresion
     ): Response {
         // Validar token CSRF
         if (!$this->isCsrfTokenValid('confirmar_csv', $request->request->get('_token'))) {
@@ -794,6 +796,10 @@ class PreguntaController extends AbstractController
                         'temaIds' => array_values(array_map(static fn ($temaId): int => (int) $temaId, is_array($temasBorrador) ? $temasBorrador : [])),
                     ]
                 );
+            }
+
+            if ($accion === 'pdf' && $filtrado['preguntas'] !== []) {
+                return $this->vistaPdfPegado($impresion, $filtrado, $request);
             }
 
             if ($filtrado['preguntas'] === [] || $accion !== 'guardar') {
@@ -2001,6 +2007,39 @@ class PreguntaController extends AbstractController
             'nombresTemas' => [],
             'temaIds' => array_values($temaIds),
         ];
+    }
+
+    /**
+     * @param array{
+     *     fatal: ?string,
+     *     preguntas: list<array<string, mixed>>,
+     *     omitidas: list<string>,
+     *     tema: ?\App\Entity\Tema,
+     *     ley: ?\App\Entity\Ley,
+     *     temasAleatorios: bool,
+     *     nombresTemas: list<string>,
+     *     temaIds: list<int>
+     * } $filtrado
+     */
+    private function vistaPdfPegado(PreguntasImpresion $impresion, array $filtrado, Request $request): Response
+    {
+        $datosExamen = $request->getSession()->get('examen_semanal_pegar');
+        $nombreExamen = is_array($datosExamen) ? trim((string) ($datosExamen['nombre'] ?? '')) : '';
+        if ($nombreExamen !== '') {
+            $titulo = $nombreExamen;
+            $subtitulo = 'Illes Balears';
+        } elseif ($filtrado['temasAleatorios']) {
+            $titulo = 'Preguntas';
+            $subtitulo = 'Illes Balears';
+        } else {
+            $titulo = (string) ($filtrado['tema']?->getNombre() ?: 'Preguntas');
+            $subtitulo = (string) ($filtrado['ley']?->getNombre() ?: 'Illes Balears');
+        }
+
+        return $this->render(
+            'examen_semanal/pdf_bispol.html.twig',
+            $impresion->parametros($titulo, $subtitulo, $filtrado['preguntas'])
+        );
     }
 
     /**

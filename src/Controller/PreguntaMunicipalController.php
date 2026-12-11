@@ -15,6 +15,7 @@ use App\Repository\TemaMunicipalRepository;
 use App\Service\BloquePreguntasParser;
 use App\Service\DificultadExamenService;
 use App\Service\ExamenSemanalDesdePegado;
+use App\Service\PreguntasImpresion;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -668,7 +669,8 @@ class PreguntaMunicipalController extends AbstractController
         TemaMunicipalRepository $temaMunicipalRepository,
         PreguntaMunicipalRepository $preguntaMunicipalRepository,
         BloquePreguntasParser $parser,
-        ExamenSemanalDesdePegado $examenSemanalDesdePegado
+        ExamenSemanalDesdePegado $examenSemanalDesdePegado,
+        PreguntasImpresion $impresion
     ): Response {
         // Validar token CSRF
         if (!$this->isCsrfTokenValid('confirmar_csv_municipal', $request->request->get('_token'))) {
@@ -730,6 +732,10 @@ class PreguntaMunicipalController extends AbstractController
                         'temaIds' => array_values(array_map(static fn ($temaId): int => (int) $temaId, is_array($temasBorrador) ? $temasBorrador : [])),
                     ]
                 );
+            }
+
+            if ($accion === 'pdf' && $filtrado['preguntas'] !== []) {
+                return $this->vistaPdfPegadoMunicipal($impresion, $filtrado, $request);
             }
 
             if ($filtrado['preguntas'] === [] || $accion !== 'guardar') {
@@ -1511,6 +1517,36 @@ class PreguntaMunicipalController extends AbstractController
             'nombresTemas' => [],
             'temaIds' => array_values($temaIds),
         ];
+    }
+
+    /**
+     * @param array{
+     *     fatal: ?string,
+     *     preguntas: list<array<string, mixed>>,
+     *     omitidas: list<string>,
+     *     municipio: ?\App\Entity\Municipio,
+     *     temaMunicipal: ?\App\Entity\TemaMunicipal,
+     *     temasAleatorios: bool,
+     *     nombresTemas: list<string>,
+     *     temaIds: list<int>
+     * } $filtrado
+     */
+    private function vistaPdfPegadoMunicipal(PreguntasImpresion $impresion, array $filtrado, Request $request): Response
+    {
+        $datosExamen = $request->getSession()->get('examen_semanal_pegar');
+        $nombreExamen = is_array($datosExamen) ? trim((string) ($datosExamen['nombre'] ?? '')) : '';
+        if ($nombreExamen !== '') {
+            $titulo = $nombreExamen;
+        } elseif ($filtrado['temasAleatorios']) {
+            $titulo = 'Preguntas';
+        } else {
+            $titulo = (string) ($filtrado['temaMunicipal']?->getNombre() ?: 'Preguntas');
+        }
+
+        return $this->render(
+            'examen_semanal/pdf_bispol.html.twig',
+            $impresion->parametros($titulo, (string) ($filtrado['municipio']?->getNombre() ?: ''), $filtrado['preguntas'])
+        );
     }
 
     /**
