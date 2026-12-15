@@ -367,6 +367,7 @@ class NotificacionController extends AbstractController
                     \App\Entity\Notificacion::TIPO_EXAMEN_SEMANAL,
                     \App\Entity\Notificacion::TIPO_RESPUESTA_ARTICULO,
                     \App\Entity\Notificacion::TIPO_RESPUESTA_PREGUNTA,
+                    \App\Entity\Notificacion::TIPO_RESPUESTA_PSICOTECNICO,
                     \App\Entity\Notificacion::TIPO_GENERAL,
                 ]);
             

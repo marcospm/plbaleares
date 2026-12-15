@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\ArchivoPsicotecnico;
+use App\Http\EnteroDePeticion;
 use App\Entity\User;
 use App\Form\ArchivoPsicotecnicoType;
 use App\Repository\AperturaArchivoPsicotecnicoRepository;
@@ -42,9 +43,9 @@ class ArchivoPsicotecnicoController extends AbstractController
         AperturaArchivoPsicotecnicoRepository $aperturaRepository,
     ): Response {
         $search = trim((string) $request->query->get('search', ''));
-        $categoriaId = $request->query->getInt('categoria');
+        $categoriaId = EnteroDePeticion::opcional($request->query, 'categoria');
         $categoriaId = $categoriaId > 0 ? $categoriaId : null;
-        $dificultadId = $request->query->getInt('dificultad');
+        $dificultadId = EnteroDePeticion::opcional($request->query, 'dificultad');
         $dificultadId = $dificultadId > 0 ? $dificultadId : null;
         $grupos = $archivoRepository->findGruposParaAdmin($categoriaId, $search !== '' ? $search : null, $dificultadId);
         $archivoIds = $this->idsDeGrupos($grupos);

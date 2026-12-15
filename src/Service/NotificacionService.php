@@ -598,6 +598,31 @@ class NotificacionService
         $this->entityManager->flush();
     }
 
+    public function crearNotificacionRespuestaEjercicio(\App\Entity\EjercicioPsicotecnico $ejercicio, User $alumno, User $profesor, string $respuestaTexto): void
+    {
+        if ($profesor->getId() === $alumno->getId()) {
+            return;
+        }
+
+        $notificacion = new Notificacion();
+        $notificacion->setTipo(Notificacion::TIPO_RESPUESTA_PSICOTECNICO);
+        $notificacion->setTitulo('Respuesta en un psicotécnico');
+        $notificacion->setMensaje(
+            sprintf(
+                '%s ha respondido a tu mensaje sobre el ejercicio psicotécnico #%d: "%s"',
+                $profesor->getUsername(),
+                $ejercicio->getId(),
+                $respuestaTexto
+            )
+        );
+        $notificacion->setProfesor(null);
+        $notificacion->setAlumno($alumno);
+        $notificacion->setEjercicioPsicotecnico($ejercicio);
+
+        $this->registrarNotificacion($notificacion);
+        $this->entityManager->flush();
+    }
+
     /**
      * Crea notificaciones generales para todos los alumnos activos
      * Solo puede ser llamado por un administrador

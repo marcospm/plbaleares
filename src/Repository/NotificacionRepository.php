@@ -84,6 +84,7 @@ class NotificacionRepository extends ServiceEntityRepository
                 Notificacion::TIPO_EXAMEN_SEMANAL,
                 Notificacion::TIPO_RESPUESTA_ARTICULO,
                 Notificacion::TIPO_RESPUESTA_PREGUNTA,
+                Notificacion::TIPO_RESPUESTA_PSICOTECNICO,
                 Notificacion::TIPO_GENERAL,
             ])
             ->orderBy('n.fechaCreacion', 'DESC')
@@ -114,6 +115,7 @@ class NotificacionRepository extends ServiceEntityRepository
                 Notificacion::TIPO_EXAMEN_SEMANAL,
                 Notificacion::TIPO_RESPUESTA_ARTICULO,
                 Notificacion::TIPO_RESPUESTA_PREGUNTA,
+                Notificacion::TIPO_RESPUESTA_PSICOTECNICO,
                 Notificacion::TIPO_GENERAL,
             ])
             ->getQuery()
@@ -142,6 +144,7 @@ class NotificacionRepository extends ServiceEntityRepository
                 Notificacion::TIPO_EXAMEN_SEMANAL,
                 Notificacion::TIPO_RESPUESTA_ARTICULO,
                 Notificacion::TIPO_RESPUESTA_PREGUNTA,
+                Notificacion::TIPO_RESPUESTA_PSICOTECNICO,
                 Notificacion::TIPO_GENERAL,
             ])
             ->orderBy('n.fechaCreacion', 'DESC')

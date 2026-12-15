@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\AperturaArchivoPsicotecnico;
+use App\Http\EnteroDePeticion;
 use App\Entity\ArchivoPsicotecnico;
 use App\Entity\RealizacionArchivoPsicotecnico;
 use App\Entity\User;
@@ -32,9 +33,9 @@ class PsicotecnicoPublicoController extends AbstractController
         RealizacionArchivoPsicotecnicoRepository $realizacionRepository,
     ): Response {
         $search = trim((string) $request->query->get('search', ''));
-        $categoriaId = $request->query->getInt('categoria');
+        $categoriaId = EnteroDePeticion::opcional($request->query, 'categoria');
         $categoriaId = $categoriaId > 0 ? $categoriaId : null;
-        $dificultadId = $request->query->getInt('dificultad');
+        $dificultadId = EnteroDePeticion::opcional($request->query, 'dificultad');
         $dificultadId = $dificultadId > 0 ? $dificultadId : null;
         $estado = $request->query->getString('estado');
         if (!in_array($estado, ['pendiente', 'realizado'], true)) {

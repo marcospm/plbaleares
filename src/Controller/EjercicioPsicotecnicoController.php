@@ -3,10 +3,12 @@
 namespace App\Controller;
 
 use App\Entity\DificultadPsicotecnico;
+use App\Http\EnteroDePeticion;
 use App\Entity\EjercicioPsicotecnico;
 use App\Form\EjercicioPsicotecnicoType;
 use App\Repository\DificultadPsicotecnicoRepository;
 use App\Repository\EjercicioPsicotecnicoRepository;
+use App\Repository\MensajeEjercicioPsicotecnicoRepository;
 use App\Service\BloqueEjerciciosPsicotecnico;
 use App\Service\ExtractorPdfPsicotecnico;
 use App\Service\TiposEjercicioPsicotecnico;
@@ -38,7 +40,7 @@ class EjercicioPsicotecnicoController extends AbstractController
         if (!$tipos->es($tipo)) {
             $tipo = '';
         }
-        $dificultadId = $request->query->getInt('dificultad');
+        $dificultadId = EnteroDePeticion::opcional($request->query, 'dificultad');
         $texto = trim($request->query->getString('q'));
         $total = $ejercicioRepository->contar($tipo !== '' ? $tipo : null, $dificultadId > 0 ? $dificultadId : null, $texto);
         $paginas = max(1, (int) ceil($total / self::POR_PAGINA));
@@ -86,7 +88,12 @@ class EjercicioPsicotecnicoController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_ejercicio_psicotecnico_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
-    public function edit(Request $request, EjercicioPsicotecnico $ejercicio, EntityManagerInterface $entityManager): Response
+    public function edit(
+        Request $request,
+        EjercicioPsicotecnico $ejercicio,
+        EntityManagerInterface $entityManager,
+        MensajeEjercicioPsicotecnicoRepository $mensajesEjercicio,
+    ): Response
     {
         if (!$request->isMethod('POST')) {
             $ejercicio->setActivo(true);
@@ -101,9 +108,13 @@ class EjercicioPsicotecnicoController extends AbstractController
             return $this->redirectToRoute('app_ejercicio_psicotecnico_index');
         }
 
+        $reportes = $mensajesEjercicio->findMensajesPrincipales($ejercicio);
+
         return $this->render('psicotecnico/ejercicio_form.html.twig', [
             'form' => $form,
             'titulo' => 'Editar ejercicio',
+            'ejercicio' => $ejercicio,
+            'mensajes' => $reportes,
         ]);
     }
 
@@ -156,7 +167,7 @@ class EjercicioPsicotecnicoController extends AbstractController
         if ($tipo !== '') {
             $filtros['tipo'] = $tipo;
         }
-        $dificultad = $request->request->getInt('dificultad');
+        $dificultad = EnteroDePeticion::opcional($request->request, 'dificultad');
         if ($dificultad > 0) {
             $filtros['dificultad'] = $dificultad;
         }
@@ -195,7 +206,7 @@ class EjercicioPsicotecnicoController extends AbstractController
                 return $this->redirectToRoute('app_ejercicio_psicotecnico_pdf');
             }
 
-            $dificultad = $dificultades->find($request->getPayload()->getInt('dificultad'));
+            $dificultad = $dificultades->find(EnteroDePeticion::opcional($request->getPayload(), 'dificultad'));
             $subido = $request->files->get('pdf');
             if (!$dificultad instanceof DificultadPsicotecnico || !$dificultad->isActivo()) {
                 $this->addFlash('error', 'Elige un nivel de dificultad activo.');
@@ -321,7 +332,7 @@ class EjercicioPsicotecnicoController extends AbstractController
             $bloque = (string) ($guardado['bloque'] ?? '');
         }
 
-        $dificultad = $dificultades->find($request->getPayload()->getInt('dificultad', (int) ($guardado['dificultad_id'] ?? 0)));
+        $dificultad = $dificultades->find(EnteroDePeticion::opcional($request->getPayload(), 'dificultad', (int) ($guardado['dificultad_id'] ?? 0)));
         $session->set(self::SESION_LOTE, [
             'dificultad_id' => $dificultad instanceof DificultadPsicotecnico ? $dificultad->getId() : ($guardado['dificultad_id'] ?? 0),
             'bloque' => $bloque,

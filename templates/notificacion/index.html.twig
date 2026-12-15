@@ -64,7 +64,7 @@
                                 {% endif %}
                                 {% if notificacion.ejercicioPsicotecnico and is_granted('ROLE_ADMIN') %}
                                     <div style="margin-top: 0.5rem;">
-                                        <a href="{{ path('app_ejercicio_psicotecnico_edit', {'id': notificacion.ejercicioPsicotecnico.id}) }}" class="btn btn-sm btn-primary">
+                                        <a href="{{ path('app_ejercicio_psicotecnico_edit', {'id': notificacion.ejercicioPsicotecnico.id}) }}#reportes" class="btn btn-sm btn-primary">
                                             Ver ejercicio
                                         </a>
                                     </div>

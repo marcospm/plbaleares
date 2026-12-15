@@ -33,12 +33,12 @@
                                     (notificacion.tipo == 'tarea_eliminada' ? '🗑️' :
                                     (notificacion.tipo == 'examen_semanal' ? '📋' : 
                                     (notificacion.tipo == 'respuesta_articulo' ? '💬' : 
-                                    (notificacion.tipo == 'respuesta_pregunta' ? '💬' : 
+                                    (notificacion.tipo == 'respuesta_pregunta' or notificacion.tipo == 'respuesta_psicotecnico' ? '💬' : 
                                     (notificacion.tipo == 'general' ? '📢' : '📋'))))))))) %}
                     {% set color = notificacion.tipo == 'general' ? '#FF5722' :
                                     ('planificacion' in notificacion.tipo ? '#2196F3' : 
                                     (notificacion.tipo == 'examen_semanal' ? '#9C27B0' : 
-                                    (notificacion.tipo == 'respuesta_articulo' or notificacion.tipo == 'respuesta_pregunta' ? '#9C27B0' : '#4CAF50'))) %}
+                                    (notificacion.tipo == 'respuesta_articulo' or notificacion.tipo == 'respuesta_pregunta' or notificacion.tipo == 'respuesta_psicotecnico' ? '#9C27B0' : '#4CAF50'))) %}
                     
                     <div style="padding: 1rem; border: 1px solid #ddd; border-left: 4px solid {{ color }}; border-radius: 4px; background-color: {% if notificacion.leida %}#f8f9fa{% else %}#fff{% endif %};">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
@@ -84,7 +84,7 @@
                                         </a>
                                     </div>
                                 {% endif %}
-                                {% if notificacion.tipo == 'respuesta_pregunta' or notificacion.tipo == 'respuesta_articulo' %}
+                                {% if notificacion.tipo == 'respuesta_pregunta' or notificacion.tipo == 'respuesta_articulo' or notificacion.tipo == 'respuesta_psicotecnico' %}
                                     <div style="margin-top: 0.75rem; padding: 0.75rem; background-color: #f0f7ff; border-left: 3px solid #9C27B0; border-radius: 4px;">
                                         <small style="color: #666; font-weight: bold; display: block; margin-bottom: 0.5rem;">💬 Respuesta del profesor:</small>
                                         {% set mensajeCompleto = notificacion.mensaje %}

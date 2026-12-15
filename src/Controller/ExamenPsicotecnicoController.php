@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\DificultadPsicotecnico;
+use App\Http\EnteroDePeticion;
 use App\Entity\EjercicioPsicotecnico;
 use App\Entity\ExamenBorrador;
 use App\Entity\ExamenPsicotecnico;
@@ -163,7 +164,7 @@ class ExamenPsicotecnicoController extends AbstractController
             }
 
             $seleccion = $this->normalizarTipos($request->getPayload()->all('tipos'));
-            $dificultadId = $request->getPayload()->getInt('dificultad', 0);
+            $dificultadId = EnteroDePeticion::opcional($request->getPayload(), 'dificultad');
             $numero = $request->getPayload()->getInt('numero', 0);
             $minutos = $request->getPayload()->getInt('minutos', 0);
             $modoEstudio = $request->getPayload()->getBoolean('modo_estudio');

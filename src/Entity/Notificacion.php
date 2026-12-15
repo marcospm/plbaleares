@@ -27,6 +27,7 @@ class Notificacion
     public const TIPO_ERROR_PREGUNTA = 'error_pregunta';
     public const TIPO_ERROR_PSICOTECNICO = 'error_psicotecnico';
     public const TIPO_RESPUESTA_PREGUNTA = 'respuesta_pregunta';
+    public const TIPO_RESPUESTA_PSICOTECNICO = 'respuesta_psicotecnico';
     public const TIPO_GENERAL = 'general';
     public const TIPO_REGISTRO_USUARIO = 'registro_usuario';
     public const TIPO_MENSAJE_CONTACTO = 'mensaje_contacto';

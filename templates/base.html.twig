@@ -469,6 +469,9 @@
                                     } else if (notif.tipo === 'general') {
                                         icono = '📢';
                                         color = '#FF5722';
+                                    } else if (notif.tipo === 'respuesta_articulo' || notif.tipo === 'respuesta_pregunta' || notif.tipo === 'respuesta_psicotecnico') {
+                                        icono = '💬';
+                                        color = '#9C27B0';
                                     } else {
                                         icono = '📋';
                                         color = '#4CAF50';
@@ -482,7 +485,7 @@
                                 }
                                 {% if is_granted('ROLE_ADMIN') %}
                                 if (notif.ejercicioId) {
-                                    const urlEjercicio = '{{ path('app_ejercicio_psicotecnico_edit', {id: 999999}) }}'.replace('999999', notif.ejercicioId);
+                                    const urlEjercicio = '{{ path('app_ejercicio_psicotecnico_edit', {id: 999999}) }}'.replace('999999', notif.ejercicioId) + '#reportes';
                                     enlace += `<div style="margin-top: 0.35rem;"><a href="${urlEjercicio}" style="font-size: 0.8rem; color: var(--color-primary);">Ver ejercicio</a></div>`;
                                 }
                                 {% endif %}

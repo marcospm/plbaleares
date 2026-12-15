@@ -8,6 +8,9 @@
         <h1>{{ titulo }}</h1>
     </div>
     <div class="card-body">
+        {% if ejercicio is defined %}
+            {% include 'psicotecnico/_reportes_ejercicio.html.twig' with {mensajes: mensajes|default([])} %}
+        {% endif %}
         {{ form_start(form) }}
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
                 {{ form_row(form.tipo) }}
