@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>{% if mostrarRespuestas %}Respuestas - {% endif %}{{ titulo|default(examenSemanal.nombre) }}</title>
+    <title>{% if mostrarRespuestas %}Respuestas - {% endif %}{{ titulo ?? examenSemanal.nombre }}</title>
     <style>
         :root { --marino: #2a2744; }
         * { box-sizing: border-box; }
@@ -166,7 +166,7 @@
                         <section class="portada">
                             <div class="portada-caja">
                                 <img src="{{ absolute_url(asset('images/logo-bispol.png')) }}" alt="BISPOL Centre de Formació">
-                                <h1>{{ titulo|default(examenSemanal.nombre) }}</h1>
+                                <h1>{{ titulo ?? examenSemanal.nombre }}</h1>
                                 <p>{{ subtitulo|upper }}</p>
                             </div>
                         </section>
