@@ -105,40 +105,70 @@
             color: #555;
         }
         
-        .texto-boib-formateado {
-            background: white;
-            padding: 1.25rem;
-            border-radius: 6px;
-            border-left: 4px solid #28a745;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            line-height: 1.8;
-            font-size: 1rem;
+        .boib-resumen {
+            margin: 0 0 1rem;
             color: #333;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            text-align: justify;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
         }
-        
-        .texto-boib-formateado mark {
-            background: #ffeb3b;
-            padding: 0.15rem 0.25rem;
-            border-radius: 3px;
-            font-weight: 600;
-            color: #000;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+
+        .boib-anuncio {
+            display: flex;
+            gap: 1.25rem;
+            justify-content: space-between;
+            background: white;
+            padding: 1rem 1.25rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
         }
-        
-        .texto-boib-formateado .termino-destacado {
-            background: #e3f2fd;
-            padding: 0.15rem 0.5rem;
-            border-radius: 4px;
-            font-weight: 600;
-            color: #1976d2;
-            display: inline-block;
-            margin-bottom: 0.5rem;
+
+        .boib-anuncio + .boib-anuncio {
+            margin-top: 0.75rem;
         }
-        
+
+        .boib-anuncio-seccion,
+        .boib-anuncio-registro {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .boib-anuncio-organismo {
+            margin: 0.35rem 0;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .boib-anuncio-titulo {
+            margin: 0 0 0.5rem;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .boib-anuncio-titulo mark {
+            background: #fff3a3;
+            color: inherit;
+        }
+
+        .boib-anuncio-enlaces {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .boib-anuncio-pagina {
+            flex-shrink: 0;
+            text-align: right;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .boib-anuncio-pagina strong {
+            display: block;
+            font-size: 1.15rem;
+            color: var(--color-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
         .resultado-item .enlaces {
             display: flex;
             gap: 1rem;
@@ -295,15 +325,14 @@
                 font-size: 0.9rem !important;
             }
             
-            .texto-boib-formateado {
-                padding: 1rem !important;
-                font-size: 0.9rem !important;
-                line-height: 1.6 !important;
+            .boib-anuncio {
+                flex-direction: column-reverse;
+                gap: 0.5rem;
+                padding: 1rem;
             }
             
-            .texto-boib-formateado mark {
-                padding: 0.1rem 0.2rem !important;
-                font-size: 0.9rem;
+            .boib-anuncio-pagina {
+                text-align: left;
             }
             
             /* Grid de resultados */
@@ -347,7 +376,7 @@
     <div class="card-header">
         <div class="boib-header">
             <h1>📋 BOIB - Boletín Oficial de las Islas Baleares</h1>
-            <p>Búsqueda automática de entradas relacionadas con policía, policía local, proceso unificado y OEP</p>
+            <p>Anuncios de policía y del proceso unificado de cada boletín, con su sección y su página en el sumario</p>
         </div>
     </div>
     <div class="card-body">
@@ -396,8 +425,7 @@
                                 <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
                                     {% if item.urlSumario %}
                                         <button type="button" class="btn btn-primary consultar-sumario-btn" 
-                                                data-url="{{ item.urlSumario }}" 
-                                                data-titulo="{{ item.titulo|e }}"
+                                                data-url="{{ path('app_boib_consultar', {ano: item.ano, id: item.id}) }}"
                                                 style="padding: 0.6rem 1.5rem; font-weight: 600;">
                                             🔍 Consultar Sumario
                                         </button>
@@ -442,82 +470,37 @@
 </div>
 
 <script>
-    // Función para formatear el texto del BOIB y mejorar su legibilidad
-    function formatearTextoBoib(texto) {
-        if (!texto) return '';
-        
-        // Limpiar espacios múltiples
-        texto = texto.replace(/\s+/g, ' ');
-        
-        // Separar palabras que estén juntas (detectar cuando hay una minúscula seguida de mayúscula)
-        // Ejemplo: "ayuntamientoPolicía" -> "ayuntamiento Policía"
-        texto = texto.replace(/([a-záéíóúñü])([A-ZÁÉÍÓÚÑ])/g, '$1 $2');
-        
-        // Separar palabras comunes que suelen aparecer juntas
-        const palabrasComunes = [
-            'ayuntamiento', 'municipio', 'policía', 'policia', 'consejo', 'gobierno',
-            'comunidad', 'islas', 'baleares', 'artículo', 'articulo', 'número', 'numero',
-            'subinspector', 'inspector', 'oficial', 'agente', 'proceso', 'unificado',
-            'convocatoria', 'plaza', 'plazas', 'oferta', 'empleo', 'público', 'publico',
-            'plazo', 'presentación', 'presentacion', 'solicitudes', 'requisitos',
-            'título', 'titulo', 'diploma', 'formación', 'formacion', 'experiencia',
-            'bases', 'reguladora', 'reguladoras', 'normativa', 'orden', 'decreto'
-        ];
-        
-        // Buscar y separar patrones comunes (mejorado)
-        palabrasComunes.forEach(function(palabra) {
-            // Separar si aparece seguida de otra palabra sin espacio (mayúscula)
-            const regex = new RegExp('(' + palabra + ')([A-ZÁÉÍÓÚÑ][a-záéíóúñü]{2,})', 'gi');
-            texto = texto.replace(regex, '$1 $2');
-            
-            // Separar si aparece después de otra palabra sin espacio (minúscula seguida de mayúscula)
-            const regex2 = new RegExp('([a-záéíóúñü]{3,})(' + palabra + ')', 'gi');
-            texto = texto.replace(regex2, '$1 $2');
-            
-            // Caso especial: palabra común seguida de número o artículo
-            const regex3 = new RegExp('(' + palabra + ')(art\.|núm\.|nº|número)', 'gi');
-            texto = texto.replace(regex3, '$1 $2');
-        });
-        
-        // Separar números de palabras (ej: "artículo1" -> "artículo 1")
-        texto = texto.replace(/([a-záéíóúñü])(\d+)/gi, '$1 $2');
-        texto = texto.replace(/(\d+)([a-záéíóúñü])/gi, '$1 $2');
-        
-        // Separar artículos y números comunes
-        texto = texto.replace(/(art\.|núm\.|nº|número|articulo|numero)([A-Za-zÁÉÍÓÚáéíóúÑñ])/gi, '$1 $2');
-        
-        // Agregar espacios después de signos de puntuación si no los tienen
-        texto = texto.replace(/([.,;:])([A-Za-zÁÉÍÓÚáéíóúÑñ])/g, '$1 $2');
-        
-        // Normalizar espacios alrededor de comillas y paréntesis
-        texto = texto.replace(/\s*([()""''])\s*/g, '$1 ');
-        texto = texto.replace(/\s*([()""''])\s*([.,;:!?])/g, '$1$2');
-        
-        // Agregar saltos de línea lógicos
-        // Después de puntos seguidos, puntos y comas, dos puntos, etc.
-        texto = texto.replace(/([.!?])\s+([A-ZÁÉÍÓÚÑ])/g, '$1\n\n$2');
-        texto = texto.replace(/([:;])\s+([A-ZÁÉÍÓÚÑ])/g, '$1\n$2');
-        
-        // Limpiar espacios al inicio de líneas
-        texto = texto.split('\n').map(function(linea) {
-            return linea.trim();
-        }).join('\n');
-        
-        // Limpiar líneas vacías múltiples
-        texto = texto.replace(/\n{3,}/g, '\n\n');
-        
-        // Capitalizar la primera letra de cada párrafo
-        texto = texto.split('\n\n').map(function(parrafo) {
-            parrafo = parrafo.trim();
-            if (parrafo && parrafo.length > 0) {
-                return parrafo.charAt(0).toUpperCase() + parrafo.slice(1);
-            }
-            return parrafo;
-        }).join('\n\n');
-        
-        return texto.trim();
+    function escaparBoib(texto) {
+        const div = document.createElement('div');
+        div.textContent = texto || '';
+        return div.innerHTML.replace(/"/g, '&quot;');
     }
-    
+
+    // Un anuncio del sumario: dónde está (sección, organismo y página) y sus enlaces
+    function pintarAnuncioBoib(anuncio) {
+        const seccion = [anuncio.seccion, anuncio.subseccion].filter(Boolean).map(escaparBoib).join(' › ');
+        const titulo = escaparBoib(anuncio.titulo)
+            .replace(/polic[ií]as?(?:\s+local(?:es)?)?|subinspector(?:\/?as?|es)?|proceso\s+(?:selectivo\s+)?unificado/gi, '<mark>$&</mark>');
+
+        let enlaces = '';
+        if (anuncio.urlPdf) {
+            enlaces += '<a href="' + escaparBoib(anuncio.urlPdf) + '" target="_blank" rel="noopener noreferrer">Abrir el anuncio en PDF</a>';
+        }
+        if (anuncio.urlHtml) {
+            enlaces += '<a href="' + escaparBoib(anuncio.urlHtml) + '" target="_blank" rel="noopener noreferrer">Leer en la web</a>';
+        }
+
+        return '<article class="boib-anuncio"><div>'
+            + '<div class="boib-anuncio-seccion">' + seccion + '</div>'
+            + (anuncio.organismo ? '<div class="boib-anuncio-organismo">' + escaparBoib(anuncio.organismo) + '</div>' : '')
+            + '<p class="boib-anuncio-titulo">' + titulo + '</p>'
+            + (anuncio.registro ? '<div class="boib-anuncio-registro">Número de registro ' + escaparBoib(anuncio.registro) + '</div>' : '')
+            + '<div class="boib-anuncio-enlaces">' + enlaces + '</div>'
+            + '</div>'
+            + (anuncio.pagina ? '<div class="boib-anuncio-pagina">Página <strong>' + escaparBoib(anuncio.pagina) + '</strong></div>' : '')
+            + '</article>';
+    }
+
     // Usar delegación de eventos para que funcione incluso con contenido cargado dinámicamente
     (function() {
         function manejarClickConsultar(e) {
@@ -528,7 +511,6 @@
             e.stopPropagation();
             
             const url = boton.getAttribute('data-url');
-            const titulo = boton.getAttribute('data-titulo');
             const resultadoDiv = boton.closest('.resultado-item').querySelector('.resultado-consulta');
             const loadingDiv = resultadoDiv.querySelector('.loading-consulta');
             const contentDiv = resultadoDiv.querySelector('.resultado-consulta-content');
@@ -544,53 +526,21 @@
             boton.textContent = 'Consultando...';
             
             // Hacer la petición
-            fetch('{{ path('app_boib_consultar') }}?consultar=' + encodeURIComponent(url))
+            fetch(url)
                 .then(response => response.json())
                 .then(data => {
                     loadingDiv.style.display = 'none';
                     contentDiv.style.display = 'block';
                     
                     if (data.success) {
-                        if (data.extractos && data.extractos.length > 0) {
-                            let html = '<div style="background: #d4edda; border: 1px solid #c3e6cb; border-radius: 4px; padding: 1rem; margin-bottom: 1rem;">';
-                            html += '<strong style="color: #155724; display: block; margin-bottom: 0.75rem; font-size: 1.1rem;">✅ Referencias encontradas (' + data.totalExtractos + '):</strong>';
-                            
-                            if (data.terminosEncontrados && data.terminosEncontrados.length > 0) {
-                                html += '<div style="margin-bottom: 1rem; padding: 0.75rem; background: white; border-radius: 4px; border: 1px solid #c3e6cb;">';
-                                html += '<strong style="color: #155724; display: block; margin-bottom: 0.5rem;">Términos encontrados:</strong>';
-                                html += '<div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">';
-                                data.terminosEncontrados.forEach(function(termino) {
-                                    html += '<span style="background: #28a745; color: white; padding: 0.25rem 0.75rem; border-radius: 3px; font-size: 0.85rem; font-weight: 500;">' + termino + '</span>';
-                                });
-                                html += '</div>';
-                                html += '</div>';
-                            }
-                            
-                            html += '<div style="display: grid; gap: 1.25rem;">';
-                            data.extractos.forEach(function(extracto, index) {
-                                // Formatear el texto para mejorar legibilidad
-                                let textoFormateado = formatearTextoBoib(extracto.texto);
-                                
-                                html += '<div class="texto-boib-formateado">';
-                                html += '<div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid #e0e0e0;">';
-                                html += '<span style="background: #28a745; color: white; padding: 0.3rem 0.75rem; border-radius: 5px; font-size: 0.85rem; font-weight: 700;">#' + (index + 1) + '</span>';
-                                html += '<span class="termino-destacado">🔍 ' + extracto.termino + '</span>';
-                                html += '</div>';
-                                
-                                // Resaltar el término encontrado en el texto formateado
-                                let textoResaltado = textoFormateado.replace(
-                                    new RegExp('(' + extracto.termino.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'),
-                                    '<mark>$1</mark>'
-                                );
-                                
-                                html += '<div style="margin-top: 0.5rem;">' + textoResaltado + '</div>';
-                                html += '</div>';
-                            });
-                            html += '</div>';
-                            html += '</div>';
-                            contentDiv.innerHTML = html;
+                        if (data.anuncios.length > 0) {
+                            contentDiv.innerHTML = '<p class="boib-resumen"><strong>' + data.anuncios.length
+                                + (data.anuncios.length === 1 ? ' anuncio' : ' anuncios') + '</strong> de policía entre los '
+                                + data.total + ' del boletín</p>'
+                                + data.anuncios.map(pintarAnuncioBoib).join('');
                         } else {
-                            contentDiv.innerHTML = '<div style="background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 1rem; color: #856404;">⚠️ No se encontraron referencias a policía, proceso unificado u OEP en este sumario.</div>';
+                            contentDiv.innerHTML = '<p class="boib-resumen">Ninguno de los ' + data.total
+                                + ' anuncios de este boletín menciona a la policía ni el proceso unificado.</p>';
                         }
                     } else {
                         contentDiv.innerHTML = '<div style="background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; padding: 1rem; color: #721c24;">❌ Error: ' + (data.error || 'Error desconocido') + '</div>';
