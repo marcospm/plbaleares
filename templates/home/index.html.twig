@@ -215,47 +215,6 @@
             font-size: 1rem;
         }
         
-        .stats-section {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            padding: 4rem 2rem;
-            margin: 4rem -1rem;
-            border-radius: 0;
-        }
-        
-        .stats-container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-        }
-        
-        .stat-item {
-            text-align: center;
-            padding: 1.5rem;
-        }
-        
-        .stat-icon {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-        }
-        
-        .stat-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #0071B5;
-            margin-bottom: 0.5rem;
-        }
-        
-        .stat-description {
-            color: #666;
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-        
         .cta-section {
             background: linear-gradient(135deg, #0071B5 0%, #005a8f 100%);
             color: white;
@@ -390,8 +349,8 @@
             <h1 class="hero-title">BISPOL - Aula Virtual</h1>
             <p class="hero-subtitle">
                 La plataforma más completa para preparar tu oposición en las Islas Baleares. 
-                Accede a exámenes personalizados, contenido actualizado, planificaciones de estudio 
-                y herramientas de gamificación para optimizar tu aprendizaje.
+                Accede a exámenes personalizados, tests psicotécnicos, contenido actualizado, 
+                planificaciones de estudio y herramientas de gamificación.
             </p>
             {% if not app.user %}
                 <div class="hero-buttons">
@@ -431,11 +390,22 @@
                 <span class="feature-icon">📅</span>
                 <h3 class="feature-title">Exámenes Semanales</h3>
                 <p class="feature-description">
-                    Participa en exámenes semanales programados por tus profesores. 
-                    Compite con otros opositores, consulta rankings en tiempo real 
-                    y mejora tu posición semana a semana.
+                    Exámenes de temario, municipales, de convocatoria o psicotécnicos, programados por tu profesor.
+                    Hazlos online, anota el resultado si los haces en papel, abre el PDF y calcula la nota.
+                    Cuando ya han cerrado, consultas las soluciones y los marcas como realizados.
+                    Si uno es solo para ti, lo verás indicado.
                 </p>
                 </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🧠</span>
+                <h3 class="feature-title">Tests psicotécnicos</h3>
+                <p class="feature-description">
+                    Practica por áreas, dificultad y número de ejercicios, con temporizador.
+                    El modo estudio enseña la solución al responder, y puedes repetir solo los que has fallado.
+                    Consejos prácticos muestra un ejemplo y cómo resolver cada tipo de ejercicio.
+                </p>
+            </div>
 
                 <!-- Planificaciones -->
             <div class="feature-card">
@@ -545,55 +515,6 @@
                     Aprende de tus errores, refuerza tus conocimientos y mejora 
                     con cada intento gracias al sistema de retroalimentación completa.
                 </p>
-            </div>
-        </div>
-
-        <!-- Stats Section -->
-        <div class="stats-section">
-            <div class="stats-container">
-                <h2 class="section-title" style="color: #0071B5; margin-bottom: 3rem;">¿Por qué elegir BISPOL?</h2>
-                <div class="stats-grid">
-                    <div class="stat-item">
-                        <div class="stat-icon">✅</div>
-                        <div class="stat-title">30 Temas Completos</div>
-                        <div class="stat-description">Todos los temas de la oposición organizados y accesibles en formato PDF de alta calidad.</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-icon">✅</div>
-                        <div class="stat-title">Sistema de Notas Real</div>
-                        <div class="stat-description">Calificación de 0 a 20 puntos con penalización por errores, igual que en la oposición oficial.</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-icon">✅</div>
-                        <div class="stat-title">Acceso 24/7</div>
-                        <div class="stat-description">Estudia cuando quieras, desde cualquier dispositivo. Tu progreso se guarda automáticamente.</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-icon">✅</div>
-                        <div class="stat-title">Contenido Actualizado</div>
-                        <div class="stat-description">Leyes y artículos actualizados según las bases oficiales de la convocatoria actual.</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-icon">✅</div>
-                        <div class="stat-title">Planificación Inteligente</div>
-                        <div class="stat-description">Recibe planificaciones semanales con horarios, temas y tareas específicas para optimizar tu estudio.</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-icon">✅</div>
-                        <div class="stat-title">Foro de Preguntas</div>
-                        <div class="stat-description">Haz preguntas sobre artículos y obtén respuestas de profesores y otros opositores.</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-icon">✅</div>
-                        <div class="stat-title">Estadísticas Avanzadas</div>
-                        <div class="stat-description">Visualiza tu rendimiento por tema, dificultad y tipo de examen con gráficos y porcentajes detallados.</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-icon">✅</div>
-                        <div class="stat-title">Soporte Profesional</div>
-                        <div class="stat-description">Profesores disponibles para resolver dudas, crear exámenes y guiar tu preparación.</div>
-                    </div>
-                </div>
             </div>
         </div>
 

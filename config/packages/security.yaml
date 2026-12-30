@@ -60,6 +60,7 @@ security:
         # Rutas de administración de Redis solo para administradores
         - { path: ^/redis, roles: ROLE_ADMIN }
         - { path: ^/admin/examenes-gratuitos, roles: ROLE_ADMIN }
+        - { path: ^/admin/horario-academia, roles: ROLE_ADMIN }
         # Todas las demás rutas requieren autenticación
         - { path: ^/, roles: ROLE_USER }
 

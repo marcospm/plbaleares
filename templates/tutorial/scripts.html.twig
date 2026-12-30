@@ -12,17 +12,13 @@
         }
         
         const wasActive = section.classList.contains('active');
+        const content = section.querySelector('.tutorial-section-content');
         section.classList.toggle('active');
-        
-        // Forzar reflow para asegurar que la animación se ejecute
-        void section.offsetHeight;
-        
-        // Si se está abriendo, asegurar que el contenido sea visible
+
         if (!wasActive) {
-            const content = section.querySelector('.tutorial-section-content');
-            if (content) {
-                content.style.maxHeight = content.scrollHeight + 'px';
-            }
+            abrir(content);
+        } else {
+            cerrar(content);
         }
     };
 
@@ -35,17 +31,14 @@
         }
         
         const wasActive = subsection.classList.contains('active');
+        const content = subsection.querySelector('.subsection-content');
         subsection.classList.toggle('active');
-        
-        // Forzar reflow para asegurar que la animación se ejecute
-        void subsection.offsetHeight;
-        
-        // Si se está abriendo, asegurar que el contenido sea visible
+
         if (!wasActive) {
-            const content = subsection.querySelector('.subsection-content');
-            if (content) {
-                content.style.maxHeight = content.scrollHeight + 'px';
-            }
+            abrir(content);
+            abrir(subsection.closest('.tutorial-section-content'));
+        } else {
+            cerrar(content);
         }
     };
 
@@ -55,10 +48,7 @@
         if (section) {
             if (!section.classList.contains('active')) {
                 section.classList.add('active');
-                const content = section.querySelector('.tutorial-section-content');
-                if (content) {
-                    content.style.maxHeight = content.scrollHeight + 'px';
-                }
+                abrir(section.querySelector('.tutorial-section-content'));
             }
             // Scroll suave a la sección
             setTimeout(() => {
@@ -74,35 +64,24 @@
         const allExpanded = Array.from(sections).every(s => s.classList.contains('active'));
         
         sections.forEach(section => {
+            const content = section.querySelector('.tutorial-section-content');
             if (allExpanded) {
                 section.classList.remove('active');
-                const content = section.querySelector('.tutorial-section-content');
-                if (content) {
-                    content.style.maxHeight = '0';
-                }
+                cerrar(content);
             } else {
                 section.classList.add('active');
-                const content = section.querySelector('.tutorial-section-content');
-                if (content) {
-                    content.style.maxHeight = content.scrollHeight + 'px';
-                }
+                abrir(content);
             }
         });
-        
-        // También expandir/colapsar todas las subsecciones
+
         subsections.forEach(subsection => {
+            const content = subsection.querySelector('.subsection-content');
             if (allExpanded) {
                 subsection.classList.remove('active');
-                const content = subsection.querySelector('.subsection-content');
-                if (content) {
-                    content.style.maxHeight = '0';
-                }
+                cerrar(content);
             } else {
                 subsection.classList.add('active');
-                const content = subsection.querySelector('.subsection-content');
-                if (content) {
-                    content.style.maxHeight = content.scrollHeight + 'px';
-                }
+                abrir(content);
             }
         });
     };
@@ -113,10 +92,22 @@
         if (firstSection && !firstSection.classList.contains('active')) {
             firstSection.classList.add('active');
             const content = firstSection.querySelector('.tutorial-section-content');
-            if (content) {
-                content.style.maxHeight = content.scrollHeight + 'px';
-            }
+            abrir(content);
         }
+    }
+
+    function abrir(content) {
+        if (!content) {
+            return;
+        }
+        content.style.maxHeight = 'none';
+    }
+
+    function cerrar(content) {
+        if (!content) {
+            return;
+        }
+        content.style.maxHeight = '0px';
     }
 
     // Ejecutar cuando el DOM esté listo

@@ -43,6 +43,7 @@ class BreadcrumbExtension extends AbstractExtension
             // Alumno - Planificación
             'app_planificacion_alumno_index' => ['label' => 'Planificación', 'parent' => 'app_dashboard'],
             'app_planificacion_alumno_dia' => ['label' => 'Planificación del Día', 'parent' => 'app_planificacion_alumno_index'],
+            'app_planificacion_alumno_horario_academia' => ['label' => 'Horario de la academia', 'parent' => 'app_planificacion_alumno_index'],
             
             // Alumno - Contenido
             'app_ley_publico_index' => ['label' => 'Leyes', 'parent' => 'app_dashboard'],
@@ -250,6 +251,7 @@ class BreadcrumbExtension extends AbstractExtension
             'app_tutorial_admin' => ['label' => 'Tutorial Admin', 'parent' => 'app_dashboard'],
             
             // Logs (Admin)
+            'app_horario_academia_index' => ['label' => 'Horario de la academia', 'parent' => 'app_dashboard'],
             'app_log_index' => ['label' => 'Logs', 'parent' => 'app_dashboard'],
             'app_informe_uso_index' => ['label' => 'Informe de uso', 'parent' => 'app_dashboard'],
             'app_informe_uso_pdf' => ['label' => 'PDF del informe', 'parent' => 'app_informe_uso_index'],

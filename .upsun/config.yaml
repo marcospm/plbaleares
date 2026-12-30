@@ -93,7 +93,8 @@ applications:
           public/archivos_psicotecnicos \
           public/psicotecnico_figuras \
           public/videos \
-          var/examenes-gratuitos
+          var/examenes-gratuitos \
+          var/horarios_academia
 
         # Ejecutar composer install sin scripts (cache:clear requiere REDIS_URL que no está disponible durante el build)
         # Los scripts se ejecutarán en el deploy hook donde REDIS_URL está disponible desde PLATFORM_RELATIONSHIPS
@@ -117,8 +118,8 @@ applications:
         # El montaje /var tapa la carpeta creada en build. Hay que crearla
         # aquí, ya con el disco persistente montado, y dejarla escribible
         # para que PHP pueda subir y borrar los PDF.
-        mkdir -p var/examenes-gratuitos
-        chmod 775 var/examenes-gratuitos || true
+        mkdir -p var/examenes-gratuitos var/horarios_academia
+        chmod 775 var/examenes-gratuitos var/horarios_academia || true
 
         # Configurar REDIS_URL desde PLATFORM_RELATIONSHIPS
         # Upsun expone variables *_URL basadas en el nombre de la relationship key

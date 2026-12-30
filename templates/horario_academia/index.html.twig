@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Horario de la academia{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="mb-0">Horario de la academia</h1>
+        <p style="margin: 0.5rem 0 0; color: rgba(255,255,255,0.92); font-weight: 400; font-size: 0.95rem;">
+            Sube el PDF del horario mensual. Los alumnos lo verán al entrar en Planificación.
+            Si subes otro PDF del mismo mes, sustituye al anterior.
+        </p>
+    </div>
+    <div class="card-body">
+        <div class="card mb-4" style="border-left: 4px solid #1a4d7a;">
+            <div class="card-body">
+                <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Subir o sustituir un horario</h2>
+                {{ form_start(form) }}
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            {{ form_row(form.mes) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form_row(form.anio) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form_row(form.archivo) }}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Guardar horario</button>
+                {{ form_end(form) }}
+            </div>
+        </div>
+
+        {% if horarios|length > 0 %}
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Mes</th>
+                            <th>Archivo</th>
+                            <th>Subido</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for horario in horarios %}
+                            <tr>
+                                <td><strong>{{ horario.etiqueta }}</strong></td>
+                                <td>{{ horario.nombreArchivoOriginal ?: 'horario.pdf' }}</td>
+                                <td>
+                                    {{ horario.fechaSubida|date('d/m/Y H:i') }}
+                                    {% if horario.subidoPor %}
+                                        <div style="font-size: 0.85rem; color: #666;">{{ horario.subidoPor.username }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                        <a href="{{ path('app_horario_academia_pdf', {id: horario.id}) }}" class="btn btn-sm btn-primary" target="_blank" rel="noopener">Ver PDF</a>
+                                        <form method="post" action="{{ path('app_horario_academia_eliminar', {id: horario.id}) }}" onsubmit="return confirm('¿Eliminar el horario de {{ horario.etiqueta }}? Los alumnos dejarán de verlo.');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('eliminar_horario_academia' ~ horario.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info mb-0">
+                Todavía no hay ningún horario publicado. Sube el PDF del mes para que los alumnos puedan verlo.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,17 +1,18 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mi Planificación Semanal{% endblock %}
+{% block title %}Planificación{% endblock %}
 
 {% block body %}
+{% include 'planificacion_alumno/_horario_academia.html.twig' %}
 <div class="card">
     <div class="card-header">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <h1 class="mb-0">{% if sinPlanificacion is defined and sinPlanificacion %}Mi Planificación Semanal{% else %}Mi Planificación Semanal{% endif %}</h1>
+            <h1 class="mb-0">Mi planificación</h1>
             {% if sinPlanificacion is not defined or not sinPlanificacion %}
             <div class="week-navigation-wrapper">
                 {# Botón Semana Anterior #}
                 {% if semanaAnterior %}
-                    <a href="{{ path('app_planificacion_alumno_index', {'semana': semanaAnterior|date('Y-m-d')}) }}" 
+                    <a href="{{ path('app_planificacion_alumno_index', {'semana': semanaAnterior|date('Y-m-d')}|merge(horarioAcademia ? {'horario': horarioAcademia.id} : {})) }}" 
                        class="week-nav-btn week-nav-btn-prev" 
                        title="Semana anterior">
                         <span class="week-nav-icon">‹</span>
@@ -38,7 +39,7 @@
                 </div>
                 
                 {# Botón Semana Siguiente #}
-                <a href="{{ path('app_planificacion_alumno_index', {'semana': semanaSiguiente|date('Y-m-d')}) }}" 
+                <a href="{{ path('app_planificacion_alumno_index', {'semana': semanaSiguiente|date('Y-m-d')}|merge(horarioAcademia ? {'horario': horarioAcademia.id} : {})) }}" 
                    class="week-nav-btn week-nav-btn-next" 
                    title="Semana siguiente">
                     <span class="week-nav-icon">›</span>
@@ -46,7 +47,7 @@
                 
                 {# Botón Hoy #}
                 {% if not esSemanaActual %}
-                    <a href="{{ path('app_planificacion_alumno_index') }}" 
+                    <a href="{{ path('app_planificacion_alumno_index', horarioAcademia ? {'horario': horarioAcademia.id} : {}) }}" 
                        class="week-nav-btn-today" 
                        title="Ir a la semana actual">
                         Hoy
@@ -121,9 +122,9 @@
     <div class="card-body">
         {% if sinPlanificacion is defined and sinPlanificacion %}
             <div class="alert alert-warning text-center" style="padding: 2rem; margin: 2rem 0;">
-                <h4 style="margin-bottom: 1rem;">📅 No tienes planificaciones asignadas</h4>
+                <h4 style="margin-bottom: 1rem;">📅 No tienes una planificación personal asignada</h4>
                 <p style="font-size: 1.1rem; margin-bottom: 1.5rem;">
-                    Para empezar con una planificación, contacta con tu profesor.
+                    El horario de la academia está arriba. La planificación personal la asigna tu profesor.
                 </p>
                 <a href="{{ path('app_contacto') }}" class="btn btn-primary">Contactar con el Profesor</a>
             </div>

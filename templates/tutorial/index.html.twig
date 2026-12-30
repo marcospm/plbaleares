@@ -58,9 +58,14 @@
             transition: max-height 0.3s ease, padding 0.3s ease;
         }
         
+        .tutorial-section.active {
+            overflow: visible;
+        }
+
         .tutorial-section.active .tutorial-section-content {
             padding: 1.5rem;
-            max-height: 10000px;
+            max-height: none;
+            overflow: visible;
         }
         
         .accordion-icon {
@@ -276,9 +281,14 @@
             background: white;
         }
         
+        .subsection.active {
+            overflow: visible;
+        }
+
         .subsection.active .subsection-content {
             padding: 1rem;
-            max-height: 10000px;
+            max-height: none;
+            overflow: visible;
         }
         
         .subsection-icon {
@@ -352,11 +362,13 @@
                 <li><strong>Exámenes:</strong> Menú desplegable con:
                     <ul>
                         <li>📝 Exámenes (exámenes normales)</li>
+                        <li>🧠 Test psicotécnico</li>
                         <li>📋 Exámenes por Plantillas</li>
                         <li>📅 Exámenes Semanales</li>
                         <li>⚠️ Exámenes de Riesgo</li>
                         <li>📄 Informe mensual (PDF por mes y año, solo tu actividad)</li>
                         <li>📊 Historial de Exámenes</li>
+                        <li>🧠 Historial psicotécnico</li>
                         <li>👥 Historial de Exámenes del Grupo (si perteneces a un grupo)</li>
                     </ul>
                 </li>
@@ -533,8 +545,8 @@
         </div>
         <div class="tutorial-section-content">
         <p>
-            La planificación te ayuda a organizar tu tiempo de estudio de forma eficiente. 
-            Tu profesor crea planificaciones personalizadas para ti con horarios y actividades específicas.
+            En Planificación verás el horario mensual de la academia en PDF.
+            Debajo está tu planificación personal, con las actividades que te asigne tu profesor.
         </p>
         
         <div class="subsection" id="sub-3-1">
@@ -545,9 +557,10 @@
             <div class="subsection-content">
                 <div class="step-box">
                     <strong>Paso 1:</strong> Ve al menú y selecciona "Planificación"<br>
-                    <strong>Paso 2:</strong> Verás un calendario semanal con todas tus actividades<br>
-                    <strong>Paso 3:</strong> Puedes navegar entre semanas usando las flechas de navegación<br>
-                    <strong>Paso 4:</strong> Haz clic en un día específico para ver más detalles
+                    <strong>Paso 2:</strong> Arriba verás el horario de la academia del mes, en PDF<br>
+                    <strong>Paso 3:</strong> Debajo está tu planificación personal, con un calendario semanal<br>
+                    <strong>Paso 4:</strong> Puedes navegar entre semanas usando las flechas de navegación<br>
+                    <strong>Paso 5:</strong> Haz clic en un día específico para ver más detalles
                 </div>
             </div>
         </div>
@@ -689,10 +702,11 @@
                     <ul class="feature-list">
                         <li>Tienen una fecha de apertura (cuándo se pueden empezar a realizar)</li>
                         <li>Tienen una fecha de cierre (hasta cuándo se pueden realizar)</li>
-                        <li>Pueden ser de tipo general, municipal o de convocatoria</li>
-                        <li>Algunos exámenes pueden estar asignados a grupos específicos</li>
-                        <li>Puedes realizarlos en cualquier momento dentro del período de apertura</li>
-                        <li>Tienen su propio ranking con todos los alumnos que lo han realizado</li>
+                        <li>Pueden ser de temario, municipales, de convocatoria o psicotécnicos</li>
+                        <li>Si es solo para ti, verás la marca «Solo para ti». Si es de tu grupo, verás «De tu grupo»</li>
+                        <li>Puedes hacerlos online dentro del período de apertura, o anotar el resultado si lo has hecho en papel</li>
+                        <li>Cada examen tiene una calculadora. Usa los fallos que restan un acierto según sea de temas o psicotécnico</li>
+                        <li>Los que ya han cerrado se consultan en «Ya pasados»: puedes buscarlos, marcarlos como realizados y ver el PDF y las soluciones</li>
                     </ul>
                 </div>
                 
@@ -700,10 +714,12 @@
                     <strong>Para realizar un examen semanal:</strong>
                     <ol style="padding-left: 1.5rem;">
                         <li>Ve a "Exámenes" → "Exámenes Semanales"</li>
-                        <li>Verás los exámenes disponibles (los que están dentro de su período de apertura)</li>
-                        <li>Haz clic en "Realizar Examen Online"</li>
-                        <li>Completa el examen igual que un examen normal</li>
-                        <li>Al finalizar, tus resultados se guardan automáticamente</li>
+                        <li>En «En curso» están los abiertos. Cada uno indica si es de temario, municipal, de convocatoria o psicotécnico</li>
+                        <li>«Hacer online» empieza el examen. Si lo dejaste a medias, el botón pasa a «Continuar»</li>
+                        <li>«Anotar resultado» guarda aciertos y fallos si lo hiciste en papel. La nota se calcula sola</li>
+                        <li>«PDF» abre el examen para imprimirlo o guardarlo. La cabecera de BISPOL se repite en cada página, separada de las preguntas</li>
+                        <li>Cuando ya está cerrado, en «Ya pasados» puedes descargar el PDF y las soluciones, usar la calculadora y pulsar «Marcar como realizado»</li>
+                        <li>Puedes buscar los pasados por nombre y filtrar entre pendientes y realizados. Se muestran de diez en diez</li>
                     </ol>
                 </div>
             </div>
@@ -723,10 +739,10 @@
                 <div class="step-box">
                     <strong>Para introducir resultados de un PDF:</strong>
                     <ol style="padding-left: 1.5rem;">
-                        <li>Ve al examen semanal correspondiente</li>
-                        <li>Haz clic en "Introducir Resultados PDF" o "Editar Resultados PDF"</li>
-                        <li>Introduce tu nota, aciertos, errores y preguntas en blanco</li>
-                        <li>Guarda los resultados</li>
+                        <li>Ve a "Exámenes" → "Exámenes Semanales" y localiza el examen</li>
+                        <li>Pulsa «Anotar resultado» (o «Editar resultado» si ya lo habías guardado)</li>
+                        <li>Escribe aciertos y fallos. La nota sale con la misma regla que el resto de exámenes</li>
+                        <li>Guarda. Queda en tu historial como hecho en PDF</li>
                     </ol>
                 </div>
                 
@@ -814,6 +830,34 @@
                     <strong>💡 Tip:</strong> Los rankings se calculan con los últimos N exámenes (puedes elegir cuántos: 2, 3, 5, 10, etc.). 
                     Esto te permite ver tu evolución y compararte con otros opositores. Puedes filtrar por tema o municipio 
                     para rankings más específicos.
+                </div>
+            </div>
+        </div>
+
+        <div class="subsection" id="sub-4-7">
+            <div class="subsection-header" onclick="toggleSubsection('sub-4-7')">
+                <h3>4.7. Test psicotécnico</h3>
+                <span class="subsection-icon">▼</span>
+            </div>
+            <div class="subsection-content">
+                <p>
+                    El test psicotécnico es una práctica aparte de los exámenes de temas. Eliges las áreas, la dificultad y cuántos ejercicios quieres.
+                </p>
+                <div class="step-box">
+                    <strong>Para hacerlo:</strong>
+                    <ol style="padding-left: 1.5rem;">
+                        <li>Ve a "Exámenes" → "Test psicotécnico"</li>
+                        <li>Arriba tienes «Consejos prácticos», con un ejemplo y la forma de resolver cada tipo de ejercicio</li>
+                        <li>Elige las áreas, la dificultad, el número de ejercicios y los minutos del temporizador. Puedes pausarlo durante el test</li>
+                        <li>«Modo estudio» enseña la solución en cuanto respondes y deja la pregunta bloqueada</li>
+                        <li>«Solo ejercicios que he fallado» repite los que fallaste. Si luego los aciertas, dejan de salir. Dejarlos en blanco no cambia su estado</li>
+                        <li>Al terminar ves la nota, los aciertos, los fallos y lo que dejaste en blanco</li>
+                    </ol>
+                </div>
+                <div class="tip">
+                    <strong>💡 Nota del test:</strong>
+                    La nota es sobre 20. Cada acierto vale 20 dividido entre el número de ejercicios. Cada {{ fallosPsicotecnico }} fallos restan un acierto. Lo que dejas en blanco no suma ni resta.
+                    En "Exámenes" → "Historial psicotécnico" ves los tests terminados. Si uno viene de un examen semanal, no se puede borrar desde ahí.
                 </div>
             </div>
         </div>
@@ -939,6 +983,8 @@
             <ul class="feature-list">
                 <li>Filtra por categoría o busca por nombre</li>
                 <li>Una publicación puede incluir varios archivos; abre el que quieras ver</li>
+                <li>El botón «Consejos prácticos» abre una guía de cada tipo de ejercicio, con un ejemplo y los fallos habituales</li>
+                <li>Desde la misma página, «Hacer un test» te lleva al test psicotécnico</li>
                 <li>En Sesiones puedes filtrar los vídeos marcados como psicotécnicos</li>
             </ul>
         </div>
@@ -1210,9 +1256,17 @@
             <p>
                 La nota se calcula así: cada acierto suma puntos (20 dividido entre el número total de preguntas). 
                 En los exámenes de temas, cada {{ fallosExamen }} errores restan el equivalente a 1 acierto. En los tests psicotécnicos, cada {{ fallosPsicotecnico }}. Las preguntas en blanco no suman ni restan.
+                La calculadora de los exámenes semanales y la de los recursos usan esos mismos números. Si el administrador los cambia, la nota nueva se calcula con el valor nuevo.
             </p>
         </div>
         
+        <div class="feature-card">
+            <h4>¿Dónde están los consejos de los psicotécnicos?</h4>
+            <p>
+                En Contenido → Psicotécnicos, y también al empezar un test, el botón «Consejos prácticos» abre un ejemplo y los pasos de cada tipo de ejercicio.
+            </p>
+        </div>
+
         <div class="feature-card">
             <h4>¿Qué pasa si no tengo profesor asignado?</h4>
             <p>

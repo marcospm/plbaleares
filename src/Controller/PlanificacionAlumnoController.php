@@ -2,18 +2,23 @@
 
 namespace App\Controller;
 
+use App\Entity\HorarioAcademia;
 use App\Entity\TareaAsignada;
+use App\Repository\HorarioAcademiaRepository;
 use App\Repository\PlanificacionPersonalizadaRepository;
 use App\Repository\TareaAsignadaRepository;
+use App\Service\HorarioAcademiaAlmacen;
 use App\Service\NotificacionService;
 use App\Service\PlanificacionService;
 use Doctrine\ORM\EntityManagerInterface;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -29,14 +34,16 @@ class PlanificacionAlumnoController extends AbstractController
     public function index(
         Request $request,
         PlanificacionPersonalizadaRepository $planificacionRepository,
-        PlanificacionService $planificacionService
+        PlanificacionService $planificacionService,
+        HorarioAcademiaRepository $horarioAcademiaRepository
     ): Response {
         $usuario = $this->getUser();
         $planificaciones = $planificacionRepository->findAllByUsuario($usuario);
+        $datosHorario = $this->datosHorarioAcademia($request, $horarioAcademiaRepository);
 
         // Si no hay planificaciones, mostrar la página con un mensaje
         if (empty($planificaciones)) {
-            return $this->render('planificacion_alumno/index.html.twig', [
+            return $this->render('planificacion_alumno/index.html.twig', array_merge([
                 'planificaciones' => [],
                 'planificacionesConDescripcion' => [],
                 'haySinHora' => false,
@@ -54,7 +61,7 @@ class PlanificacionAlumnoController extends AbstractController
                     'vencidas' => 0,
                 ],
                 'sinPlanificacion' => true,
-            ]);
+            ], $datosHorario));
         }
 
         // Obtener semana (por defecto la actual, pero permitir navegar)
@@ -166,7 +173,7 @@ class PlanificacionAlumnoController extends AbstractController
             }
         }
 
-        return $this->render('planificacion_alumno/index.html.twig', [
+        return $this->render('planificacion_alumno/index.html.twig', array_merge([
             'planificaciones' => $planificaciones,
             'planificacionesConDescripcion' => $planificacionesConDescripcion,
             'haySinHora' => $haySinHora,
@@ -178,7 +185,32 @@ class PlanificacionAlumnoController extends AbstractController
             'semanaSiguiente' => $semanaSiguiente,
             'esSemanaActual' => $esSemanaActual,
             'resumen' => $resumen,
-        ]);
+        ], $datosHorario));
+    }
+
+    #[Route('/horario-academia/{id}', name: 'app_planificacion_alumno_horario_academia', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function horarioAcademia(
+        HorarioAcademia $horario,
+        HorarioAcademiaAlmacen $almacen,
+    ): Response {
+        $ruta = $almacen->rutaAbsoluta($horario->getRutaArchivo());
+        if ($ruta === null) {
+            throw $this->createNotFoundException('No se encontró el PDF del horario.');
+        }
+
+        $nombre = basename(str_replace('\\', '/', (string) $horario->getNombreArchivoOriginal()));
+        if ($nombre === '' || $nombre === '.' || $nombre === '..') {
+            $nombre = 'horario-academia.pdf';
+        }
+        if (!str_ends_with(strtolower($nombre), '.pdf')) {
+            $nombre .= '.pdf';
+        }
+
+        $response = new BinaryFileResponse($ruta);
+        $response->headers->set('Content-Type', 'application/pdf');
+        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, $nombre);
+
+        return $response;
     }
 
     #[Route('/dia/{fecha}', name: 'app_planificacion_alumno_dia', methods: ['GET'])]
@@ -394,6 +426,29 @@ class PlanificacionAlumnoController extends AbstractController
         );
         
         return $response;
+    }
+
+    /**
+     * @return array{horariosAcademia: list<HorarioAcademia>, horarioAcademia: HorarioAcademia|null}
+     */
+    private function datosHorarioAcademia(Request $request, HorarioAcademiaRepository $horarioRepository): array
+    {
+        $horarios = $horarioRepository->findOrdenados();
+        $horarioId = $request->query->getInt('horario');
+        $seleccionado = null;
+        if ($horarioId > 0) {
+            foreach ($horarios as $horario) {
+                if ($horario->getId() === $horarioId) {
+                    $seleccionado = $horario;
+                    break;
+                }
+            }
+        }
+
+        return [
+            'horariosAcademia' => $horarios,
+            'horarioAcademia' => $seleccionado ?? $horarioRepository->findParaAlumno(),
+        ];
     }
 }
 
