@@ -15,8 +15,7 @@ final class PreguntasImpresion
      *     mostrarRespuestas: bool,
      *     incluirSoluciones: bool,
      *     nombreArchivo: string,
-     *     subtitulo: string,
-     *     avisoDescarga: string
+     *     subtitulo: string
      * }
      */
     public function parametros(string $titulo, string $subtitulo, array $preguntas): array
@@ -63,7 +62,6 @@ final class PreguntasImpresion
             'incluirSoluciones' => true,
             'nombreArchivo' => 'preguntas_'.($nombre !== '' ? $nombre : 'preguntas'),
             'subtitulo' => trim($subtitulo),
-            'avisoDescarga' => 'En el cuadro de impresión elige «Guardar como PDF».',
         ];
     }
 

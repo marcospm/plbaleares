@@ -24,7 +24,7 @@ final class ExamenSemanalPdf
     }
 
     /**
-     * @param array<string, mixed> $parametros los de ExamenSemanalImpresion::parametros()
+     * @param array<string, mixed> $parametros los de ExamenSemanalImpresion o PreguntasImpresion::parametros()
      */
     public function descarga(array $parametros): Response
     {

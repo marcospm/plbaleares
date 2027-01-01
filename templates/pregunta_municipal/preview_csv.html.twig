@@ -80,7 +80,7 @@
                         <button type="submit" name="accion" value="comprobar" class="btn btn-primary">Comprobar de nuevo</button>
                     {% endif %}
                     {% if total > 0 %}
-                        <button type="submit" name="accion" value="pdf" class="btn btn-primary" formtarget="_blank">Descargar PDF</button>
+                        <button type="submit" name="accion" value="pdf" class="btn btn-primary" data-turbo="false">Descargar PDF</button>
                     {% endif %}
                     <a href="{{ path(volver|default('app_pregunta_municipal_new_csv')) }}" class="btn btn-secondary">Volver</a>
                 </div>

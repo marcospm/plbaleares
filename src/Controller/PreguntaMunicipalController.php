@@ -15,6 +15,7 @@ use App\Repository\TemaMunicipalRepository;
 use App\Service\BloquePreguntasParser;
 use App\Service\DificultadExamenService;
 use App\Service\ExamenSemanalDesdePegado;
+use App\Service\ExamenSemanalPdf;
 use App\Service\PreguntasImpresion;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -670,7 +671,8 @@ class PreguntaMunicipalController extends AbstractController
         PreguntaMunicipalRepository $preguntaMunicipalRepository,
         BloquePreguntasParser $parser,
         ExamenSemanalDesdePegado $examenSemanalDesdePegado,
-        PreguntasImpresion $impresion
+        PreguntasImpresion $impresion,
+        ExamenSemanalPdf $pdf
     ): Response {
         // Validar token CSRF
         if (!$this->isCsrfTokenValid('confirmar_csv_municipal', $request->request->get('_token'))) {
@@ -735,7 +737,7 @@ class PreguntaMunicipalController extends AbstractController
             }
 
             if ($accion === 'pdf' && $filtrado['preguntas'] !== []) {
-                return $this->vistaPdfPegadoMunicipal($impresion, $filtrado, $request);
+                return $this->descargarPdfPegadoMunicipal($impresion, $pdf, $filtrado, $request);
             }
 
             if ($filtrado['preguntas'] === [] || $accion !== 'guardar') {
@@ -1531,7 +1533,7 @@ class PreguntaMunicipalController extends AbstractController
      *     temaIds: list<int>
      * } $filtrado
      */
-    private function vistaPdfPegadoMunicipal(PreguntasImpresion $impresion, array $filtrado, Request $request): Response
+    private function descargarPdfPegadoMunicipal(PreguntasImpresion $impresion, ExamenSemanalPdf $pdf, array $filtrado, Request $request): Response
     {
         $datosExamen = $request->getSession()->get('examen_semanal_pegar');
         $nombreExamen = is_array($datosExamen) ? trim((string) ($datosExamen['nombre'] ?? '')) : '';
@@ -1543,8 +1545,7 @@ class PreguntaMunicipalController extends AbstractController
             $titulo = (string) ($filtrado['temaMunicipal']?->getNombre() ?: 'Preguntas');
         }
 
-        return $this->render(
-            'examen_semanal/pdf_bispol.html.twig',
+        return $pdf->descarga(
             $impresion->parametros($titulo, (string) ($filtrado['municipio']?->getNombre() ?: ''), $filtrado['preguntas'])
         );
     }

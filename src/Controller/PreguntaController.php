@@ -21,6 +21,7 @@ use App\Repository\ArticuloRepository;
 use App\Service\BloquePreguntasParser;
 use App\Service\DificultadExamenService;
 use App\Service\ExamenSemanalDesdePegado;
+use App\Service\ExamenSemanalPdf;
 use App\Service\PreguntasImpresion;
 use Doctrine\ORM\EntityManagerInterface;
 use Dompdf\Dompdf;
@@ -731,7 +732,8 @@ class PreguntaController extends AbstractController
         ArticuloRepository $articuloRepository,
         BloquePreguntasParser $parser,
         ExamenSemanalDesdePegado $examenSemanalDesdePegado,
-        PreguntasImpresion $impresion
+        PreguntasImpresion $impresion,
+        ExamenSemanalPdf $pdf
     ): Response {
         // Validar token CSRF
         if (!$this->isCsrfTokenValid('confirmar_csv', $request->request->get('_token'))) {
@@ -799,7 +801,7 @@ class PreguntaController extends AbstractController
             }
 
             if ($accion === 'pdf' && $filtrado['preguntas'] !== []) {
-                return $this->vistaPdfPegado($impresion, $filtrado, $request);
+                return $this->descargarPdfPegado($impresion, $pdf, $filtrado, $request);
             }
 
             if ($filtrado['preguntas'] === [] || $accion !== 'guardar') {
@@ -2021,7 +2023,7 @@ class PreguntaController extends AbstractController
      *     temaIds: list<int>
      * } $filtrado
      */
-    private function vistaPdfPegado(PreguntasImpresion $impresion, array $filtrado, Request $request): Response
+    private function descargarPdfPegado(PreguntasImpresion $impresion, ExamenSemanalPdf $pdf, array $filtrado, Request $request): Response
     {
         $datosExamen = $request->getSession()->get('examen_semanal_pegar');
         $nombreExamen = is_array($datosExamen) ? trim((string) ($datosExamen['nombre'] ?? '')) : '';
@@ -2036,8 +2038,7 @@ class PreguntaController extends AbstractController
             $subtitulo = (string) ($filtrado['ley']?->getNombre() ?: 'Illes Balears');
         }
 
-        return $this->render(
-            'examen_semanal/pdf_bispol.html.twig',
+        return $pdf->descarga(
             $impresion->parametros($titulo, $subtitulo, $filtrado['preguntas'])
         );
     }
