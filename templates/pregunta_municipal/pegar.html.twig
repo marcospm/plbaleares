@@ -293,6 +293,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     let temasActuales = [];
+    let temasCargados = false;
 
     function ordenarTemas(temas) {
         return temas.slice().sort(function(a, b) {
@@ -302,6 +303,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function modoAleatorio() {
         return document.getElementById('modo-aleatorio').checked;
+    }
+
+    // El sorteo pide dos temas: si el municipio solo tiene uno, se usa ese directamente.
+    function ajustarModoAlMunicipio() {
+        const unSoloTema = temasActuales.length === 1;
+        const sorteo = document.getElementById('modo-aleatorio');
+        sorteo.disabled = unSoloTema;
+        if (unSoloTema && sorteo.checked) {
+            document.getElementById('modo-unico').checked = true;
+        }
+        aplicarModo();
+        if (unSoloTema) {
+            document.getElementById('modo-ayuda').textContent = 'Este municipio solo tiene un tema: el prompt se centra en él.';
+        }
     }
 
     function pintarTemasAleatorios(temas) {
@@ -368,6 +383,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         temaValue.value = '';
         temasActuales = [];
+        temasCargados = false;
         document.getElementById('temas-aleatorio-buscar').value = '';
         if (!municipioId) {
             temaDisplay.textContent = 'Primero selecciona un municipio';
@@ -383,10 +399,13 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 const temas = ordenarTemas(data.temas || []);
                 temasActuales = temas;
+                temasCargados = true;
                 temaOptions.innerHTML = '';
+                ajustarModoAlMunicipio();
                 pintarTemasAleatorios(temas);
                 if (temas.length === 0) {
                     temaDisplay.textContent = 'Este municipio no tiene temas';
+                    refrescarPrompt();
                     return;
                 }
                 temas.forEach(tema => {
@@ -520,12 +539,14 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
         sincronizarCantidades();
+        refrescarPrompt();
     });
     document.getElementById('temas-aleatorio-ninguno').addEventListener('click', function() {
         document.querySelectorAll('.tema-aleatorio-check').forEach(function(casilla) {
             casilla.checked = false;
         });
         sincronizarCantidades();
+        refrescarPrompt();
     });
 
     function textoDificultad() {
@@ -546,8 +567,12 @@ document.addEventListener('DOMContentLoaded', function() {
         }).filter(Boolean));
     }
 
+    let motivoSinPrompt = '';
+
     function seleccionValida(silencioso) {
+        motivoSinPrompt = 'Revisa el reparto de preguntas entre los temas.';
         const avisar = function(mensaje) {
+            motivoSinPrompt = mensaje;
             if (!silencioso) {
                 alert(mensaje);
             }
@@ -582,7 +607,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return datos;
         }
         if (!document.getElementById('tema-value').value) {
-            avisar('Elige el tema municipal antes de continuar.');
+            avisar(temasCargados && !temasActuales.length ? 'Este municipio no tiene temas municipales activos.' : 'Elige el tema municipal antes de continuar.');
             return null;
         }
         datos.aleatorio = false;
@@ -749,6 +774,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         const datos = seleccionValida(true);
         caja.value = datos ? textoDelPrompt(datos) : '';
+        caja.placeholder = datos ? '' : 'El prompt saldrá aquí. ' + motivoSinPrompt;
     }
 
     document.getElementById('prompt-restaurar').addEventListener('click', function() {

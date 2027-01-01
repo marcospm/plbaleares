@@ -485,12 +485,14 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
         sincronizarCantidades();
+        refrescarPrompt();
     });
     document.getElementById('temas-aleatorio-ninguno').addEventListener('click', function() {
         document.querySelectorAll('.tema-aleatorio-check').forEach(function(casilla) {
             casilla.checked = false;
         });
         sincronizarCantidades();
+        refrescarPrompt();
     });
 
     function textoDificultad() {
@@ -507,8 +509,12 @@ document.addEventListener('DOMContentLoaded', function() {
         }).filter(Boolean);
     }
 
+    let motivoSinPrompt = '';
+
     function seleccionValida(silencioso) {
+        motivoSinPrompt = 'Revisa el reparto de preguntas entre los temas.';
         const avisar = function(mensaje) {
+            motivoSinPrompt = mensaje;
             if (!silencioso) {
                 alert(mensaje);
             }
@@ -703,6 +709,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         const datos = seleccionValida(true);
         caja.value = datos ? textoDelPrompt(datos) : '';
+        caja.placeholder = datos ? '' : 'El prompt saldrá aquí. ' + motivoSinPrompt;
     }
 
     document.getElementById('copiar-prompt').addEventListener('click', function() {
