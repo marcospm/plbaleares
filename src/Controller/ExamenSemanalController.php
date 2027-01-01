@@ -31,6 +31,7 @@ use App\Repository\LeyRepository;
 use App\Repository\ArticuloRepository;
 use App\Service\DificultadExamenService;
 use App\Service\ExamenSemanalImpresion;
+use App\Service\ExamenSemanalPdf;
 use App\Service\ExamenSemanalPreguntasService;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
@@ -1451,18 +1452,18 @@ class ExamenSemanalController extends AbstractController
     }
 
     #[Route('/{id}/pdf', name: 'app_examen_semanal_pdf', methods: ['GET'], requirements: ['id' => '\d+'])]
-    public function generarPdf(ExamenSemanal $examenSemanal, ExamenSemanalImpresion $impresion): Response
+    public function generarPdf(ExamenSemanal $examenSemanal, ExamenSemanalImpresion $impresion, ExamenSemanalPdf $pdf): Response
     {
-        return $this->responderVistaImprimible($examenSemanal, false, $impresion);
+        return $this->descargarPdf($examenSemanal, false, $impresion, $pdf);
     }
 
     #[Route('/{id}/pdf-respuestas', name: 'app_examen_semanal_pdf_respuestas', methods: ['GET'], requirements: ['id' => '\d+'])]
-    public function generarPdfRespuestas(ExamenSemanal $examenSemanal, ExamenSemanalImpresion $impresion): Response
+    public function generarPdfRespuestas(ExamenSemanal $examenSemanal, ExamenSemanalImpresion $impresion, ExamenSemanalPdf $pdf): Response
     {
-        return $this->responderVistaImprimible($examenSemanal, true, $impresion);
+        return $this->descargarPdf($examenSemanal, true, $impresion, $pdf);
     }
 
-    private function responderVistaImprimible(ExamenSemanal $examenSemanal, bool $mostrarRespuestas, ExamenSemanalImpresion $impresion): Response
+    private function descargarPdf(ExamenSemanal $examenSemanal, bool $mostrarRespuestas, ExamenSemanalImpresion $impresion, ExamenSemanalPdf $pdf): Response
     {
         $parametros = $impresion->parametros($examenSemanal, $mostrarRespuestas);
         if ($parametros === null) {
@@ -1473,7 +1474,7 @@ class ExamenSemanalController extends AbstractController
             return $this->redirectToRoute('app_examen_semanal_index', [], Response::HTTP_SEE_OTHER);
         }
 
-        return $this->render('examen_semanal/pdf_bispol.html.twig', $parametros);
+        return $pdf->descarga($parametros);
     }
 
     #[Route('/{id}/agregar-pregunta', name: 'app_examen_semanal_agregar_pregunta', methods: ['POST'], requirements: ['id' => '\d+'])]

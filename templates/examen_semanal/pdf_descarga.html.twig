@@ -1,0 +1,58 @@
+{# Maqueta BISPOL para Dompdf: sin flex, sin variables CSS y sin una tabla que abarque todas las páginas. #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if mostrarRespuestas %}Respuestas - {% endif %}{{ examenSemanal.nombre }}</title>
+    <style>
+        @page { size: A4 portrait; margin: 24mm 14mm 20mm; }
+        body { margin: 0; color: #1c1c1c; font-family: "DejaVu Sans", sans-serif; font-size: 9pt; line-height: 1.3; }
+        .cabecera, .pie { position: fixed; left: 0; right: 0; color: #6d6a78; font-size: 7pt; }
+        .cabecera { top: -14mm; height: 6mm; border-bottom: 1px solid #e4e2ea; }
+        .pie { bottom: -12mm; height: 6mm; padding-top: 2mm; border-top: 1px solid #e4e2ea; }
+        .marca { color: #2a2744; font-weight: bold; letter-spacing: 1px; }
+        .lema { position: absolute; top: 0; right: 0; }
+        .portada { margin-top: 10mm; padding: 28px 24px 32px; border-radius: 18px; background: #111111; color: #ffffff; text-align: center; page-break-after: always; }
+        .portada img { width: 400px; }
+        .portada h1 { margin: 14px 0 0; font-size: 18pt; line-height: 1.2; }
+        .portada p { margin: 10px 0 0; letter-spacing: 3px; font-size: 8pt; color: #c8c6d2; }
+        .franja { margin: 0 0 8px; padding: 6px 14px 8px; border-radius: 8px; background: #2a2744; color: #ffffff; font-weight: bold; letter-spacing: 1px; font-size: 10pt; }
+        .pregunta { position: relative; padding: 8px 0 10px 32px; border-bottom: 1px solid #eceaf1; page-break-inside: avoid; }
+        .num { position: absolute; left: 0; top: 8px; font-weight: bold; }
+        .enunciado { margin-bottom: 5px; }
+        .figura { margin: 4px 0 8px; }
+        .figura img { max-width: 100%; max-height: 190mm; }
+        .opcion { position: relative; margin-top: 4px; padding-left: 22px; }
+        .circulo { position: absolute; left: 0; top: 1px; width: 13px; height: 13px; border: 1px solid #222222; border-radius: 7px; text-align: center; font-size: 6.5pt; font-weight: bold; line-height: 8px; }
+        .solucion { margin: 0 0 7px; page-break-inside: avoid; }
+        .solucion strong.clave { color: #2a2744; }
+    </style>
+</head>
+<body>
+    <div class="cabecera"><span class="marca">★ ★ BISPOL ★ ★</span><span class="lema">TEST OPOSICIÓN · POLICÍA LOCAL</span></div>
+    <div class="pie">bispol.es · info@bispol.es · 620 17 62 59</div>
+    {% if mostrarRespuestas %}
+        <div class="franja">★ SOLUCIONES</div>
+        {% for item in items %}
+            <div class="solucion"><strong class="clave">{{ item.numero }}. {{ item.correcta }}</strong>{% if item.solucion %} — {{ item.solucion|raw }}{% endif %}</div>
+        {% endfor %}
+    {% else %}
+        <div class="portada">
+            <img src="{{ logo }}" alt="BISPOL Centre de Formació">
+            <h1>{{ examenSemanal.nombre }}</h1>
+            <p>{{ subtitulo|upper }}</p>
+        </div>
+        <div class="franja">★ PREGUNTAS</div>
+        {% for item in items %}
+            <div class="pregunta">
+                <div class="num">{{ item.numero }}</div>
+                <div class="enunciado">{{ item.texto|raw }}</div>
+                {% if item.figura %}<div class="figura">{{ item.figura|raw }}</div>{% endif %}
+                {% for letra, texto in item.opciones %}
+                    <div class="opcion"><div class="circulo">{{ letra }}</div>{{ texto|raw }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>

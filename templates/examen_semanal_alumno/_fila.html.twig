@@ -45,10 +45,10 @@
             <a href="{{ path('app_examen_semanal_alumno_introducir_pdf', {id: examen.id}) }}" class="btn {{ nota and nota.pdf ? 'btn-warning' : 'btn-outline-secondary' }} btn-sm">{{ nota and nota.pdf ? 'Editar resultado' : 'Anotar resultado' }}</a>
         {% endif %}
         {% if not examen.estaPendiente() %}
-            <a href="{{ path('app_examen_semanal_alumno_pdf', {id: examen.id}) }}" class="btn btn-primary btn-sm" target="_blank">PDF</a>
+            <a href="{{ path('app_examen_semanal_alumno_pdf', {id: examen.id}) }}" class="btn btn-primary btn-sm" data-turbo="false">PDF</a>
         {% endif %}
         {% if examen.estaCerrado() %}
-            <a href="{{ path('app_examen_semanal_alumno_respuestas', {id: examen.id}) }}" class="btn btn-info btn-sm" target="_blank">Soluciones</a>
+            <a href="{{ path('app_examen_semanal_alumno_respuestas', {id: examen.id}) }}" class="btn btn-info btn-sm" data-turbo="false">Soluciones</a>
             <form method="post" action="{{ path('app_examen_semanal_alumno_realizado', {id: examen.id}) }}" class="semanal-realizado-form">
                 <input type="hidden" name="_token" value="{{ csrf_token('realizar_examen_semanal' ~ examen.id) }}">
                 {% if busquedaPasados %}

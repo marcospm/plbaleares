@@ -18,6 +18,7 @@ use App\Entity\ExamenBorrador;
 use App\Form\ExamenSemanalPDFType;
 use App\Service\CalculoNota;
 use App\Service\ExamenSemanalImpresion;
+use App\Service\ExamenSemanalPdf;
 use App\Service\NotificacionService;
 use App\Service\ExamenSemanalPreguntasService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -333,7 +334,7 @@ class ExamenSemanalAlumnoController extends AbstractController
     }
 
     #[Route('/{id}/pdf', name: 'app_examen_semanal_alumno_pdf', methods: ['GET'], requirements: ['id' => '\d+'])]
-    public function pdf(ExamenSemanal $examenSemanal, ExamenSemanalImpresion $impresion): Response
+    public function pdf(ExamenSemanal $examenSemanal, ExamenSemanalImpresion $impresion, ExamenSemanalPdf $pdf): Response
     {
         $this->exigirAlumnoDelExamen($examenSemanal);
         if ($examenSemanal->estaPendiente()) {
@@ -342,11 +343,11 @@ class ExamenSemanalAlumnoController extends AbstractController
             return $this->redirectToRoute('app_examen_semanal_alumno_index');
         }
 
-        return $this->vistaPdf($examenSemanal, false, $impresion);
+        return $this->descargarPdf($examenSemanal, false, $impresion, $pdf);
     }
 
     #[Route('/{id}/respuestas', name: 'app_examen_semanal_alumno_respuestas', methods: ['GET'], requirements: ['id' => '\d+'])]
-    public function respuestas(ExamenSemanal $examenSemanal, ExamenSemanalImpresion $impresion): Response
+    public function respuestas(ExamenSemanal $examenSemanal, ExamenSemanalImpresion $impresion, ExamenSemanalPdf $pdf): Response
     {
         $this->exigirAlumnoDelExamen($examenSemanal);
         if (!$examenSemanal->estaCerrado()) {
@@ -355,7 +356,7 @@ class ExamenSemanalAlumnoController extends AbstractController
             return $this->redirectToRoute('app_examen_semanal_alumno_index');
         }
 
-        return $this->vistaPdf($examenSemanal, true, $impresion);
+        return $this->descargarPdf($examenSemanal, true, $impresion, $pdf);
     }
 
     #[Route('/{id}/realizar', name: 'app_examen_semanal_alumno_realizar', methods: ['GET', 'POST'])]
@@ -770,7 +771,7 @@ class ExamenSemanalAlumnoController extends AbstractController
         }
     }
 
-    private function vistaPdf(ExamenSemanal $examenSemanal, bool $mostrarRespuestas, ExamenSemanalImpresion $impresion): Response
+    private function descargarPdf(ExamenSemanal $examenSemanal, bool $mostrarRespuestas, ExamenSemanalImpresion $impresion, ExamenSemanalPdf $pdf): Response
     {
         $parametros = $impresion->parametros($examenSemanal, $mostrarRespuestas);
         if ($parametros === null) {
@@ -779,7 +780,7 @@ class ExamenSemanalAlumnoController extends AbstractController
             return $this->redirectToRoute('app_examen_semanal_alumno_index');
         }
 
-        return $this->render('examen_semanal/pdf_bispol.html.twig', $parametros);
+        return $pdf->descarga($parametros);
     }
 }
 
